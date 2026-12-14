@@ -43,7 +43,8 @@ public class MainActivity extends Activity {
         board.addView(text("❁  ﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾  ❁",
             17,"#7A4A16",true));
         board.addView(text("ساعة الصلاة",30,"#8A5A2B",true));
-        cityTv=text("",16,"#7A4A16",true); board.addView(cityTv);
+        // اسم المدينة بارز في اللوحة كما في الودجت، لا صغيرًا خافتًا
+        cityTv=text("",24,"#8A5A2B",true); board.addView(cityTv);
         hijriTv=led(24); board.addView(hijriTv);
         clockTv=led(58); board.addView(clockTv);
         nextTv=text("",21,"#5C3A10",true); board.addView(nextTv);
@@ -97,12 +98,15 @@ public class MainActivity extends Activity {
         if(locating) finishLocate(null,false); }
 
     private void refresh(){
+        // إعادة قراءة المحفوظ كل نبضة: التحديث التلقائي عند الانتقال يكتب
+        // المدينة والإحداثيات من خارج التطبيق، فينعكس في اللوحة وهي مفتوحة
+        prefs=new Prefs(this);
         Calendar cal=Calendar.getInstance();
         double[] t=prefs.timesFor(cal);
         long now=System.currentTimeMillis();
         long[] next=prefs.nextPrayer(now);
         int idx=(int)next[0];
-        cityTv.setText(prefs.city);
+        cityTv.setText("📍 "+prefs.city);
         hijriTv.setText(Prefs.hijri(cal));
         clockTv.setText(String.format(Locale.US,"%02d:%02d:%02d",
             cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),cal.get(Calendar.SECOND)));
