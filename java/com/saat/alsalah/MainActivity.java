@@ -15,20 +15,13 @@ public class MainActivity extends Activity {
     private final TextView[] timeTvs=new TextView[6];
     private final LinearLayout[] rows=new LinearLayout[6];
     private Button adhanBtn,sampleBtn,gpsBtn;
-    private EditText latField,lngField; private Spinner citySpinner;
+    private EditText latField,lngField;
     private LocationManager locMgr; private LocationListener locListener;
     private boolean locating=false;
     private final Runnable locTimeout=()->finishLocate(null,true);
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable ticker=new Runnable(){
         @Override public void run(){ refresh(); handler.postDelayed(this,1000); }
-    };
-    static final String[][] CITIES={
-        {"أدم","22.3833","57.5333"},{"نزوى","22.9333","57.5333"},
-        {"مسقط","23.5880","58.3829"},{"صلالة","17.0151","54.0924"},
-        {"صحار","24.3461","56.7075"},{"صور","22.5667","59.5289"},
-        {"عبري","23.2257","56.5158"},{"الرستاق","23.3900","57.4236"},
-        {"إبراء","22.6833","58.5333"},{"خصب","26.1800","56.2500"},
     };
 
     @Override protected void onCreate(Bundle b){
@@ -143,14 +136,6 @@ public class MainActivity extends Activity {
         LinearLayout form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(18),dp(8),dp(18),dp(8));
-        Spinner citySp=new Spinner(this);
-        String[] names=new String[CITIES.length+1];
-        for(int i=0;i<CITIES.length;i++)names[i]=CITIES[i][0];
-        names[CITIES.length]="موقع آخر بالإحداثيات";
-        citySp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));
-        int sel=CITIES.length;
-        for(int i=0;i<CITIES.length;i++) if(CITIES[i][0].equals(prefs.city)) sel=i;
-        citySp.setSelection(sel);
         EditText latEt=new EditText(this); latEt.setHint("خط العرض"); latEt.setText(String.valueOf(prefs.lat));
         EditText lngEt=new EditText(this); lngEt.setHint("خط الطول"); lngEt.setText(String.valueOf(prefs.lng));
         latEt.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
@@ -165,7 +150,7 @@ public class MainActivity extends Activity {
         asrSp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,
             new String[]{"العصر: ظل مثل الشيء (الجمهور)","العصر: ظل مثليه (الحنفية)"}));
         asrSp.setSelection(prefs.asrFactor==2?1:0);
-        citySpinner=citySp; latField=latEt; lngField=lngEt;
+        latField=latEt; lngField=lngEt;
         gpsBtn=new Button(this);
         gpsBtn.setText(locating?"جارٍ تحديد موقعك…":"📍 تحديد موقعي GPS");
         gpsBtn.setEnabled(!locating);
@@ -181,24 +166,16 @@ public class MainActivity extends Activity {
         form.addView(text("إذا انتقلت لمنطقة أخرى والموقع يعمل، يُحدَّث موقعك ومواقيتك وحدها "
             +"بعد ابتعادك ٥ كم فأكثر، بمراقبة اقتصادية للبطارية (لقطة كل ربع ساعة على الأكثر).",
             13,"#7A4A16",false));
-        form.addView(label("المدينة")); form.addView(citySp);
-        form.addView(label("أو الإحداثيات يدويًا")); form.addView(latEt); form.addView(lngEt);
+        form.addView(label("الإحداثيات يدويًا (لمن لا موقع عنده)")); form.addView(latEt); form.addView(lngEt);
         form.addView(label("طريقة الحساب")); form.addView(methodSp);
         form.addView(label("مذهب العصر")); form.addView(asrSp);
         new AlertDialog.Builder(this).setTitle("الإعدادات والموقع").setView(form)
             .setPositiveButton("حفظ",(d,w)->{
                 try{
-                    int ci=citySp.getSelectedItemPosition();
-                    if(ci<CITIES.length){
-                        prefs.city=CITIES[ci][0];
-                        prefs.lat=Double.parseDouble(CITIES[ci][1]);
-                        prefs.lng=Double.parseDouble(CITIES[ci][2]);
-                    }else{
-                        double la=Double.parseDouble(latEt.getText().toString().trim());
-                        double ln=Double.parseDouble(lngEt.getText().toString().trim());
-                        if(!(la==prefs.lat&&ln==prefs.lng)) prefs.city="موقعي";
-                        prefs.lat=la; prefs.lng=ln;
-                    }
+                    double la=Double.parseDouble(latEt.getText().toString().trim());
+                    double ln=Double.parseDouble(lngEt.getText().toString().trim());
+                    if(!(la==prefs.lat&&ln==prefs.lng)) prefs.city="موقعي";
+                    prefs.lat=la; prefs.lng=ln;
                     prefs.method=methodSp.getSelectedItemPosition();
                     prefs.asrFactor=asrSp.getSelectedItemPosition()==1?2:1;
                     prefs.save();
@@ -287,7 +264,7 @@ public class MainActivity extends Activity {
         if(hasLocPermission()) beginLocate();
         else new AlertDialog.Builder(this).setTitle("إذن الموقع مرفوض")
             .setMessage("لن يتغير موقعك الحالي. إن أردت تحديد موقعك بـGPS فاسمح بإذن الموقع، "
-                +"أو اختر مدينتك من القائمة، أو اكتب إحداثياتك يدويًا.")
+                +"أو اكتب إحداثياتك يدويًا في الإعدادات.")
             .setPositiveButton("حسنًا",null).show();
     }
     private void beginLocate(){
@@ -300,7 +277,7 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("الموقع مطفأ")
                 .setMessage("الموقع (GPS) مطفأ في هاتفك، فلا أستطيع تحديد منطقتك. "
                     +"شغّله من الإعدادات السريعة ثم اضغط «تحديد موقعي GPS» مرة أخرى، "
-                    +"أو اختر مدينتك من القائمة.")
+                    +"أو اكتب إحداثياتك يدويًا في الإعدادات.")
                 .setPositiveButton("فتح إعدادات الموقع",(d,w)->{
                     try{ startActivity(new Intent(
                         android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
@@ -367,22 +344,46 @@ public class MainActivity extends Activity {
         }
         new AlertDialog.Builder(this).setTitle("تعذّر تحديد الموقع")
             .setMessage("لم تصل لقطة موقع خلال نصف دقيقة، ولن يتغير موقعك الحالي. "
-                +"جرّب في مكان مفتوح تحت السماء، أو اختر مدينتك من القائمة.")
+                +"جرّب في مكان مفتوح تحت السماء، أو اكتب إحداثياتك يدويًا في الإعدادات.")
             .setPositiveButton("حسنًا",null).show();
     }
     private void applyFix(Location l,boolean fallback){
-        prefs.city=GpsFix.cityName();
+        prefs.city=CityName.nearest(l.getLatitude(),l.getLongitude());
         prefs.lat=l.getLatitude(); prefs.lng=l.getLongitude();
         prefs.save();
         if(latField!=null) latField.setText(String.valueOf(prefs.lat));
         if(lngField!=null) lngField.setText(String.valueOf(prefs.lng));
-        if(citySpinner!=null) citySpinner.setSelection(CITIES.length);
         AlarmReceiver.scheduleAdhan(this);
         PrayerWidget.updateAll(this);
         refresh();
         Toast.makeText(this,(fallback?"استعملت آخر موقع معروف. ":"حُدد موقعك. ")
             +"حُسبت مواقيت منطقتك: "+String.format(Locale.US,"%.4f، %.4f",prefs.lat,prefs.lng),
             Toast.LENGTH_LONG).show();
+        refineCityName(prefs.lat,prefs.lng);
+    }
+    /** اسم أدق من Geocoder الهاتف إن توفر (قد يحتاج شبكة)؛ يحدّث الاسم وحده
+     *  إن بقيت الإحداثيات كما هي، وإلا بقي اسم أقرب مدينة دون اتصال */
+    private void refineCityName(final double lat,final double lng){
+        if(!Geocoder.isPresent()) return;
+        new Thread(()->{
+            try{
+                java.util.List<Address> list=new Geocoder(this,new Locale("ar"))
+                    .getFromLocation(lat,lng,1);
+                if(list==null||list.isEmpty()) return;
+                Address a=list.get(0);
+                String name=a.getLocality();
+                if(name==null||name.trim().isEmpty()) name=a.getSubAdminArea();
+                if(name==null||name.trim().isEmpty()) return;
+                final String city=name.trim()+" (GPS)";
+                handler.post(()->{
+                    Prefs cur=new Prefs(this);
+                    if(cur.lat==lat&&cur.lng==lng){
+                        cur.city=city; cur.save(); prefs=cur;
+                        PrayerWidget.updateAll(this); refresh();
+                    }
+                });
+            }catch(Exception e){}
+        }).start();
     }
     private TextView label(String s){ TextView t=text(s,15,"#4A2E14",true);
         t.setGravity(Gravity.START); return t; }

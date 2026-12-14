@@ -22,7 +22,7 @@ public class LocationReceiver extends BroadcastReceiver {
         if(loc==null) return;
         if(!GpsFix.movedEnough(prefs.lat,prefs.lng,loc.getLatitude(),loc.getLongitude()))
             return;
-        prefs.city=GpsFix.cityName();
+        prefs.city=CityName.nearest(loc.getLatitude(),loc.getLongitude());
         prefs.lat=loc.getLatitude(); prefs.lng=loc.getLongitude();
         prefs.save();
         AlarmReceiver.scheduleAdhan(ctx);
