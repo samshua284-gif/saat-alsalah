@@ -12,31 +12,12 @@ public class AlarmReceiver extends BroadcastReceiver {
             Prefs p=new Prefs(ctx);
             if(p.adhan){
                 int idx=intent.getIntExtra("idx",0);
-                notifyAdhan(ctx,PrayerCalc.NAMES_AR[idx]);
+                AdhanService.start(ctx,"حان وقت صلاة "+PrayerCalc.NAMES_AR[idx]);
             }
             scheduleAdhan(ctx);
         }
         PrayerWidget.updateAll(ctx);
         scheduleTick(ctx);
-    }
-    private void notifyAdhan(Context ctx,String name){
-        NotificationManager nm=(NotificationManager)ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if(Build.VERSION.SDK_INT>=26){
-            NotificationChannel ch=new NotificationChannel("adhan","تنبيه الأذان",
-                NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("تنبيه عند دخول وقت الصلاة");
-            nm.createNotificationChannel(ch);
-        }
-        Intent open=new Intent(ctx,MainActivity.class);
-        PendingIntent pi=PendingIntent.getActivity(ctx,0,open,
-            PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b=Build.VERSION.SDK_INT>=26
-            ? new Notification.Builder(ctx,"adhan") : new Notification.Builder(ctx);
-        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("حان وقت صلاة "+name)
-         .setContentText("﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾")
-         .setContentIntent(pi).setAutoCancel(true)
-         .setDefaults(Notification.DEFAULT_SOUND|Notification.DEFAULT_VIBRATE);
-        nm.notify(100+(int)(System.currentTimeMillis()%1000),b.build());
     }
     public static void scheduleTick(Context ctx){
         AlarmManager am=(AlarmManager)ctx.getSystemService(Context.ALARM_SERVICE);

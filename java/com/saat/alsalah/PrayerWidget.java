@@ -7,8 +7,12 @@ import java.util.Calendar;
 
 public class PrayerWidget extends AppWidgetProvider {
     @Override public void onUpdate(Context ctx,AppWidgetManager mgr,int[] ids){
-        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx));
+        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
         AlarmReceiver.scheduleTick(ctx);
+    }
+    @Override public void onAppWidgetOptionsChanged(Context ctx,AppWidgetManager mgr,
+            int id,android.os.Bundle options){
+        mgr.updateAppWidget(id,buildViews(ctx,options));
     }
     @Override public void onEnabled(Context ctx){
         AlarmReceiver.scheduleTick(ctx); AlarmReceiver.scheduleAdhan(ctx);
@@ -16,16 +20,21 @@ public class PrayerWidget extends AppWidgetProvider {
     public static void updateAll(Context ctx){
         AppWidgetManager mgr=AppWidgetManager.getInstance(ctx);
         int[] ids=mgr.getAppWidgetIds(new ComponentName(ctx,PrayerWidget.class));
-        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx));
+        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
     }
-    static RemoteViews buildViews(Context ctx){
+    static RemoteViews buildViews(Context ctx,android.os.Bundle options){
         Prefs p=new Prefs(ctx);
         long now=System.currentTimeMillis();
         Calendar cal=Calendar.getInstance();
         double[] t=p.timesFor(cal);
         long[] next=p.nextPrayer(now);
         int idx=(int)next[0];
-        RemoteViews rv=new RemoteViews(ctx.getPackageName(),R.layout.widget);
+        int w=options!=null?options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250):250;
+        int h=options!=null?options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150):150;
+        int size=WidgetSize.layoutFor(w,h);
+        int layout=size==WidgetSize.SMALL?R.layout.widget_small
+            :size==WidgetSize.MEDIUM?R.layout.widget_medium:R.layout.widget;
+        RemoteViews rv=new RemoteViews(ctx.getPackageName(),layout);
         rv.setTextViewText(R.id.wHijri,Prefs.hijri(cal)+" · "+p.city);
         rv.setTextViewText(R.id.wNext,"القادمة: "+PrayerCalc.NAMES_AR[idx]
             +"  "+PrayerCalc.fmt(hourOf(next[1])));

@@ -13,7 +13,7 @@ public class MainActivity extends Activity {
     private TextView clockTv,hijriTv,nextTv,countTv,cityTv;
     private final TextView[] timeTvs=new TextView[6];
     private final LinearLayout[] rows=new LinearLayout[6];
-    private Button adhanBtn;
+    private Button adhanBtn,sampleBtn;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable ticker=new Runnable(){
         @Override public void run(){ refresh(); handler.postDelayed(this,1000); }
@@ -79,6 +79,12 @@ public class MainActivity extends Activity {
         btns.addView(settings,new LinearLayout.LayoutParams(0,-2,1));
         btns.addView(adhanBtn,new LinearLayout.LayoutParams(0,-2,1));
         board.addView(btns);
+        sampleBtn=new Button(this);
+        sampleBtn.setOnClickListener(v->{
+            if(AdhanService.playing) AdhanService.stop(this);
+            else AdhanService.start(this,"نموذج الأذان");
+        });
+        board.addView(sampleBtn,new LinearLayout.LayoutParams(-1,-2));
         board.addView(text("المواقيت محسوبة فلكيًا داخل هاتفك دون اتصال. "
             +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «الأدوات» ثم «ساعة الصلاة».",
             13,"#7A4A16",false));
@@ -114,6 +120,7 @@ public class MainActivity extends Activity {
             rows[i].setBackground(rowBg);
         }
         adhanBtn.setText(prefs.adhan?"🔔 تنبيه الأذان: يعمل":"🔕 تنبيه الأذان: متوقف");
+        sampleBtn.setText(AdhanService.playing?"⏹ إيقاف الأذان":"▶ سماع نموذج الأذان");
     }
     private void toggleAdhan(){
         prefs.adhan=!prefs.adhan; prefs.save();
@@ -121,7 +128,7 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7);
         AlarmReceiver.scheduleAdhan(this);
         Toast.makeText(this,prefs.adhan
-            ?"سيصلك تنبيه هادئ عند دخول وقت كل صلاة"
+            ?"سيُرفع الأذان بصوته عند دخول وقت كل صلاة"
             :"توقف تنبيه الأذان",Toast.LENGTH_SHORT).show();
         refresh();
     }
