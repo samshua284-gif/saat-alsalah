@@ -11,7 +11,8 @@ public class CityInAppTest {
         is("city prominent",main.contains("cityTv=text(\"\",24,\"#8A5A2B\",true)"),true);
         is("city not small muted",main.contains("cityTv=text(\"\",16,\"#7A4A16\""),false);
         is("city on board",main.contains("board.addView(cityTv)"),true);
-        is("city text with pin",main.contains("cityTv.setText(\"📍 \"+prefs.city)"),true);
+        is("city text no pin",main.contains("cityTv.setText(prefs.city)"),true);
+        is("city pin removed",main.contains("cityTv.setText(\"📍"),false);
         // اللوحة تعيد قراءة المحفوظ كل نبضة فينعكس التحديث التلقائي وهي مفتوحة
         int r=main.indexOf("private void refresh(){");
         is("refresh reloads prefs",r>=0&&main.substring(r,r+400).contains("prefs=new Prefs(this);"),true);

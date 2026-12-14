@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
         long now=System.currentTimeMillis();
         long[] next=prefs.nextPrayer(now);
         int idx=(int)next[0];
-        cityTv.setText("📍 "+prefs.city);
+        cityTv.setText(prefs.city);
         hijriTv.setText(Prefs.hijri(cal));
         clockTv.setText(String.format(Locale.US,"%02d:%02d:%02d",
             cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),cal.get(Calendar.SECOND)));

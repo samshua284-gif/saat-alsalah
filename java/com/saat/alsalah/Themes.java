@@ -59,4 +59,16 @@ public final class Themes {
 
     public static int clamp(int i){ return i<0||i>=COUNT?DESERT:i; }
     public static Themes of(int i){ return ALL[clamp(i)]; }
+
+    // لون ساعة الودجت يتناوب كل ربع ساعة: أحمر ثم أصفر ثم أخضر فاتح ثم يعود
+    public static final int CLOCK_RED=0xFFFF2A2A;
+    public static final int CLOCK_YELLOW=0xFFFFD400;
+    public static final int CLOCK_LIGHT_GREEN=0xFF90EE90;
+    private static final int[] CLOCK_COLORS={CLOCK_RED,CLOCK_YELLOW,CLOCK_LIGHT_GREEN};
+
+    /** لون الساعة عند دقيقة من اليوم (٠–١٤٣٩): يتبدل عند كل حد ربع ساعة. */
+    public static int clockColorAtMinuteOfDay(int minuteOfDay){
+        int m=((minuteOfDay%1440)+1440)%1440;
+        return CLOCK_COLORS[(m/15)%CLOCK_COLORS.length];
+    }
 }

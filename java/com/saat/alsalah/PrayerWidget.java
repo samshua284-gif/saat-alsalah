@@ -38,7 +38,9 @@ public class PrayerWidget extends AppWidgetProvider {
         // السمة المختارة تنعكس في الودجت: خلفيته وألوان نصوصه
         Themes th=Themes.of(p.theme);
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
-        rv.setTextColor(R.id.wClock,th.wClock);
+        // لون الساعة يتناوب كل ١٥ دقيقة: أحمر ← أصفر ← أخضر فاتح
+        int minuteOfDay=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
+        rv.setTextColor(R.id.wClock,Themes.clockColorAtMinuteOfDay(minuteOfDay));
         rv.setTextColor(R.id.wHijri,th.wHijri);
         rv.setTextColor(R.id.wNext,th.wNext);
         rv.setTextColor(R.id.wCountdown,th.wCountdown);
