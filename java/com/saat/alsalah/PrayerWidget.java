@@ -1,0 +1,48 @@
+package com.saat.alsalah;
+import android.app.PendingIntent;
+import android.appwidget.*;
+import android.content.*;
+import android.widget.RemoteViews;
+import java.util.Calendar;
+
+public class PrayerWidget extends AppWidgetProvider {
+    @Override public void onUpdate(Context ctx,AppWidgetManager mgr,int[] ids){
+        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx));
+        AlarmReceiver.scheduleTick(ctx);
+    }
+    @Override public void onEnabled(Context ctx){
+        AlarmReceiver.scheduleTick(ctx); AlarmReceiver.scheduleAdhan(ctx);
+    }
+    public static void updateAll(Context ctx){
+        AppWidgetManager mgr=AppWidgetManager.getInstance(ctx);
+        int[] ids=mgr.getAppWidgetIds(new ComponentName(ctx,PrayerWidget.class));
+        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx));
+    }
+    static RemoteViews buildViews(Context ctx){
+        Prefs p=new Prefs(ctx);
+        long now=System.currentTimeMillis();
+        Calendar cal=Calendar.getInstance();
+        double[] t=p.timesFor(cal);
+        long[] next=p.nextPrayer(now);
+        int idx=(int)next[0];
+        RemoteViews rv=new RemoteViews(ctx.getPackageName(),R.layout.widget);
+        rv.setTextViewText(R.id.wHijri,Prefs.hijri(cal)+" · "+p.city);
+        rv.setTextViewText(R.id.wNext,"القادمة: "+PrayerCalc.NAMES_AR[idx]
+            +"  "+PrayerCalc.fmt(hourOf(next[1])));
+        rv.setTextViewText(R.id.wCountdown,"المتبقي: "+Prefs.remaining(next[1]-now));
+        StringBuilder sb=new StringBuilder();
+        for(int i=0;i<6;i++){
+            if(i>0)sb.append("   ");
+            sb.append(PrayerCalc.NAMES_AR[i]).append(" ").append(PrayerCalc.fmt(t[i]));
+        }
+        rv.setTextViewText(R.id.wTimes,sb.toString());
+        Intent open=new Intent(ctx,MainActivity.class);
+        rv.setOnClickPendingIntent(R.id.wRoot,PendingIntent.getActivity(ctx,0,open,
+            PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
+        return rv;
+    }
+    private static double hourOf(long ms){
+        Calendar c=Calendar.getInstance(); c.setTimeInMillis(ms);
+        return c.get(Calendar.HOUR_OF_DAY)+c.get(Calendar.MINUTE)/60.0;
+    }
+}
