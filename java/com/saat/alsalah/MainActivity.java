@@ -40,8 +40,19 @@ public class MainActivity extends Activity {
         blp.setMargins(dp(12),dp(12),dp(12),dp(12));
         scroll.addView(board,blp);
 
-        board.addView(text("❁  ﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾  ❁",
-            17,"#7A4A16",true));
+        // زخرفان متناظران حول الآية: صف أفقي بعلامة يمين الآية وعلامة
+        // يسارها بعرضين متساويين، فلا تنزل إحداهما أسفل الآية عند التفافها
+        LinearLayout ayahRow=new LinearLayout(this);
+        ayahRow.setOrientation(LinearLayout.HORIZONTAL);
+        ayahRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView ayahRight=text("❁",17,"#7A4A16",true);
+        TextView ayah=text("﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
+            17,"#7A4A16",true);
+        TextView ayahLeft=text("❁",17,"#7A4A16",true);
+        ayahRow.addView(ayahRight,new LinearLayout.LayoutParams(dp(28),-2));
+        ayahRow.addView(ayah,new LinearLayout.LayoutParams(0,-2,1));
+        ayahRow.addView(ayahLeft,new LinearLayout.LayoutParams(dp(28),-2));
+        board.addView(ayahRow);
         board.addView(text("ساعة الصلاة",30,"#8A5A2B",true));
         // اسم المدينة بارز في اللوحة كما في الودجت، لا صغيرًا خافتًا
         cityTv=text("",24,"#8A5A2B",true); board.addView(cityTv);
