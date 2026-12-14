@@ -5,5 +5,6 @@ public class BootReceiver extends BroadcastReceiver {
         PrayerWidget.updateAll(ctx);
         AlarmReceiver.scheduleTick(ctx);
         AlarmReceiver.scheduleAdhan(ctx);
+        LocationReceiver.register(ctx);
     }
 }

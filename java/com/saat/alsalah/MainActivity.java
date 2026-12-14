@@ -3,6 +3,7 @@ import android.app.*;
 import android.content.*;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
+import android.location.*;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
@@ -13,7 +14,11 @@ public class MainActivity extends Activity {
     private TextView clockTv,hijriTv,nextTv,countTv,cityTv;
     private final TextView[] timeTvs=new TextView[6];
     private final LinearLayout[] rows=new LinearLayout[6];
-    private Button adhanBtn,sampleBtn;
+    private Button adhanBtn,sampleBtn,gpsBtn;
+    private EditText latField,lngField; private Spinner citySpinner;
+    private LocationManager locMgr; private LocationListener locListener;
+    private boolean locating=false;
+    private final Runnable locTimeout=()->finishLocate(null,true);
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable ticker=new Runnable(){
         @Override public void run(){ refresh(); handler.postDelayed(this,1000); }
@@ -92,9 +97,11 @@ public class MainActivity extends Activity {
         AlarmReceiver.scheduleTick(this);
         AlarmReceiver.scheduleAdhan(this);
         PrayerWidget.updateAll(this);
+        LocationReceiver.register(this);
     }
     @Override protected void onResume(){ super.onResume(); prefs=new Prefs(this); handler.post(ticker); }
-    @Override protected void onPause(){ super.onPause(); handler.removeCallbacks(ticker); }
+    @Override protected void onPause(){ super.onPause(); handler.removeCallbacks(ticker);
+        if(locating) finishLocate(null,false); }
 
     private void refresh(){
         Calendar cal=Calendar.getInstance();
@@ -158,6 +165,22 @@ public class MainActivity extends Activity {
         asrSp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,
             new String[]{"العصر: ظل مثل الشيء (الجمهور)","العصر: ظل مثليه (الحنفية)"}));
         asrSp.setSelection(prefs.asrFactor==2?1:0);
+        citySpinner=citySp; latField=latEt; lngField=lngEt;
+        gpsBtn=new Button(this);
+        gpsBtn.setText(locating?"جارٍ تحديد موقعك…":"📍 تحديد موقعي GPS");
+        gpsBtn.setEnabled(!locating);
+        gpsBtn.setOnClickListener(v->startLocate());
+        form.addView(gpsBtn);
+        form.addView(text("يلتقط إحداثياتك مرة واحدة ويحفظها، ثم يحسب مواقيت منطقتك دون اتصال. لا تتبع مستمر.",
+            13,"#7A4A16",false));
+        CheckBox autoCb=new CheckBox(this);
+        autoCb.setText("تحديث تلقائي عند الانتقال");
+        autoCb.setTextSize(16); autoCb.setChecked(prefs.autoLoc);
+        autoCb.setOnCheckedChangeListener((v,checked)->setAutoLoc(checked,autoCb));
+        form.addView(autoCb);
+        form.addView(text("إذا انتقلت لمنطقة أخرى والموقع يعمل، يُحدَّث موقعك ومواقيتك وحدها "
+            +"بعد ابتعادك ٥ كم فأكثر، بمراقبة اقتصادية للبطارية (لقطة كل ربع ساعة على الأكثر).",
+            13,"#7A4A16",false));
         form.addView(label("المدينة")); form.addView(citySp);
         form.addView(label("أو الإحداثيات يدويًا")); form.addView(latEt); form.addView(lngEt);
         form.addView(label("طريقة الحساب")); form.addView(methodSp);
@@ -171,9 +194,10 @@ public class MainActivity extends Activity {
                         prefs.lat=Double.parseDouble(CITIES[ci][1]);
                         prefs.lng=Double.parseDouble(CITIES[ci][2]);
                     }else{
-                        prefs.city="موقعي";
-                        prefs.lat=Double.parseDouble(latEt.getText().toString().trim());
-                        prefs.lng=Double.parseDouble(lngEt.getText().toString().trim());
+                        double la=Double.parseDouble(latEt.getText().toString().trim());
+                        double ln=Double.parseDouble(lngEt.getText().toString().trim());
+                        if(!(la==prefs.lat&&ln==prefs.lng)) prefs.city="موقعي";
+                        prefs.lat=la; prefs.lng=ln;
                     }
                     prefs.method=methodSp.getSelectedItemPosition();
                     prefs.asrFactor=asrSp.getSelectedItemPosition()==1?2:1;
@@ -185,6 +209,180 @@ public class MainActivity extends Activity {
                     Toast.makeText(this,"تحقق من الإحداثيات",Toast.LENGTH_SHORT).show();
                 }
             }).setNegativeButton("إلغاء",null).show();
+    }
+    // ---- تحديد الموقع GPS: لقطة واحدة تُحفظ، لا تتبع مستمر ----
+    private boolean hasLocPermission(){
+        return checkSelfPermission("android.permission.ACCESS_FINE_LOCATION")
+                ==android.content.pm.PackageManager.PERMISSION_GRANTED
+            ||checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION")
+                ==android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+    private void startLocate(){
+        if(locating) return;
+        if(!hasLocPermission()){
+            requestPermissions(new String[]{
+                "android.permission.ACCESS_FINE_LOCATION",
+                "android.permission.ACCESS_COARSE_LOCATION"},21);
+            return;
+        }
+        beginLocate();
+    }
+    private CheckBox autoCheck;
+    private void setAutoLoc(boolean on,CheckBox cb){
+        autoCheck=cb;
+        if(!on){
+            prefs.autoLoc=false; prefs.save();
+            LocationReceiver.unregister(this);
+            Toast.makeText(this,"توقف التحديث التلقائي عند الانتقال",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if(!hasLocPermission()){
+            requestPermissions(new String[]{
+                "android.permission.ACCESS_FINE_LOCATION",
+                "android.permission.ACCESS_COARSE_LOCATION"},22);
+            return;
+        }
+        enableAutoLoc();
+    }
+    private void enableAutoLoc(){
+        prefs.autoLoc=true; prefs.save();
+        LocationReceiver.register(this);
+        if(Build.VERSION.SDK_INT>=29&&checkSelfPermission(
+                "android.permission.ACCESS_BACKGROUND_LOCATION")
+                !=android.content.pm.PackageManager.PERMISSION_GRANTED){
+            new AlertDialog.Builder(this).setTitle("التحديث وأنت خارج التطبيق")
+                .setMessage("ليُحدَّث موقعك تلقائيًا عند انتقالك والتطبيق مغلق، يحتاج إذن الموقع "
+                    +"«السماح طوال الوقت». اضغط «طلب الإذن» ثم اختره في الشاشة التالية. "
+                    +"وبدونه يعمل التحديث أثناء استعمالك التطبيق فقط.")
+                .setPositiveButton("طلب الإذن",(d,w)->requestPermissions(
+                    new String[]{"android.permission.ACCESS_BACKGROUND_LOCATION"},23))
+                .setNegativeButton("ليس الآن",null).show();
+        }else Toast.makeText(this,
+            "سيُحدَّث موقعك تلقائيًا إذا انتقلت لمنطقة أخرى",Toast.LENGTH_LONG).show();
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] perms,int[] res){
+        super.onRequestPermissionsResult(code,perms,res);
+        if(code==22){
+            if(hasLocPermission()) enableAutoLoc();
+            else{
+                if(autoCheck!=null) autoCheck.setChecked(false);
+                new AlertDialog.Builder(this).setTitle("إذن الموقع مرفوض")
+                    .setMessage("لن يعمل التحديث التلقائي عند الانتقال بلا إذن موقع، "
+                        +"ولن يتغير موقعك الحالي.")
+                    .setPositiveButton("حسنًا",null).show();
+            }
+            return;
+        }
+        if(code==23){
+            boolean bg=checkSelfPermission("android.permission.ACCESS_BACKGROUND_LOCATION")
+                ==android.content.pm.PackageManager.PERMISSION_GRANTED;
+            LocationReceiver.register(this);
+            Toast.makeText(this,bg
+                ?"سيُحدَّث موقعك تلقائيًا عند انتقالك ولو كان التطبيق مغلقًا"
+                :"يعمل التحديث التلقائي أثناء استعمالك التطبيق فقط",
+                Toast.LENGTH_LONG).show();
+            return;
+        }
+        if(code!=21) return;
+        if(hasLocPermission()) beginLocate();
+        else new AlertDialog.Builder(this).setTitle("إذن الموقع مرفوض")
+            .setMessage("لن يتغير موقعك الحالي. إن أردت تحديد موقعك بـGPS فاسمح بإذن الموقع، "
+                +"أو اختر مدينتك من القائمة، أو اكتب إحداثياتك يدويًا.")
+            .setPositiveButton("حسنًا",null).show();
+    }
+    private void beginLocate(){
+        locMgr=(LocationManager)getSystemService(LOCATION_SERVICE);
+        boolean gpsOn=false,netOn=false;
+        try{ gpsOn=locMgr.isProviderEnabled(LocationManager.GPS_PROVIDER); }catch(Exception e){}
+        try{ netOn=locMgr.isProviderEnabled(LocationManager.NETWORK_PROVIDER); }catch(Exception e){}
+        int provider=GpsFix.chooseProvider(gpsOn,netOn);
+        if(provider==GpsFix.NONE){
+            new AlertDialog.Builder(this).setTitle("الموقع مطفأ")
+                .setMessage("الموقع (GPS) مطفأ في هاتفك، فلا أستطيع تحديد منطقتك. "
+                    +"شغّله من الإعدادات السريعة ثم اضغط «تحديد موقعي GPS» مرة أخرى، "
+                    +"أو اختر مدينتك من القائمة.")
+                .setPositiveButton("فتح إعدادات الموقع",(d,w)->{
+                    try{ startActivity(new Intent(
+                        android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                    }catch(Exception e){}
+                }).setNegativeButton("إلغاء",null).show();
+            return;
+        }
+        Location last=bestLastKnown();
+        if(last!=null&&GpsFix.isFresh(last.getLatitude(),last.getLongitude(),
+                System.currentTimeMillis()-last.getTime(),last.getAccuracy())){
+            applyFix(last,false); return;
+        }
+        locating=true;
+        if(gpsBtn!=null){ gpsBtn.setText("جارٍ تحديد موقعك…"); gpsBtn.setEnabled(false); }
+        Toast.makeText(this,"جارٍ تحديد موقعك…",Toast.LENGTH_SHORT).show();
+        locListener=new LocationListener(){
+            @Override public void onLocationChanged(Location l){ finishLocate(l,false); }
+            @Override public void onProviderDisabled(String p){}
+            @Override public void onProviderEnabled(String p){}
+            @Override public void onStatusChanged(String p,int s,Bundle e){}
+        };
+        try{
+            if(gpsOn) locMgr.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER,0,0,locListener,Looper.getMainLooper());
+            if(netOn) locMgr.requestLocationUpdates(
+                LocationManager.NETWORK_PROVIDER,0,0,locListener,Looper.getMainLooper());
+            handler.postDelayed(locTimeout,GpsFix.TIMEOUT_MS);
+        }catch(SecurityException e){
+            finishLocate(null,false);
+            Toast.makeText(this,"لا إذن للموقع، لن يتغير موقعك الحالي",Toast.LENGTH_LONG).show();
+        }
+    }
+    private Location bestLastKnown(){
+        Location best=null;
+        String[] ps={LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER,
+                     LocationManager.PASSIVE_PROVIDER};
+        for(String p:ps){
+            try{
+                Location l=locMgr.getLastKnownLocation(p);
+                if(l==null||!GpsFix.validCoords(l.getLatitude(),l.getLongitude())) continue;
+                long age=System.currentTimeMillis()-l.getTime();
+                if(best==null||GpsFix.isBetter(age,l.getAccuracy(),
+                        System.currentTimeMillis()-best.getTime(),best.getAccuracy())) best=l;
+            }catch(Exception e){}
+        }
+        return best;
+    }
+    /** loc!=null: لقطة جديدة. timedOut: انتهى الانتظار. كلاهما لا: إلغاء صامت */
+    private void finishLocate(Location loc,boolean timedOut){
+        if(!locating&&loc==null) return;
+        locating=false;
+        handler.removeCallbacks(locTimeout);
+        if(locMgr!=null&&locListener!=null){
+            try{ locMgr.removeUpdates(locListener); }catch(Exception e){}
+        }
+        locListener=null;
+        if(gpsBtn!=null){ gpsBtn.setText("📍 تحديد موقعي GPS"); gpsBtn.setEnabled(true); }
+        if(loc!=null){ applyFix(loc,false); return; }
+        if(!timedOut) return;
+        Location last=bestLastKnown();
+        if(last!=null&&GpsFix.isUsableFallback(last.getLatitude(),last.getLongitude(),
+                System.currentTimeMillis()-last.getTime(),last.getAccuracy())){
+            applyFix(last,true); return;
+        }
+        new AlertDialog.Builder(this).setTitle("تعذّر تحديد الموقع")
+            .setMessage("لم تصل لقطة موقع خلال نصف دقيقة، ولن يتغير موقعك الحالي. "
+                +"جرّب في مكان مفتوح تحت السماء، أو اختر مدينتك من القائمة.")
+            .setPositiveButton("حسنًا",null).show();
+    }
+    private void applyFix(Location l,boolean fallback){
+        prefs.city=GpsFix.cityName();
+        prefs.lat=l.getLatitude(); prefs.lng=l.getLongitude();
+        prefs.save();
+        if(latField!=null) latField.setText(String.valueOf(prefs.lat));
+        if(lngField!=null) lngField.setText(String.valueOf(prefs.lng));
+        if(citySpinner!=null) citySpinner.setSelection(CITIES.length);
+        AlarmReceiver.scheduleAdhan(this);
+        PrayerWidget.updateAll(this);
+        refresh();
+        Toast.makeText(this,(fallback?"استعملت آخر موقع معروف. ":"حُدد موقعك. ")
+            +"حُسبت مواقيت منطقتك: "+String.format(Locale.US,"%.4f، %.4f",prefs.lat,prefs.lng),
+            Toast.LENGTH_LONG).show();
     }
     private TextView label(String s){ TextView t=text(s,15,"#4A2E14",true);
         t.setGravity(Gravity.START); return t; }

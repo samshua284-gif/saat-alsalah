@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.saat.alsalah">
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
@@ -25,6 +29,7 @@
                 android:resource="@xml/widget_info"/>
         </receiver>
         <receiver android:name=".AlarmReceiver" android:exported="false"/>
+        <receiver android:name=".LocationReceiver" android:exported="false"/>
         <service android:name=".AdhanService" android:exported="false"
             android:foregroundServiceType="mediaPlayback"/>
         <receiver android:name=".BootReceiver" android:exported="true">

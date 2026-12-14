@@ -6,17 +6,19 @@ import java.util.TimeZone;
 
 public final class Prefs {
     public String city="أدم"; public double lat=22.3833, lng=57.5333;
-    public int method=0, asrFactor=1; public boolean adhan=false;
+    public int method=0, asrFactor=1; public boolean adhan=false, autoLoc=false;
     private final SharedPreferences sp;
     public Prefs(Context c){
         sp=c.getSharedPreferences("saat",Context.MODE_PRIVATE);
         city=sp.getString("city",city); lat=sp.getFloat("lat",(float)lat);
         lng=sp.getFloat("lng",(float)lng); method=sp.getInt("method",0);
         asrFactor=sp.getInt("asr",1); adhan=sp.getBoolean("adhan",false);
+        autoLoc=sp.getBoolean("autoLoc",false);
     }
     public void save(){
         sp.edit().putString("city",city).putFloat("lat",(float)lat).putFloat("lng",(float)lng)
-          .putInt("method",method).putInt("asr",asrFactor).putBoolean("adhan",adhan).apply();
+          .putInt("method",method).putInt("asr",asrFactor).putBoolean("adhan",adhan)
+          .putBoolean("autoLoc",autoLoc).apply();
     }
     public static double tzHours(Calendar cal){
         return TimeZone.getDefault().getOffset(cal.getTimeInMillis())/3600000.0;
