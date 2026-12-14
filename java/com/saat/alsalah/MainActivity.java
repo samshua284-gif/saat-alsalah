@@ -15,9 +15,12 @@ public class MainActivity extends Activity {
     private final TextView[] timeTvs=new TextView[6];
     private final LinearLayout[] rows=new LinearLayout[6];
     private Button adhanBtn,sampleBtn,gpsBtn;
+    private ScrollView scrollView; private LinearLayout boardView;
+    private final java.util.List<TextView> inkViews=new ArrayList<>(),
+        accentViews=new ArrayList<>(), mutedViews=new ArrayList<>(), ledViews=new ArrayList<>();
     private EditText latField,lngField;
     private LocationManager locMgr; private LocationListener locListener;
-    private boolean locating=false;
+    private boolean locating=false, registeringThemes=true;
     private final Runnable locTimeout=()->finishLocate(null,true);
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable ticker=new Runnable(){
@@ -28,16 +31,11 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         prefs=new Prefs(this);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        ScrollView scroll=new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor("#1D1208"));
-        LinearLayout board=new LinearLayout(this);
+        ScrollView scroll=new ScrollView(this); scrollView=scroll;
+        LinearLayout board=new LinearLayout(this); boardView=board;
         board.setOrientation(LinearLayout.VERTICAL);
         board.setPadding(dp(18),dp(22),dp(18),dp(22));
-        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.parseColor("#FBF3DE"),Color.parseColor("#F3E2BC"),
-                      Color.parseColor("#E8CFA0")});
-        bg.setCornerRadius(dp(26)); bg.setStroke(dp(3),Color.parseColor("#C9A227"));
-        board.setBackground(bg);
+
         LinearLayout.LayoutParams blp=new LinearLayout.LayoutParams(-1,-2);
         blp.setMargins(dp(12),dp(12),dp(12),dp(12));
         scroll.addView(board,blp);
@@ -86,6 +84,8 @@ public class MainActivity extends Activity {
         board.addView(text("المواقيت محسوبة فلكيًا داخل هاتفك دون اتصال. "
             +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «الأدوات» ثم «ساعة الصلاة».",
             13,"#7A4A16",false));
+        registeringThemes=false;
+        applyTheme();
         setContentView(scroll);
         AlarmReceiver.scheduleTick(this);
         AlarmReceiver.scheduleAdhan(this);
@@ -114,8 +114,9 @@ public class MainActivity extends Activity {
             timeTvs[i].setText(PrayerCalc.fmt(t[i]));
             GradientDrawable rowBg=new GradientDrawable();
             rowBg.setCornerRadius(dp(12));
-            if(i==idx){ rowBg.setColor(Color.parseColor("#FFE9A8"));
-                        rowBg.setStroke(dp(2),Color.parseColor("#C9A227")); }
+            Themes th=Themes.of(prefs.theme);
+            if(i==idx){ rowBg.setColor(th.highlightBg);
+                        rowBg.setStroke(dp(2),th.highlightStroke); }
             else rowBg.setColor(Color.TRANSPARENT);
             rows[i].setBackground(rowBg);
         }
@@ -151,6 +152,25 @@ public class MainActivity extends Activity {
             new String[]{"العصر: ظل مثل الشيء (الجمهور)","العصر: ظل مثليه (الحنفية)"}));
         asrSp.setSelection(prefs.asrFactor==2?1:0);
         latField=latEt; lngField=lngEt;
+        // مربعات السمات الملوّنة بلا تسميات، كحُلّة الكتاب
+        LinearLayout squares=new LinearLayout(this);
+        squares.setOrientation(LinearLayout.HORIZONTAL);
+        final View[] sq=new View[Themes.COUNT];
+        for(int i=0;i<Themes.COUNT;i++){
+            final int idx=i;
+            View v=new View(this); sq[i]=v;
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(52),1);
+            lp.setMargins(dp(4),dp(6),dp(4),dp(6));
+            v.setLayoutParams(lp);
+            v.setOnClickListener(x->{
+                prefs.theme=idx; prefs.save();
+                applyTheme(); paintSquares(sq); refresh();
+                PrayerWidget.updateAll(this);
+            });
+            squares.addView(v);
+        }
+        paintSquares(sq);
+        form.addView(squares);
         gpsBtn=new Button(this);
         gpsBtn.setText(locating?"جارٍ تحديد موقعك…":"📍 تحديد موقعي GPS");
         gpsBtn.setEnabled(!locating);
@@ -385,24 +405,58 @@ public class MainActivity extends Activity {
             }catch(Exception e){}
         }).start();
     }
+    /** السمة المختارة في لوحة التطبيق كلها */
+    private void applyTheme(){
+        Themes th=Themes.of(prefs.theme);
+        if(scrollView!=null) scrollView.setBackgroundColor(th.outer);
+        if(boardView!=null){
+            GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{th.boardTop,th.boardMid,th.boardBot});
+            bg.setCornerRadius(dp(26)); bg.setStroke(dp(3),th.boardStroke);
+            boardView.setBackground(bg);
+        }
+        for(TextView t:inkViews) t.setTextColor(th.ink);
+        for(TextView t:accentViews) t.setTextColor(th.accent);
+        for(TextView t:mutedViews) t.setTextColor(th.muted);
+        for(TextView t:ledViews){
+            t.setTextColor(th.ledText);
+            GradientDrawable bg=new GradientDrawable();
+            bg.setColor(th.ledBg); bg.setCornerRadius(dp(10));
+            bg.setStroke(dp(1),th.ledStroke);
+            t.setBackground(bg);
+        }
+    }
+    private void paintSquares(View[] sq){
+        for(int i=0;i<sq.length;i++){
+            Themes th=Themes.of(i);
+            GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{th.swatchTop,th.swatchBot});
+            g.setCornerRadius(dp(10));
+            if(i==Themes.clamp(prefs.theme)) g.setStroke(dp(3),0xFFC9A227);
+            sq[i].setBackground(g);
+        }
+    }
     private TextView label(String s){ TextView t=text(s,15,"#4A2E14",true);
+        inkViews.remove(t); // عنوان حوار الإعدادات لا يتلوّن بالسمة
         t.setGravity(Gravity.START); return t; }
     private TextView text(String s,int sp,String color,boolean bold){
         TextView t=new TextView(this); t.setText(s); t.setTextSize(sp);
         t.setTextColor(Color.parseColor(color)); t.setGravity(Gravity.CENTER);
         if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setPadding(dp(4),dp(3),dp(4),dp(3));
+        if(registeringThemes){
+            if("#8A5A2B".equals(color)) accentViews.add(t);
+            else if("#7A4A16".equals(color)) mutedViews.add(t);
+            else inkViews.add(t);
+        }
         return t;
     }
     private TextView led(int sp){
         TextView t=new TextView(this); t.setTextSize(sp);
-        t.setTextColor(Color.parseColor("#FF2A2A"));
+        ledViews.add(t);
         t.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
         t.setGravity(Gravity.CENTER);
-        GradientDrawable bg=new GradientDrawable();
-        bg.setColor(Color.parseColor("#140B06")); bg.setCornerRadius(dp(10));
-        bg.setStroke(dp(1),Color.parseColor("#5C3A10"));
-        t.setBackground(bg);
+
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
         lp.setMargins(dp(6),dp(4),dp(6),dp(4)); t.setLayoutParams(lp);
         t.setPadding(dp(8),dp(4),dp(8),dp(4));

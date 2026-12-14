@@ -35,6 +35,14 @@ public class PrayerWidget extends AppWidgetProvider {
         int layout=size==WidgetSize.SMALL?R.layout.widget_small
             :size==WidgetSize.MEDIUM?R.layout.widget_medium:R.layout.widget;
         RemoteViews rv=new RemoteViews(ctx.getPackageName(),layout);
+        // السمة المختارة تنعكس في الودجت: خلفيته وألوان نصوصه
+        Themes th=Themes.of(p.theme);
+        rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
+        rv.setTextColor(R.id.wClock,th.wClock);
+        rv.setTextColor(R.id.wHijri,th.wHijri);
+        rv.setTextColor(R.id.wNext,th.wNext);
+        rv.setTextColor(R.id.wCountdown,th.wCountdown);
+        rv.setTextColor(R.id.wTimes,th.wTimes);
         rv.setTextViewText(R.id.wHijri,Prefs.hijri(cal)+" · "+p.city);
         rv.setTextViewText(R.id.wNext,"القادمة: "+PrayerCalc.NAMES_AR[idx]
             +"  "+PrayerCalc.fmt(hourOf(next[1])));
@@ -49,6 +57,14 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setOnClickPendingIntent(R.id.wRoot,PendingIntent.getActivity(ctx,0,open,
             PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
         return rv;
+    }
+    static int bgFor(int theme){
+        switch(Themes.clamp(theme)){
+            case Themes.HERITAGE: return R.drawable.widget_bg_heritage;
+            case Themes.NIGHT: return R.drawable.widget_bg_night;
+            case Themes.MODERN: return R.drawable.widget_bg_modern;
+            default: return R.drawable.widget_bg;
+        }
     }
     private static double hourOf(long ms){
         Calendar c=Calendar.getInstance(); c.setTimeInMillis(ms);
