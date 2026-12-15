@@ -16,26 +16,26 @@ public class WidgetClockColorTest {
     }
     public static void main(String[] a) throws Exception {
         String base=a.length>0?a[0]:".";
-        int C=Themes.CLOCK_GOLD, Y=Themes.CLOCK_CREAM_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
-        // القيم نفسها: الذهبي CD9C20 لون التاريخ (1.40 بديلًا عن النحاسي)، والأصفر الكريمي والأزرق الفاتح كما كانا
-        eq("gold value",C,0xFFCD9C20);
+        int C=Themes.CLOCK_LIGHT_BROWN, Y=Themes.CLOCK_CREAM_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
+        // القيم نفسها: البني الفاتح D2A679 (1.41 بديلًا عن الذهبي الغامق)، والأصفر الكريمي والأزرق الفاتح كما كانا
+        eq("light brown value",C,0xFFD2A679);
         eq("cream yellow value",Y,0xFFDCC791);
         eq("light blue value",B,0xFFADD8E6);
         // التناوب كل ربع ساعة: ذهبي ← أصفر كريمي ← أزرق فاتح ← ذهبي
-        eq("00:00 gold",Themes.clockColorAtMinuteOfDay(0),C);
-        eq("00:14 gold",Themes.clockColorAtMinuteOfDay(14),C);
+        eq("00:00 light brown",Themes.clockColorAtMinuteOfDay(0),C);
+        eq("00:14 light brown",Themes.clockColorAtMinuteOfDay(14),C);
         eq("00:15 cream yellow",Themes.clockColorAtMinuteOfDay(15),Y);
         eq("00:29 cream yellow",Themes.clockColorAtMinuteOfDay(29),Y);
         eq("00:30 light blue",Themes.clockColorAtMinuteOfDay(30),B);
         eq("00:44 light blue",Themes.clockColorAtMinuteOfDay(44),B);
-        eq("00:45 gold again",Themes.clockColorAtMinuteOfDay(45),C);
+        eq("00:45 light brown again",Themes.clockColorAtMinuteOfDay(45),C);
         eq("01:00 cream yellow",Themes.clockColorAtMinuteOfDay(60),Y);
         eq("01:15 light blue",Themes.clockColorAtMinuteOfDay(75),B);
-        eq("01:30 gold",Themes.clockColorAtMinuteOfDay(90),C);
+        eq("01:30 light brown",Themes.clockColorAtMinuteOfDay(90),C);
         // آخر اليوم ثم منتصف الليل يستمر التناوب بلا قفزة
         eq("23:45 light blue",Themes.clockColorAtMinuteOfDay(23*60+45),B);
         eq("23:59 light blue",Themes.clockColorAtMinuteOfDay(1439),B);
-        eq("wrap 1440 gold",Themes.clockColorAtMinuteOfDay(1440),C);
+        eq("wrap 1440 light brown",Themes.clockColorAtMinuteOfDay(1440),C);
         // الألوان الثلاثة متميزة فعلًا، ولا قرمزي ولا أصفر ولا أحمر ولا أخضر فاتح قديمين في التناوب
         is("colors distinct",C!=Y&&Y!=B&&C!=B,true);
         is("no old red in rotation",C!=0xFFFF2A2A&&Y!=0xFFFF2A2A&&B!=0xFFFF2A2A,true);
@@ -78,7 +78,7 @@ public class WidgetClockColorTest {
             is(name+" 12h always",!layout.contains("TextClock")
                 &&!layout.contains("format12Hour"),true);
             is(name+" no 24h format",layout.contains("HH:mm"),false);
-            is(name+" gold initial",layout.contains("android:textColor=\"#CD9C20\""),true);
+            is(name+" light brown initial",layout.contains("android:textColor=\"#D2A679\""),true);
             is(name+" no crimson",layout.toUpperCase().contains("#DC143C"),false);
             is(name+" no old red",layout.contains("#FF2A2A"),false);
             is(name+" no light green",layout.toUpperCase().contains("#90EE90"),false);

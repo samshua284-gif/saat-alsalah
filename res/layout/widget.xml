@@ -10,11 +10,11 @@
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:gravity="center_vertical">
         <TextView android:includeFontPadding="false" android:id="@+id/wClock" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:maxLines="1" android:textColor="#CD9C20"
+            android:layout_height="wrap_content" android:maxLines="1" android:textColor="#D2A679"
             android:textSize="40sp" android:textStyle="bold" android:fontFamily="monospace"/>
         <TextView android:includeFontPadding="false" android:id="@+id/wAmPm" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:text="ص"
-            android:layout_marginStart="6dp" android:textColor="#CD9C20"
+            android:layout_marginStart="6dp" android:textColor="#D2A679"
             android:textSize="24sp" android:textStyle="bold"/>
     </LinearLayout>
     <TextView android:includeFontPadding="false" android:id="@+id/wHijri" android:layout_width="wrap_content"
