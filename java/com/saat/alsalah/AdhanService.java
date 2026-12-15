@@ -2,7 +2,10 @@ package com.saat.alsalah;
 import android.app.*;
 import android.content.*;
 import android.media.*;
+import android.content.res.AssetFileDescriptor;
+import android.database.ContentObserver;
 import android.net.Uri;
+import android.provider.Settings;
 import android.os.*;
 
 /** تشغيل صوت الأذان الحقيقي (res/raw/adhan.mp3) في خدمة أمامية حتى لا يقتله النظام. */
@@ -12,6 +15,33 @@ public class AdhanService extends Service {
     public static volatile boolean playing=false;
     private MediaPlayer player;
     private int prevAlarmVolume=-1, appliedAlarmVolume=-1;
+    // حارس الحجم: أزرار الصوت أثناء التشغيل لا تخفض الأذان عن الحجم المثبّت
+    private final ContentObserver volumeGuard=new ContentObserver(
+            new Handler(Looper.getMainLooper())){
+        @Override public void onChange(boolean selfChange){
+            if(player==null||appliedAlarmVolume<0) return;
+            try{
+                AudioManager am=(AudioManager)getSystemService(AUDIO_SERVICE);
+                if(am.getStreamVolume(AudioManager.STREAM_ALARM)!=appliedAlarmVolume)
+                    am.setStreamVolume(AudioManager.STREAM_ALARM,appliedAlarmVolume,0);
+            }catch(Exception ignored){}
+        }
+    };
+    private boolean guardRegistered=false;
+    private void registerVolumeGuard(){
+        if(guardRegistered) return;
+        try{
+            getContentResolver().registerContentObserver(
+                Settings.System.CONTENT_URI,true,volumeGuard);
+            guardRegistered=true;
+        }catch(Exception ignored){}
+    }
+    private void unregisterVolumeGuard(){
+        if(!guardRegistered) return;
+        try{ getContentResolver().unregisterContentObserver(volumeGuard); }
+        catch(Exception ignored){}
+        guardRegistered=false;
+    }
 
     public static void start(Context ctx,String title){
         Intent in=new Intent(ctx,AdhanService.class).putExtra("title",title);
@@ -51,9 +81,8 @@ public class AdhanService extends Service {
         if(prevAlarmVolume<0) return;
         try{
             AudioManager am=(AudioManager)getSystemService(AUDIO_SERVICE);
-            // لا نطغى على تغيير يدوي أثناء التشغيل: نعيد السابق فقط إن بقي الحجم كما ضبطناه
-            if(am.getStreamVolume(AudioManager.STREAM_ALARM)==appliedAlarmVolume)
-                am.setStreamVolume(AudioManager.STREAM_ALARM,prevAlarmVolume,0);
+            // يعود حجم منبّه الهاتف كما كان قبل الأذان تمامًا، بلا تغيير يبقى بعده
+            am.setStreamVolume(AudioManager.STREAM_ALARM,prevAlarmVolume,0);
         }catch(Exception ignored){}
         prevAlarmVolume=-1; appliedAlarmVolume=-1;
     }
@@ -85,10 +114,22 @@ public class AdhanService extends Service {
                 am.getStreamMaxVolume(AudioManager.STREAM_ALARM),
                 new Prefs(ctx).adhanVolume);
             am.setStreamVolume(AudioManager.STREAM_ALARM,idx,0);
+            // حارس كالخدمة: تخفيض صوت الهاتف أثناء المقطع لا يخفض الأذان
+            final ContentObserver guard=new ContentObserver(
+                    new Handler(Looper.getMainLooper())){
+                @Override public void onChange(boolean selfChange){
+                    try{ if(am.getStreamVolume(AudioManager.STREAM_ALARM)!=idx)
+                        am.setStreamVolume(AudioManager.STREAM_ALARM,idx,0);
+                    }catch(Exception ignored){}
+                }
+            };
+            ctx.getContentResolver().registerContentObserver(
+                Settings.System.CONTENT_URI,true,guard);
             new Handler(Looper.getMainLooper()).postDelayed(()->{
-                try{ if(am.getStreamVolume(AudioManager.STREAM_ALARM)==idx)
-                    am.setStreamVolume(AudioManager.STREAM_ALARM,prev,0);
-                }catch(Exception ignored){}
+                try{ ctx.getContentResolver().unregisterContentObserver(guard); }
+                catch(Exception ignored){}
+                try{ am.setStreamVolume(AudioManager.STREAM_ALARM,prev,0); }
+                catch(Exception ignored){}
             },35000);
         }catch(Exception ignored){}
         nm.notify(200,b.build());
@@ -107,16 +148,29 @@ public class AdhanService extends Service {
         if(title==null) title="حان وقت الصلاة";
         startForeground(201,buildNotification(title));
         if(player!=null){ player.release(); player=null; }
-        player=MediaPlayer.create(this,R.raw.adhan);
-        if(player==null){ stopSelf(); return START_NOT_STICKY; }
-        player.setAudioAttributes(new AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-        applySavedVolume();
-        player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
-        player.setOnCompletionListener(mp->stopSelf());
-        player.setOnErrorListener((mp,w,e)->{ stopSelf(); return true; });
-        player.start();
+        // السبب الجذري لعيب 1.11: MediaPlayer.create يُجهّز المشغّل فورًا
+        // على قناة الوسائط الافتراضية، فلا أثر لضبط USAGE_ALARM بعده،
+        // وكان تخفيض صوت الهاتف (الوسائط) يخفض الأذان. هنا تُضبط خصائص
+        // الصوت على قناة المنبّه قبل مصدر البيانات والتجهيز.
+        try{
+            player=new MediaPlayer();
+            player.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            AssetFileDescriptor afd=getResources().openRawResourceFd(R.raw.adhan);
+            player.setDataSource(afd.getFileDescriptor(),
+                afd.getStartOffset(),afd.getLength());
+            afd.close();
+            applySavedVolume();
+            registerVolumeGuard();
+            player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
+            player.setOnCompletionListener(mp->stopSelf());
+            player.setOnErrorListener((mp,w,e)->{ stopSelf(); return true; });
+            player.prepare();
+            player.start();
+        }catch(Exception e){
+            stopSelf(); return START_NOT_STICKY;
+        }
         playing=true;
         return START_NOT_STICKY;
     }
@@ -145,6 +199,7 @@ public class AdhanService extends Service {
     }
     @Override public void onDestroy(){
         playing=false;
+        unregisterVolumeGuard();
         restoreAlarmVolume();
         if(player!=null){ try{player.stop();}catch(Exception ignored){} player.release(); player=null; }
         super.onDestroy();

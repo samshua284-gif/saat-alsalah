@@ -4,6 +4,7 @@ import android.content.*;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
 import android.location.*;
+import android.media.AudioManager;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
@@ -137,6 +138,10 @@ public class MainActivity extends Activity {
         }
         adhanBtn.setText(prefs.adhan?"🔔 تنبيه الأذان: يعمل":"🔕 تنبيه الأذان: متوقف");
         sampleBtn.setText(AdhanService.playing?"⏹ إيقاف الأذان":"▶ سماع نموذج الأذان");
+        // أزرار الصوت أثناء الأذان على قناة المنبّه لا الوسائط،
+        // وحارس الخدمة يعيد الحجم المثبّت فورًا إن خُفّض
+        setVolumeControlStream(AdhanService.playing
+            ?AudioManager.STREAM_ALARM:AudioManager.USE_DEFAULT_STREAM_TYPE);
     }
     private void toggleAdhan(){
         prefs.adhan=!prefs.adhan; prefs.save();
