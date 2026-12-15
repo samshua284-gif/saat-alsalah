@@ -28,6 +28,29 @@ public class AdhanService extends Service {
         }
     };
     private boolean guardRegistered=false;
+    // 1.52: زر الطاقة نفسه لا يصل التطبيق، لكن ضغطه يطفئ الشاشة،
+    // فإطفاء الشاشة أثناء الأذان يوقفه فورًا كما طلب Hilal
+    private final BroadcastReceiver screenOffReceiver=new BroadcastReceiver(){
+        @Override public void onReceive(Context ctx,Intent intent){
+            if(Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) stopSelf();
+        }
+    };
+    private boolean screenOffRegistered=false;
+    private void registerScreenOffReceiver(){
+        if(screenOffRegistered) return;
+        try{
+            IntentFilter f=new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            if(Build.VERSION.SDK_INT>=33)
+                registerReceiver(screenOffReceiver,f,Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(screenOffReceiver,f);
+            screenOffRegistered=true;
+        }catch(Exception ignored){}
+    }
+    private void unregisterScreenOffReceiver(){
+        if(!screenOffRegistered) return;
+        try{ unregisterReceiver(screenOffReceiver); }catch(Exception ignored){}
+        screenOffRegistered=false;
+    }
     private void registerVolumeGuard(){
         if(guardRegistered) return;
         try{
@@ -126,12 +149,30 @@ public class AdhanService extends Service {
             };
             ctx.getContentResolver().registerContentObserver(
                 Settings.System.CONTENT_URI,true,guard);
-            new Handler(Looper.getMainLooper()).postDelayed(()->{
+            // 1.52: إطفاء الشاشة أثناء صوت الإشعار الاحتياطي يلغيه فورًا
+            final Context app=ctx.getApplicationContext();
+            final boolean[] cleaned={false};
+            final BroadcastReceiver[] screenOff=new BroadcastReceiver[1];
+            final Runnable cleanup=()->{
+                if(cleaned[0]) return; cleaned[0]=true;
+                try{ app.unregisterReceiver(screenOff[0]); }catch(Exception ignored){}
                 try{ ctx.getContentResolver().unregisterContentObserver(guard); }
                 catch(Exception ignored){}
                 try{ am.setStreamVolume(AudioManager.STREAM_ALARM,prev,0); }
                 catch(Exception ignored){}
-            },35000);
+            };
+            screenOff[0]=new BroadcastReceiver(){
+                @Override public void onReceive(Context c,Intent intent){
+                    if(Intent.ACTION_SCREEN_OFF.equals(intent.getAction())){
+                        nm.cancel(200); cleanup.run();
+                    }
+                }
+            };
+            IntentFilter f=new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            if(Build.VERSION.SDK_INT>=33)
+                app.registerReceiver(screenOff[0],f,Context.RECEIVER_NOT_EXPORTED);
+            else app.registerReceiver(screenOff[0],f);
+            new Handler(Looper.getMainLooper()).postDelayed(cleanup,35000);
         }catch(Exception ignored){}
         nm.notify(200,b.build());
     }
@@ -164,6 +205,7 @@ public class AdhanService extends Service {
             afd.close();
             applySavedVolume();
             registerVolumeGuard();
+            registerScreenOffReceiver();
             player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
             player.setOnCompletionListener(mp->stopSelf());
             player.setOnErrorListener((mp,w,e)->{ stopSelf(); return true; });
@@ -201,6 +243,7 @@ public class AdhanService extends Service {
             .build();
     }
     @Override public void onDestroy(){
+        unregisterScreenOffReceiver();
         playing=false;
         unregisterVolumeGuard();
         restoreAlarmVolume();
