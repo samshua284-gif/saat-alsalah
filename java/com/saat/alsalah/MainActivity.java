@@ -15,8 +15,10 @@ import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    /** الأبيض الثلجي لحرفَي AM/PM في لوحة التطبيق (1.15) */
+    /** الأبيض الثلجي لحرفَي AM/PM و«ص»/«م» في لوحة التطبيق (1.15) */
     static final int SNOW_WHITE=0xFFFFFAFA;
+    /** أصفر كتابة الإعدادات بدل البني الفاتح (1.16) */
+    static final String SETTINGS_YELLOW="#FFD400";
     private Prefs prefs;
     private TextView clockTv,hijriTv,dateTv,nextTv,countTv,cityTv;
     private boolean en=false;
@@ -81,21 +83,20 @@ public class MainActivity extends Activity {
             row.setPadding(dp(6),dp(5),dp(6),dp(5));
             TextView ar=text(Lang.prayerName(i,en),22,"#4A2E14",true);
             ar.setGravity(Gravity.CENTER);
-            // 1.15: في الإنجليزية عدّاد التوقيت أصغر (24 بدل 30) حتى
-            // يظهر AM/PM كاملين جانبه لا مقصوصين، مع تصغير تلقائي عند
-            // الحاجة وحشو أضيق؛ العربية كما هي بلا حرف
-            timeTvs[i]=led(en?24:30);
+            // 1.15/1.16: عدّاد التوقيت أصغر (24 بدل 30) في اللغتين حتى
+            // يظهر حرف الصباح/المساء كاملًا جانبه لا مقصوصًا (AM/PM
+            // إنجليزيًا و«ص»/«م» عربيًا)، مع تصغير تلقائي عند الحاجة
+            // وحشو أضيق
+            timeTvs[i]=led(24);
             timeTvs[i].setSingleLine(true);
-            if(en){
-                timeTvs[i].setPadding(dp(2),dp(4),dp(2),dp(4));
-                timeTvs[i].setAutoSizeTextTypeUniformWithConfiguration(
-                    14,24,1,TypedValue.COMPLEX_UNIT_SP);
-            }
+            timeTvs[i].setPadding(dp(2),dp(4),dp(2),dp(4));
+            timeTvs[i].setAutoSizeTextTypeUniformWithConfiguration(
+                14,24,1,TypedValue.COMPLEX_UNIT_SP);
             TextView other=text(Lang.prayerNameOther(i,en),16,"#7A4A16",false);
             other.setGravity(Gravity.CENTER);
-            row.addView(ar,new LinearLayout.LayoutParams(0,-2,en?1.0f:1.1f));
-            row.addView(timeTvs[i],new LinearLayout.LayoutParams(0,-2,en?1.55f:1.3f));
-            row.addView(other,new LinearLayout.LayoutParams(0,-2,en?0.95f:1.1f));
+            row.addView(ar,new LinearLayout.LayoutParams(0,-2,1.0f));
+            row.addView(timeTvs[i],new LinearLayout.LayoutParams(0,-2,1.55f));
+            row.addView(other,new LinearLayout.LayoutParams(0,-2,0.95f));
             rows[i]=row; board.addView(row);
         }
         board.addView(spacer(14));
@@ -163,7 +164,7 @@ public class MainActivity extends Activity {
         setVolumeControlStream(AdhanService.playing
             ?AudioManager.STREAM_ALARM:AudioManager.USE_DEFAULT_STREAM_TYPE);
     }
-    /** توقيت الصلاة في اللوحة: AM/PM بحجم أصغر جانب التوقيت على سطر
+    /** توقيت الصلاة في اللوحة: حرف الصباح/المساء بحجم أصغر جانب التوقيت على سطر
      *  واحد وباللون الأبيض الثلجي (1.15؛ 1.14 كان بحجم التوقيت فيلتف
      *  تحته ويعرض صف الصلاة، ثم قُصّ حرفاه فصغُر العدّاد نفسه) */
     private CharSequence timeText(double hours){
@@ -235,13 +236,13 @@ public class MainActivity extends Activity {
         gpsBtn.setEnabled(!locating);
         gpsBtn.setOnClickListener(v->startLocate());
         form.addView(gpsBtn);
-        form.addView(text(Lang.gpsNote(en),13,"#7A4A16",false));
+        form.addView(text(Lang.gpsNote(en),13,SETTINGS_YELLOW,false));
         CheckBox autoCb=new CheckBox(this);
         autoCb.setText(Lang.autoLoc(en));
         autoCb.setTextSize(16); autoCb.setChecked(prefs.autoLoc);
         autoCb.setOnCheckedChangeListener((v,checked)->setAutoLoc(checked,autoCb));
         form.addView(autoCb);
-        form.addView(text(Lang.autoLocNote(en),13,"#7A4A16",false));
+        form.addView(text(Lang.autoLocNote(en),13,SETTINGS_YELLOW,false));
         // منزلق حجم صوت الأذان: يُضبط ويُثبَّت من التطبيق منفصلًا عن حجم صوت الهاتف
         final TextView volLabel=label(Lang.volumeLabel(prefs.adhanVolume,en));
         form.addView(volLabel);
@@ -259,7 +260,7 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar bar){}
         });
         form.addView(volBar);
-        form.addView(text(Lang.volumeNote(en),13,"#7A4A16",false));
+        form.addView(text(Lang.volumeNote(en),13,SETTINGS_YELLOW,false));
         form.addView(label(Lang.manualCoords(en))); form.addView(latEt); form.addView(lngEt);
         form.addView(label(Lang.methodLabel(en))); form.addView(methodSp);
         form.addView(label(Lang.asrLabel(en))); form.addView(asrSp);
@@ -512,7 +513,7 @@ public class MainActivity extends Activity {
             sq[i].setBackground(g);
         }
     }
-    private TextView label(String s){ TextView t=text(s,15,"#4A2E14",true);
+    private TextView label(String s){ TextView t=text(s,15,SETTINGS_YELLOW,true);
         inkViews.remove(t); // عنوان حوار الإعدادات لا يتلوّن بالسمة
         t.setGravity(Gravity.START); return t; }
     private TextView text(String s,int sp,String color,boolean bold){

@@ -39,14 +39,20 @@ public class LanguageTest {
         eqs("fmt am",Lang.fmtTime(5+22/60.0,true),"5:22 AM");
         eqs("fmt pm",Lang.fmtTime(15+12/60.0,true),"3:12 PM");
         eqs("fmt noon",Lang.fmtTime(12+10/60.0,true),"12:10 PM");
-        eqs("fmt arabic unchanged",Lang.fmtTime(15+12/60.0,false),"15:12");
+        eqs("fmt arabic pm",Lang.fmtTime(15+12/60.0,false),"3:12 م");
+        eqs("fmt arabic am",Lang.fmtTime(5+22/60.0,false),"5:22 ص");
+        eqs("fmt arabic noon",Lang.fmtTime(12+10/60.0,false),"12:10 م");
+        eqs("fmt arabic midnight",Lang.fmtTime(0+7/60.0,false),"12:07 ص");
+        eqs("fmt arabic isha",Lang.fmtTime(18+48/60.0,false),"6:48 م");
 
         // 1.14: AM/PM منفصل عن التوقيت ليرسم أصغر جانبه على سطر واحد
         eqs("parts am time",Lang.fmtTimeParts(5+22/60.0,true)[0],"5:22");
         eqs("parts am suffix",Lang.fmtTimeParts(5+22/60.0,true)[1],"AM");
         eqs("parts pm time",Lang.fmtTimeParts(17+33/60.0,true)[0],"5:33");
         eqs("parts pm suffix",Lang.fmtTimeParts(17+33/60.0,true)[1],"PM");
-        eqs("parts arabic no suffix",Lang.fmtTimeParts(17+33/60.0,false)[1],"");
+        eqs("parts arabic time",Lang.fmtTimeParts(17+33/60.0,false)[0],"5:33");
+        eqs("parts arabic suffix",Lang.fmtTimeParts(17+33/60.0,false)[1],"م");
+        eqs("parts arabic am suffix",Lang.fmtTimeParts(6+42/60.0,false)[1],"ص");
         // 1.14: عدّاد ساعة الودجت بأرقام لغة العرض لا لغة الهاتف
         eqs("widget clock en",Lang.clockText(5,45,true),"5:45");
         eqs("widget clock en pm",Lang.clockText(17,5,true),"5:05");
@@ -158,12 +164,27 @@ public class LanguageTest {
         is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
             &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
         is("panel time single line",main.contains("timeTvs[i].setSingleLine(true);"),true);
-        // 1.15: عدّاد توقيت الصلوات أصغر في الإنجليزية وAM/PM أبيض ثلجي
-        // كاملان بلا قص: حجم 24 وتصغير تلقائي وعمود أوسع
-        is("panel time smaller en",main.contains("timeTvs[i]=led(en?24:30);"),true);
+        // 1.15/1.16: عدّاد توقيت الصلوات أصغر في اللغتين وحرف
+        // الصباح/المساء أبيض ثلجي كامل بلا قص: حجم 24 وتصغير تلقائي
+        // وعمود أوسع، والصلاة القادمة بالتوقيت العربي نفسه
+        is("panel time smaller both",main.contains("timeTvs[i]=led(24);"),true);
         is("panel time autosize",main.contains(
             "setAutoSizeTextTypeUniformWithConfiguration("),true);
-        is("panel time column wider en",main.contains("en?1.55f:1.3f"),true);
+        is("panel time column wider",main.contains(
+            "row.addView(timeTvs[i],new LinearLayout.LayoutParams(0,-2,1.55f));"),true);
+        is("next prayer arabic time",main.contains(
+            "Lang.nextPrayer(Lang.prayerName(idx,en),Lang.fmtTime(nh,en),en)"),true);
+        // 1.16: كتابة الإعدادات بالأصفر بدل البني الفاتح: العناوين
+        // والنصوص التوضيحية الثلاثة، ولا بني باقيًا في حوار الإعدادات
+        is("settings yellow",main.contains("SETTINGS_YELLOW=\"#FFD400\"")
+            &&main.contains("text(s,15,SETTINGS_YELLOW,true)")
+            &&main.contains("text(Lang.gpsNote(en),13,SETTINGS_YELLOW,false)")
+            &&main.contains("text(Lang.autoLocNote(en),13,SETTINGS_YELLOW,false)")
+            &&main.contains("text(Lang.volumeNote(en),13,SETTINGS_YELLOW,false)"),true);
+        String settings=main.substring(main.indexOf("private void showSettings()"),
+            main.indexOf("// ---- تحديد الموقع GPS"));
+        is("settings no light brown",settings.contains("#7A4A16")
+            ||settings.contains("#4A2E14"),false);
         is("ampm snow white",main.contains("SNOW_WHITE=0xFFFFFAFA")
             &&main.contains("new ForegroundColorSpan(SNOW_WHITE)"),true);
         // 1.15: عدّاد ساعة الودجت يُضبط حجمه صراحة كل تحديث، أصغر إنجليزيًا
