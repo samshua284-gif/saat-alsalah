@@ -60,13 +60,16 @@ public class WidgetClockColorTest {
         String main=Files.readString(Path.of(base+"/java/com/saat/alsalah/MainActivity.java"));
         is("city no pin",main.contains("cityTv.setText(prefs.city);"),true);
         is("city pin gone",main.contains("cityTv.setText(\"📍"),false);
-        // التخطيطات الثلاثة: الحرف أولًا في صف RTL فيقع يمين التوقيت،
+        // التخطيطات الثلاثة: الساعة أولًا في صف RTL فيقع الحرف يسار التوقيت،
         // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي قرمزي
         for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
             String layout=Files.readString(Path.of(base+"/res/layout/"+name));
-            is(name+" marker before clock",
-                layout.indexOf("@+id/wAmPm")>=0
-                &&layout.indexOf("@+id/wAmPm")<layout.indexOf("@+id/wClock"),true);
+            is(name+" marker left of clock",
+                layout.indexOf("@+id/wClock")>=0
+                &&layout.indexOf("@+id/wClock")<layout.indexOf("@+id/wAmPm"),true);
+            is(name+" marker gap on clock side",
+                layout.contains("android:layout_marginStart=\"6dp\"")
+                &&!layout.contains("android:layout_marginEnd=\"6dp\""),true);
             is(name+" rtl row",layout.contains("android:layoutDirection=\"rtl\""),true);
             is(name+" 12h always",layout.contains("android:format24Hour=\"h:mm\"")
                 &&layout.contains("android:format12Hour=\"h:mm\""),true);
