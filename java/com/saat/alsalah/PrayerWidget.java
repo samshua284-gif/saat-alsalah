@@ -47,8 +47,8 @@ public class PrayerWidget extends AppWidgetProvider {
         // فتقع «ص»/«م» يسار العدّاد كما هي
         rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
-        // 1.47: فراغا الودجت العربي في الأعلى والأسفل
-        // متساويان، وآخر سطر كامل الحروف (WidgetSize)
+        // 1.48: فراغا الودجت العربي متوازنان بصريًا،
+        // وآخر سطر كامل الحروف (WidgetSize)
         int[] rootPad=WidgetSize.rootPaddingDp(size,en);
         float density=ctx.getResources().getDisplayMetrics().density;
         rv.setViewPadding(R.id.wRoot,

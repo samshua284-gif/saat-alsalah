@@ -167,26 +167,26 @@ public class WidgetSizeTest {
                     System.out.println("FAIL 1.44 rect width "+w+"x"+h
                         +" en="+en+" rect="+rectW+" avail="+availW);}
             }
-        // 1.47: الفراغ أسفل الودجت العربي مساوٍ لفراغه في
-        // الأعلى بطلب Hilal بعدما كبر الأسفل برفع 1.46:
-        // الحشو العربي مناصفةً بين الأعلى والأسفل في
-        // الأحجام كلها والمحتوى متمركز، والمجموع ثابت
-        // وخطوط 1.46 كما هي فآخر سطر كامل (فحوص الملاءمة
+        // 1.48: بمناصفة 1.47 صار فراغ الأعلى بصريًا أكبر
+        // من الأسفل في لقطة Hilal، فالمحتوى العربي مرتفع
+        // قليلًا عن المناصفة (الكبير 9/15 بدل 12/12) حتى
+        // يتساوى الفراغان بصريًا، والمجموع ثابت وخطوط
+        // 1.46 كما هي فآخر سطر كامل (فحوص الملاءمة
         // والهامش أعلاه)، والإنجليزي كما هو
-        int[][] arPad={{4,4,4,4},{6,6,6,6},{12,12,12,12}};
+        int[][] arPad={{4,3,4,5},{6,4,6,8},{12,9,12,15}};
         int[][] enPad={{4,2,4,6},{6,4,6,8},{12,8,12,16}};
         for(int size=0;size<3;size++){
             if(java.util.Arrays.equals(
                 WidgetSize.rootPaddingDp(size,false),arPad[size])) pass++;
-            else {fail++;System.out.println("FAIL 1.47 ar root padding size="+size);}
+            else {fail++;System.out.println("FAIL 1.48 ar root padding size="+size);}
             if(java.util.Arrays.equals(
                 WidgetSize.rootPaddingDp(size,true),enPad[size])) pass++;
-            else {fail++;System.out.println("FAIL 1.47 en root padding size="+size);}
+            else {fail++;System.out.println("FAIL 1.48 en root padding size="+size);}
             int[] ap=WidgetSize.rootPaddingDp(size,false);
             int[] ep=WidgetSize.rootPaddingDp(size,true);
-            if(ap[1]==ap[3]&&ap[1]+ap[3]==ep[1]+ep[3]
+            if(ap[1]<ap[3]&&ap[1]+ap[3]==ep[1]+ep[3]
                 &&ap[0]==ep[0]&&ap[2]==ep[2]) pass++;
-            else {fail++;System.out.println("FAIL 1.47 padding equal/total size="+size);}
+            else {fail++;System.out.println("FAIL 1.48 padding raised/total size="+size);}
         }
         // مسح أحجام كثيرة باللغتين، ومع حجم خط نظام أكبر
         // (fontScale 1.15 و1.3: الملاءمة على الأبعاد الفعّالة
