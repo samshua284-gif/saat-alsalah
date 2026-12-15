@@ -68,6 +68,27 @@ public class WidgetSizeTest {
                 else {fail++;System.out.println("FAIL lineSp "+size+"/"+line);}
         eq("countdown shown small wide",WidgetSize.showCountdown(WidgetSize.SMALL,320,85)?1:0,1);
         eq("countdown shown medium",WidgetSize.showCountdown(WidgetSize.MEDIUM,320,110)?1:0,1);
+        // 1.27: آخر سطر أكبر قليلًا باللغتين بطلب Hilal، وكل
+        // الأسطر ظاهرة كاملة بلا قص عند التصغير (فحوص الملاءمة أعلاه)
+        eq("times nominal small 1.27",WidgetSize.lineSp(WidgetSize.SMALL,WidgetSize.TIMES),12);
+        eq("times nominal medium 1.27",WidgetSize.lineSp(WidgetSize.MEDIUM,WidgetSize.TIMES),12);
+        eq("times nominal large 1.27",WidgetSize.lineSp(WidgetSize.LARGE,WidgetSize.TIMES),13);
+        // في حجم لقطة Hilal المصغّر: العربية 5←6 على سطر واحد،
+        // والإنجليزية 8←9
+        eq("times ar screenshot 1.27",WidgetSize.timesSp(WidgetSize.SMALL,false,
+            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),6);
+        eq("times ar screenshot one line 1.27",
+            WidgetSize.timesLines(WidgetSize.SMALL,false,320,
+            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),1);
+        eq("times en screenshot 1.27",WidgetSize.timesSp(WidgetSize.SMALL,true,
+            WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),9);
+        // وفي الأحجام الكافية درجته الاسمية كاملة باللغتين
+        eq("times ar large full 1.27",WidgetSize.timesSp(WidgetSize.LARGE,false,
+            WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),13);
+        eq("times en large full 1.27",WidgetSize.timesSp(WidgetSize.LARGE,true,
+            WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),13);
+        eq("times en medium full 1.27",WidgetSize.timesSp(WidgetSize.MEDIUM,true,
+            WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)),12);
         System.out.println("WidgetSizeTest PASS="+pass+" FAIL="+fail);
         if(fail>0) System.exit(1);
     }

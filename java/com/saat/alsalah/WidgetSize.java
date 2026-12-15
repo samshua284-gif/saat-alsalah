@@ -24,11 +24,24 @@ public final class WidgetSize {
     // فاختفت عند التصغير ولو صغُرت الخطوط (لقطة Hilal).
     // تُصغَّر كل الأسطر بنسبة واحدة تلائم الحجم الفعلي بلا قص.
     public static final int HIJRI=0,NEXT=1,COUNTDOWN=2,TIMES=3;
-    /** الحجم الاسمي لأسطر المعلومات في كل تخطيط */
+    /** الحجم الاسمي لأسطر المعلومات في كل تخطيط
+     *  (1.27: آخر سطر، تواقيت الصلوات، أكبر قليلًا باللغتين
+     *  بطلب Hilal: 11←12 في الصغير والمتوسط و12←13 في الكبير) */
     public static int lineSp(int size,int line){
-        if(size==SMALL) return line==HIJRI?12:line==NEXT?15:line==COUNTDOWN?13:11;
-        if(size==MEDIUM) return line==HIJRI?13:line==NEXT?17:line==COUNTDOWN?14:11;
-        return line==HIJRI?14:line==NEXT?18:line==COUNTDOWN?15:12;
+        if(size==SMALL) return line==HIJRI?12:line==NEXT?15:line==COUNTDOWN?13:12;
+        if(size==MEDIUM) return line==HIJRI?13:line==NEXT?17:line==COUNTDOWN?14:12;
+        return line==HIJRI?14:line==NEXT?18:line==COUNTDOWN?15:13;
+    }
+    /** حجم آخر سطر بعد التصغير: العربية بتقريبها لأسفل كما في
+     *  1.26 فتكسب درجة من الاسمي الأكبر (5←6 في حجم لقطة Hilal
+     *  وعلى سطر واحد)، والإنجليزية تُقرَّب لأعلى حتى تكسب درجتها
+     *  أيضًا (8←9 في الحجم نفسه)؛ ويدخل هذا الحجم نفسه في حساب
+     *  الملاءمة فلا يُقصّ أي سطر */
+    public static int timesSp(int size,boolean en,double scale){
+        int nominal=lineSp(size,TIMES);
+        if(scale>=1.0) return nominal;
+        if(en) return Math.max(5,(int)Math.ceil(nominal*scale));
+        return scaledSp(nominal,scale,false);
     }
     static int paddingDp(int size){ return size==SMALL?8:size==MEDIUM?12:24; }
     /** لا سطر يُخفى أبدًا (1.25 بطلب Hilal) */
@@ -44,7 +57,7 @@ public final class WidgetSize {
     /** أسطر تواقيت اليوم عند التفافها في العرض الفعلي */
     public static int timesLines(int size,boolean en,int w,double scale){
         double availW=Math.max(40,w-paddingDp(size));
-        double font=scaledSp(lineSp(size,TIMES),scale,en);
+        double font=timesSp(size,en,scale);
         double textW=(en?95:93)*(en?0.54:0.48)*font;
         return Math.max(1,Math.min(6,(int)Math.ceil(textW/availW)));
     }
@@ -59,7 +72,7 @@ public final class WidgetSize {
             +scaledSp(lineSp(size,HIJRI),scale,en)
             +scaledSp(lineSp(size,NEXT),scale,en)
             +scaledSp(lineSp(size,COUNTDOWN),scale,en)
-            +timesLines(size,en,w,scale)*scaledSp(lineSp(size,TIMES),scale,en);
+            +timesLines(size,en,w,scale)*timesSp(size,en,scale);
     }
     /** نسبة تصغير الأسطر لتلائم الحجم الفعلي، ١ عند كفاية الحجم */
     public static double fitScale(int size,boolean en,int w,int h){

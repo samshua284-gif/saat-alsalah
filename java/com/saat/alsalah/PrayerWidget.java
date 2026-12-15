@@ -72,9 +72,10 @@ public class PrayerWidget extends AppWidgetProvider {
             WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.COUNTDOWN),fit,en));
         rv.setViewVisibility(R.id.wCountdown,
             WidgetSize.showCountdown(size,w,h)?View.VISIBLE:View.GONE);
+        // 1.27: آخر سطر أكبر قليلًا باللغتين بطلب Hilal
         rv.setTextViewTextSize(R.id.wTimes,
             TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.TIMES),fit,en));
+            WidgetSize.timesSp(size,en,fit));
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
         // 1.22: AM/PM ظاهرة يمين عدّاد الودجت بالإنجليزية
         // و«ص»/«م» يساره بالعربية
