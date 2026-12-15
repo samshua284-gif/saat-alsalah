@@ -16,28 +16,29 @@ public class WidgetClockColorTest {
     }
     public static void main(String[] a) throws Exception {
         String base=a.length>0?a[0]:".";
-        int C=Themes.CLOCK_LIGHT_BROWN, Y=Themes.CLOCK_CREAM_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
-        // القيم نفسها: البني الفاتح D2A679 (1.41 بديلًا عن الذهبي الغامق)، والأصفر الكريمي والأزرق الفاتح كما كانا
-        eq("light brown value",C,0xFFD2A679);
+        int C=Themes.CLOCK_LIGHT_PEACH, Y=Themes.CLOCK_CREAM_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
+        // القيم نفسها: الخوخي الفاتح FFC9A3 (1.49 بديلًا عن البني الفاتح)، والأصفر الكريمي والأزرق الفاتح كما كانا
+        eq("light peach value",C,0xFFFFC9A3);
         eq("cream yellow value",Y,0xFFDCC791);
         eq("light blue value",B,0xFFADD8E6);
-        // التناوب كل ربع ساعة: ذهبي ← أصفر كريمي ← أزرق فاتح ← ذهبي
-        eq("00:00 light brown",Themes.clockColorAtMinuteOfDay(0),C);
-        eq("00:14 light brown",Themes.clockColorAtMinuteOfDay(14),C);
+        // التناوب كل ربع ساعة: خوخي فاتح ← أصفر كريمي ← أزرق فاتح ← خوخي فاتح
+        eq("00:00 light peach",Themes.clockColorAtMinuteOfDay(0),C);
+        eq("00:14 light peach",Themes.clockColorAtMinuteOfDay(14),C);
         eq("00:15 cream yellow",Themes.clockColorAtMinuteOfDay(15),Y);
         eq("00:29 cream yellow",Themes.clockColorAtMinuteOfDay(29),Y);
         eq("00:30 light blue",Themes.clockColorAtMinuteOfDay(30),B);
         eq("00:44 light blue",Themes.clockColorAtMinuteOfDay(44),B);
-        eq("00:45 light brown again",Themes.clockColorAtMinuteOfDay(45),C);
+        eq("00:45 light peach again",Themes.clockColorAtMinuteOfDay(45),C);
         eq("01:00 cream yellow",Themes.clockColorAtMinuteOfDay(60),Y);
         eq("01:15 light blue",Themes.clockColorAtMinuteOfDay(75),B);
-        eq("01:30 light brown",Themes.clockColorAtMinuteOfDay(90),C);
+        eq("01:30 light peach",Themes.clockColorAtMinuteOfDay(90),C);
         // آخر اليوم ثم منتصف الليل يستمر التناوب بلا قفزة
         eq("23:45 light blue",Themes.clockColorAtMinuteOfDay(23*60+45),B);
         eq("23:59 light blue",Themes.clockColorAtMinuteOfDay(1439),B);
-        eq("wrap 1440 light brown",Themes.clockColorAtMinuteOfDay(1440),C);
+        eq("wrap 1440 light peach",Themes.clockColorAtMinuteOfDay(1440),C);
         // الألوان الثلاثة متميزة فعلًا، ولا قرمزي ولا أصفر ولا أحمر ولا أخضر فاتح قديمين في التناوب
         is("colors distinct",C!=Y&&Y!=B&&C!=B,true);
+        is("no light brown in rotation",C!=0xFFD2A679&&Y!=0xFFD2A679&&B!=0xFFD2A679,true);
         is("no old red in rotation",C!=0xFFFF2A2A&&Y!=0xFFFF2A2A&&B!=0xFFFF2A2A,true);
         is("no old light green in rotation",C!=0xFF90EE90&&Y!=0xFF90EE90&&B!=0xFF90EE90,true);
         is("no crimson in rotation",C!=0xFFDC143C&&Y!=0xFFDC143C&&B!=0xFFDC143C,true);
@@ -63,7 +64,7 @@ public class WidgetClockColorTest {
         is("city no pin",main.contains("cityTv.setText(Lang.city(prefs.city,en));"),true);
         is("city pin gone",main.contains("cityTv.setText(\"📍"),false);
         // التخطيطات الثلاثة: الساعة أولًا في صف RTL فيقع الحرف يسار التوقيت،
-        // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي ذهبي
+        // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي خوخي فاتح
         for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
             String layout=Files.readString(Path.of(base+"/res/layout/"+name));
             is(name+" marker left of clock",
@@ -78,7 +79,8 @@ public class WidgetClockColorTest {
             is(name+" 12h always",!layout.contains("TextClock")
                 &&!layout.contains("format12Hour"),true);
             is(name+" no 24h format",layout.contains("HH:mm"),false);
-            is(name+" light brown initial",layout.contains("android:textColor=\"#D2A679\""),true);
+            is(name+" light peach initial",layout.contains("android:textColor=\"#FFC9A3\""),true);
+            is(name+" no light brown",layout.toUpperCase().contains("#D2A679"),false);
             is(name+" no crimson",layout.toUpperCase().contains("#DC143C"),false);
             is(name+" no old red",layout.contains("#FF2A2A"),false);
             is(name+" no light green",layout.toUpperCase().contains("#90EE90"),false);

@@ -62,11 +62,11 @@ public final class Themes {
     public static int clamp(int i){ return i<0||i>=COUNT?DESERT:i; }
     public static Themes of(int i){ return ALL[clamp(i)]; }
 
-    // لون ساعة الودجت يتناوب كل ربع ساعة: بني فاتح D2A679 ثم أصفر كريمي ثم أزرق فاتح ثم يعود (1.41: البني الفاتح بديلًا عن الذهبي الغامق)
-    public static final int CLOCK_LIGHT_BROWN=0xFFD2A679;
+    // لون ساعة الودجت يتناوب كل ربع ساعة: خوخي فاتح FFC9A3 ثم أصفر كريمي ثم أزرق فاتح ثم يعود (1.49: الخوخي الفاتح بديلًا عن البني الفاتح)
+    public static final int CLOCK_LIGHT_PEACH=0xFFFFC9A3;
     public static final int CLOCK_CREAM_YELLOW=0xFFDCC791;
     public static final int CLOCK_LIGHT_BLUE=0xFFADD8E6;
-    private static final int[] CLOCK_COLORS={CLOCK_LIGHT_BROWN,CLOCK_CREAM_YELLOW,CLOCK_LIGHT_BLUE};
+    private static final int[] CLOCK_COLORS={CLOCK_LIGHT_PEACH,CLOCK_CREAM_YELLOW,CLOCK_LIGHT_BLUE};
 
     /** حرف الصباح/المساء يمين توقيت ساعة الودجت: «ص» قبل الظهر و«م» بعده. */
     public static String amPmMarker(int hourOfDay){
