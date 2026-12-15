@@ -58,8 +58,16 @@ public class PrayerWidget extends AppWidgetProvider {
         // 1.15: عدّاد الودجت في الإنجليزية أصغر قليلًا، وحرفه معه
         // 1.25: وكل الأسطر في كل الأحجام تُصغَّر بنسبة تلائم حجم
         // الودجت الفعلي حتى تظهر كل المعلومات بلا قص ولا إخفاء،
-        // 1.29: وتُكبَّر معًا عند طوله حتى يمتلئ بلا فراغ سفلي
-        double fit=WidgetSize.fitScale(size,en,w,h);
+        // 1.29: وتُكبَّر معًا عند طوله حتى يمتلئ بلا فراغ سفلي.
+        // 1.32: أحجام الخطوط بالـsp فتكبر مع حجم خط نظام الهاتف
+        // (fontScale) ولو بقي الودجت بالـdp كما هو، فالملاءمة
+        // تُحسب على الحجم الفعّال (الأبعاد مقسومة على fontScale)
+        // حتى لا يفيض المحتوى ويُقصّ آخر سطر عند أي حجم
+        float fontScale=ctx.getResources().getConfiguration().fontScale;
+        if(!(fontScale>0)) fontScale=1f;
+        fontScale=Math.max(0.75f,Math.min(1.75f,fontScale));
+        double fit=WidgetSize.fitScale(size,en,
+            Math.round(w/fontScale),Math.round(h/fontScale));
         rv.setTextViewTextSize(R.id.wClock,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.clockSp(size,en),fit,en));
         rv.setTextViewTextSize(R.id.wAmPm,TypedValue.COMPLEX_UNIT_SP,

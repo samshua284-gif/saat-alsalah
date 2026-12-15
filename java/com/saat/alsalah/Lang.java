@@ -42,7 +42,7 @@ public final class Lang {
             +"offline. Add the widget from the home screen: long-press an empty "
             +"space, then “Widgets”, then “Prayer Clock”."
             :"المواقيت محسوبة فلكيًا داخل هاتفك دون اتصال. "
-            +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «الأدوات» ثم «ساعة الصلاة»."; }
+            +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «التطبيقات المصغرة» ثم «ساعة الصلاة»."; }
     public static String nextPrayer(String name,String time,boolean en){
         return en?"Next prayer: "+name+"  "+time
                  :"الصلاة القادمة: "+name+"  "+digits(time,false); }

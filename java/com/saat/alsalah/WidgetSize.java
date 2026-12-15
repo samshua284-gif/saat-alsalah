@@ -41,7 +41,7 @@ public final class WidgetSize {
         int nominal=lineSp(size,TIMES);
         // 1.29: عند تكبير الخطوط لملء ودجت طويل يكبر آخر سطر
         // معها أيضًا، لا يبقى على الاسمي فيبقى الفراغ أسفله
-        if(en) return Math.max(5,(int)Math.ceil(nominal*scale));
+        if(en) return Math.max(3,(int)Math.ceil(nominal*scale)); // 1.32: حدّ أدنى 3 كالعربية حتى تلائم أصغر الأحجام بلا قص
         return scaledSp(nominal,scale,false);
     }
     static int paddingDp(int size){ return size==SMALL?8:size==MEDIUM?12:24; }
@@ -52,9 +52,14 @@ public final class WidgetSize {
     // ارتفاع سطر الخط العربي على هاتفه أكبر بكثير من اللاتيني:
     // صعوده ونزوله واسعان ولو أُلغي حشو الخط، فمعامل 1.22 الذي
     // ناسب الإنجليزية قلّل ارتفاع الأسطر العربية فلم تُصغَّر بما
-    // يكفي وقُصّ أسفلها. للعربية معامل متحفظ 1.62، وتقريب
-    // أحجامها لأسفل لا لأقرب عدد حتى لا يفيض مجموعها بعد التقريب.
-    static double lineFactor(boolean en){ return en?1.22:1.62; }
+    // يكفي وقُصّ أسفلها. للعربية معامل متحفظ، وتقريب أحجامها
+    // لأسفل لا لأقرب عدد حتى لا يفيض مجموعها بعد التقريب.
+    // 1.32: عند الحجم المتوسط العريض قُصّ سطر المغرب والعشاء
+    // أسفل الودجت (لقطة Hilal) فالمعاملان السابقان (عربي 1.62
+    // وإنجليزي 1.22) ما زالا يقلّلان ارتفاع السطر الفعلي على
+    // هاتفه؛ رُفعا إلى 1.76 و1.28 مع هامش أمان في fitScale،
+    // بلا تكبير أي خط اسمي وبلا مساس بحدود تغيير الحجم.
+    static double lineFactor(boolean en){ return en?1.28:1.76; }
     /** أسطر تواقيت اليوم عند التفافها في العرض الفعلي:
      *  1.28 كل صلاة وحدة لا تنفصل، فيُحسب الالتفاف بتعبئة
      *  الوحدات الست لا بسيلان النص، حتى لا يزيد سطر غير محسوب
@@ -94,10 +99,14 @@ public final class WidgetSize {
      *  الكبير فصار الحدّ ستة أسطر في التخطيطات كلها) */
     public static double fitScale(int size,boolean en,int w,int h){
         double availH=Math.max(16,h-paddingDp(size)-2);
+        // 1.32: هامش أمان 3% من الارتفاع المتاح لا يُملأ أبدًا،
+        // يمتص فرق ارتفاع السطر الفعلي عن التقدير على الهاتف
+        // حتى لا يُقصّ آخر سطر (المغرب والعشاء) عند أي حجم
+        double targetH=availH*0.97;
         double availW=Math.max(40,w-paddingDp(size));
         double scale=1.0;
         for(int i=0;i<6;i++)
-            scale=Math.min(scale,availH/(nominalSum(size,en,w,scale)*lineFactor(en)));
+            scale=Math.min(scale,targetH/(nominalSum(size,en,w,scale)*lineFactor(en)));
         double clockRowW=clockSp(size,en)*3.1+amPmSp(size,en)*1.4+6;
         scale=Math.min(scale,availW/clockRowW);
         scale=Math.min(scale,availW/(lineSp(size,NEXT)*11.0));
@@ -106,8 +115,8 @@ public final class WidgetSize {
         // فنصغّر حتى يلائم المجموع المقرّب نفسه الارتفاع الفعلي
         for(int i=0;i<10;i++){
             double height=roundedSum(size,en,w,scale)*lineFactor(en);
-            if(height<=availH||scale<=0.12) break;
-            scale*=availH/height*0.98;
+            if(height<=targetH||scale<=0.12) break;
+            scale*=targetH/height*0.98;
         }
         if(scale<1.0) return Math.max(0.12,scale);
         // الحجم يكفي الاسمية ويزيد: نكبّر كل الأسطر معًا بأكبر
@@ -117,7 +126,7 @@ public final class WidgetSize {
         double lo=1.0,hi=1.6;
         for(int i=0;i<24;i++){
             double mid=(lo+hi)/2;
-            boolean fits=roundedSum(size,en,w,mid)*lineFactor(en)<=availH*0.99
+            boolean fits=roundedSum(size,en,w,mid)*lineFactor(en)<=targetH
                 &&clockRowW*mid<=availW
                 &&lineSp(size,NEXT)*11.0*mid<=availW
                 &&lineSp(size,HIJRI)*12.0*mid<=availW;
@@ -129,7 +138,7 @@ public final class WidgetSize {
         return scaledSp(nominal,scale,true);
     }
     public static int scaledSp(int nominal,double scale,boolean en){
-        if(en) return Math.max(5,(int)Math.round(nominal*scale));
+        if(en) return Math.max(3,(int)Math.round(nominal*scale)); // 1.32: كأعلاه
         return Math.max(3,(int)Math.floor(nominal*scale));
     }
     /** الارتفاع التقديري للمحتوى بعد التصغير، للاختبار */

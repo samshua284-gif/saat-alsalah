@@ -251,7 +251,22 @@ public class LanguageTest {
             // المغرب والعشاء في الكبير الإنجليزي (ثلاثة أسطر)
             is(name+" times maxlines 6",layout.contains(
                 "android:maxLines=\"6\""),true);
+            // 1.32 بطلب Hilal: محتوى الودجت يرتفع قليلًا جدًا
+            // في كل الأحجام — حشو علوي أصغر من السفلي
+            java.util.regex.Matcher pm=java.util.regex.Pattern.compile(
+                "paddingTop=\"(\\d+)dp\".*?paddingBottom=\"(\\d+)dp\"",
+                java.util.regex.Pattern.DOTALL).matcher(layout);
+            is(name+" content raised slightly 1.32",pm.find()
+                &&Integer.parseInt(pm.group(1))<Integer.parseInt(pm.group(2)),true);
         }
+        // 1.32 بطلب Hilal: أسفل اللوحة «التطبيقات المصغرة» لا
+        // «الأدوات»، والإنجليزية مقابلها Widgets
+        is("footer mini apps ar",Lang.footer(false).contains("«التطبيقات المصغرة»")
+            &&!Lang.footer(false).contains("الأدوات"),true);
+        is("footer widgets en",Lang.footer(true).contains("“Widgets”"),true);
+        // 1.32: ملاءمة الودجت تحسب حجم خط نظام الهاتف
+        is("widget fontscale fit",widget.contains("fontScale")
+            &&widget.contains("Math.round(w/fontScale)"),true);
         is("widget clock written",widget.contains(
             "rv.setTextViewText(R.id.wClock,Lang.clockText("),true);
         // 1.22: حرف الودجت ظاهر دائمًا: AM/PM يمين العدّاد بالإنجليزية و«ص»/«م» يساره

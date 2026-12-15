@@ -60,7 +60,10 @@ public class WidgetSizeTest {
         // 1.29: الكبير الطويل تُكبَّر أسطره لتمتلئ بلا فراغ سفلي
         // زائد (لقطة Hilal: فراغ كبير أسفل الودجت الإنجليزي
         // والمغرب والعشاء مقصوصتين بحدّ سطرين في تخطيط الكبير)
-        if(WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)>1.0) pass++;
+        // 1.32: بهامش الأمان ومعامل الارتفاع الأكبر لا تتجاوز
+        // العربية الاسمية في الكبير الطويل، لكن محتواها يملأ
+        // الارتفاع (فحص المحتوى أدناه) بلا قص لآخر سطر
+        if(WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)>0.9) pass++;
         else {fail++;System.out.println("FAIL large ar fills");}
         if(WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)>1.2) pass++;
         else {fail++;System.out.println("FAIL large en fills");}
@@ -89,22 +92,48 @@ public class WidgetSizeTest {
         eq("times nominal small 1.27",WidgetSize.lineSp(WidgetSize.SMALL,WidgetSize.TIMES),12);
         eq("times nominal medium 1.27",WidgetSize.lineSp(WidgetSize.MEDIUM,WidgetSize.TIMES),12);
         eq("times nominal large 1.27",WidgetSize.lineSp(WidgetSize.LARGE,WidgetSize.TIMES),13);
-        // في حجم لقطة Hilal المصغّر: العربية 5←6 على سطر واحد،
-        // والإنجليزية 8←9
-        eq("times ar screenshot 1.27",WidgetSize.timesSp(WidgetSize.SMALL,false,
-            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),6);
+        // في حجم لقطة Hilal المصغّر: العربية على سطر واحد،
+        // و1.32 بهامش الأمان صار آخر سطر عربيًا 5 وإنجليزيًا 8
+        // حتى لا يُقصّ شيء عند الحجم المتوسط العريض
+        eq("times ar screenshot 1.32",WidgetSize.timesSp(WidgetSize.SMALL,false,
+            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),5);
         eq("times ar screenshot one line 1.27",
             WidgetSize.timesLines(WidgetSize.SMALL,false,320,
             WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),1);
-        eq("times en screenshot 1.27",WidgetSize.timesSp(WidgetSize.SMALL,true,
-            WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),9);
+        eq("times en screenshot 1.32",WidgetSize.timesSp(WidgetSize.SMALL,true,
+            WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),8);
         // وفي الكبير الطويل يكبر آخر سطر مع بقية الأسطر (1.29)
-        eq("times ar large full 1.29",WidgetSize.timesSp(WidgetSize.LARGE,false,
-            WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),13);
+        eq("times ar large full 1.32",WidgetSize.timesSp(WidgetSize.LARGE,false,
+            WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),12);
         eq("times en large full 1.29",WidgetSize.timesSp(WidgetSize.LARGE,true,
             WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),17);
         eq("times en medium full 1.27",WidgetSize.timesSp(WidgetSize.MEDIUM,true,
             WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)),12);
+        // 1.32: لقطة Hilal عند الحجم المتوسط العريض — سطر المغرب
+        // والعشاء مقصوص أسفل الودجت. المحتوى الآن بهامش واضح
+        // تحت الارتفاع في حجمي اللقطة التقريبيين باللغتين
+        for(int[] d:new int[][]{{320,166},{352,195}}) for(boolean en:new boolean[]{false,true}){
+            int size=WidgetSize.layoutFor(d[0],d[1]);
+            double ch=WidgetSize.contentHeightDp(size,en,d[0],d[1]);
+            if(ch<=d[1]-6) pass++; else {fail++;
+                System.out.println("FAIL 1.32 headroom "+d[0]+"x"+d[1]+" en="+en+" content="+ch);}
+        }
+        // مسح أحجام كثيرة باللغتين، ومع حجم خط نظام أكبر
+        // (fontScale 1.15 و1.3: الملاءمة على الأبعاد الفعّالة
+        // كما في PrayerWidget، والمحتوى المرسوم لا يفيض)
+        for(int w=140;w<=400;w+=20) for(int h=55;h<=400;h+=5)
+            for(boolean en:new boolean[]{false,true}){
+                int size=WidgetSize.layoutFor(w,h);
+                double ch=WidgetSize.contentHeightDp(size,en,w,h);
+                if(ch<=h) pass++; else {fail++;
+                    System.out.println("FAIL 1.32 sweep "+w+"x"+h+" en="+en+" content="+ch);}
+                for(double fs:new double[]{1.15,1.3}){
+                    int ew=(int)Math.round(w/fs), eh=(int)Math.round(h/fs);
+                    double rendered=WidgetSize.contentHeightDp(size,en,ew,eh)*fs;
+                    if(rendered<=h) pass++; else {fail++;
+                        System.out.println("FAIL 1.32 sweep fs"+fs+" "+w+"x"+h+" en="+en+" rendered="+rendered);}
+                }
+            }
         System.out.println("WidgetSizeTest PASS="+pass+" FAIL="+fail);
         if(fail>0) System.exit(1);
     }
