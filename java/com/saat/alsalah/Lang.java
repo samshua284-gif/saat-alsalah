@@ -11,6 +11,15 @@ public final class Lang {
     private Lang(){}
     public static int clamp(int i){ return i==EN?EN:AR; }
     public static boolean isEn(int i){ return clamp(i)==EN; }
+    /** أرقام عربية ٠١٢٣٤٥٦٧٨٩ في العربية (1.23 بطلب Hilal):
+     *  كل رقم ظاهر في الودجت واللوحة والهجري والميلادي والمتبقي،
+     *  والإنجليزية بأرقامها كما هي. حروف كـGPS تبقى كما هي. */
+    public static String digits(String s,boolean en){
+        if(en||s==null) return s;
+        StringBuilder sb=new StringBuilder(s.length());
+        for(char c:s.toCharArray())
+            sb.append(c>='0'&&c<='9'?(char)('٠'+c-'0'):c);
+        return sb.toString(); }
 
     public static final String AYAH="﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾";
     public static String ayahTranslation(boolean en){
@@ -36,13 +45,13 @@ public final class Lang {
             +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «الأدوات» ثم «ساعة الصلاة»."; }
     public static String nextPrayer(String name,String time,boolean en){
         return en?"Next prayer: "+name+"  "+time
-                 :"الصلاة القادمة: "+name+"  "+time; }
+                 :"الصلاة القادمة: "+name+"  "+digits(time,false); }
     public static String remainingLabel(String rem,boolean en){
-        return en?"Time remaining: "+rem:"المتبقي لها: "+rem; }
+        return en?"Time remaining: "+rem:"المتبقي لها: "+digits(rem,false); }
     public static String widgetNext(String name,String time,boolean en){
-        return en?"Next: "+name+"  "+time:"القادمة: "+name+"  "+time; }
+        return en?"Next: "+name+"  "+time:"القادمة: "+name+"  "+digits(time,false); }
     public static String widgetRemaining(String rem,boolean en){
-        return en?"Remaining: "+rem:"المتبقي: "+rem; }
+        return en?"Remaining: "+rem:"المتبقي: "+digits(rem,false); }
     public static String adhanOnToast(boolean en){
         return en?"The adhan will sound at each prayer time"
                  :"سيُرفع الأذان بصوته عند دخول وقت كل صلاة"; }
@@ -72,7 +81,7 @@ public final class Lang {
             :"إذا انتقلت لمنطقة أخرى والموقع يعمل، يُحدَّث موقعك ومواقيتك وحدها "
             +"بعد ابتعادك ٥ كم فأكثر، بمراقبة اقتصادية للبطارية (لقطة كل ربع ساعة على الأكثر)."; }
     public static String volumeLabel(int pct,boolean en){
-        return en?"Adhan volume: "+pct+"%":"حجم صوت الأذان: "+pct+"٪"; }
+        return en?"Adhan volume: "+pct+"%":"حجم صوت الأذان: "+digits(""+pct,false)+"٪"; }
     public static String volumeNote(boolean en){
         return en?"This volume is saved in the app; the adhan and its sample play "
             +"at it whatever the phone volume is, and the phone's alarm volume "
@@ -176,7 +185,7 @@ public final class Lang {
             +String.format(Locale.US,"%.4f, %.4f",lat,lng);
         return (fallback?"استعملت آخر موقع معروف. ":"حُدد موقعك. ")
             +"حُسبت مواقيت منطقتك: "
-            +String.format(Locale.US,"%.4f، %.4f",lat,lng); }
+            +digits(String.format(Locale.US,"%.4f، %.4f",lat,lng),false); }
 
     // ---- الإشعارات والأذان ----
     public static String adhanChannel(boolean en){
@@ -209,7 +218,8 @@ public final class Lang {
     /** وقت الصلاة: إنجليزيًا نظام ٢٤ ساعة بصفر بادئ مع AM/PM
      *  في الجانب الأيمن (1.22: «05:22 AM» و«15:12 PM» و«17:33 PM»
      *  و«18:48 PM»)، وعربيًا ١٢ ساعة مع «ص»/«م»
-     *  (1.16: «3:12 م»؛ وفي نص عربي الاتجاه يقع الحرف يسار التوقيت) */
+     *  (1.16: «٣:١٢ م»؛ وفي نص عربي الاتجاه يقع الحرف يسار التوقيت،
+     *  وأرقامه عربية 1.23) */
     public static String fmtTime(double hours,boolean en){
         String[] p=fmtTimeParts(hours,en);
         return p[1].isEmpty()?p[0]:p[0]+" "+p[1]; }
@@ -223,8 +233,8 @@ public final class Lang {
         if(en) return new String[]{String.format(Locale.US,"%02d:%02d",
             h,total%60),amPm(h,true)};
         int shown=h%12==0?12:h%12;
-        return new String[]{String.format(Locale.US,"%d:%02d",
-            shown,total%60),amPm(h,false)}; }
+        return new String[]{digits(String.format(Locale.US,"%d:%02d",
+            shown,total%60),false),amPm(h,false)}; }
     /** عدّاد ساعة الودجت بأرقام لغة العرض: إنجليزيًا نظام
      *  ٢٤ ساعة بصفر بادئ «06:13» و«17:05» مع AM/PM يمينه
      *  (1.22 بطلب Hilal)، وعربيًا ١٢ ساعة «٥:٤٥» مع «ص» يساره */
@@ -232,12 +242,8 @@ public final class Lang {
         int h=((hourOfDay%24)+24)%24;
         if(en) return String.format(Locale.US,"%02d:%02d",
             h,((minute%60)+60)%60);
-        String s=String.format(Locale.US,"%d:%02d",
-            h%12==0?12:h%12,((minute%60)+60)%60);
-        StringBuilder sb=new StringBuilder();
-        for(char c:s.toCharArray())
-            sb.append(c>='0'&&c<='9'?(char)('٠'+c-'0'):c);
-        return sb.toString(); }
+        return digits(String.format(Locale.US,"%d:%02d",
+            h%12==0?12:h%12,((minute%60)+60)%60),false); }
     /** التوقيت العلوي الكبير المباشر في لوحة التطبيق (1.20 بطلب Hilal):
      *  إنجليزيًا نظام ٢٤ ساعة بصفر بادئ وبلا حرف («17:05:09»)،
      *  وعربيًا نظام ١٢ ساعة مع «ص»/«م» منفصلة لترسم أصغر جانبه
@@ -247,8 +253,8 @@ public final class Lang {
         int h=((hourOfDay%24)+24)%24;
         int m=((minute%60)+60)%60, s=((second%60)+60)%60;
         if(en) return new String[]{String.format(Locale.US,"%02d:%02d:%02d",h,m,s),""};
-        return new String[]{String.format(Locale.US,"%02d:%02d:%02d",
-            h%12==0?12:h%12,m,s),amPm(h,false)}; }
+        return new String[]{digits(String.format(Locale.US,"%02d:%02d:%02d",
+            h%12==0?12:h%12,m,s),false),amPm(h,false)}; }
     public static String remaining(long ms,boolean en){
         if(ms<0)ms=0;
         long s=ms/1000, h=s/3600, m=(s%3600)/60, sec=s%60;
@@ -257,9 +263,9 @@ public final class Lang {
             if(m>0) return m+" min "+sec+" s";
             return sec+" s";
         }
-        if(h>0) return h+" ساعة و"+m+" دقيقة";
-        if(m>0) return m+" دقيقة و"+sec+" ثانية";
-        return sec+" ثانية"; }
+        if(h>0) return digits(h+" ساعة و"+m+" دقيقة",false);
+        if(m>0) return digits(m+" دقيقة و"+sec+" ثانية",false);
+        return digits(sec+" ثانية",false); }
     private static final String[] HIJRI_AR={"محرم","صفر","ربيع الأول","ربيع الآخر",
         "جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"};
     private static final String[] HIJRI_EN={"Muharram","Safar","Rabi' al-awwal",
@@ -271,9 +277,9 @@ public final class Lang {
                 cal.get(Calendar.MONTH)+1,cal.get(Calendar.DAY_OF_MONTH));
             java.time.chrono.HijrahDate hd=java.time.chrono.HijrahDate.from(ld);
             int month=hd.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1;
-            return hd.get(java.time.temporal.ChronoField.DAY_OF_MONTH)+" "
+            return digits(hd.get(java.time.temporal.ChronoField.DAY_OF_MONTH)+" "
                  +(en?HIJRI_EN[month]:HIJRI_AR[month])+" "
-                 +hd.get(java.time.temporal.ChronoField.YEAR)+(en?" AH":" هـ");
+                 +hd.get(java.time.temporal.ChronoField.YEAR)+(en?" AH":" هـ"),en);
         }catch(Exception e){ return ""; } }
     private static final String[] DAYS_AR={"الأحد","الاثنين","الثلاثاء","الأربعاء",
         "الخميس","الجمعة","السبت"};
@@ -286,14 +292,14 @@ public final class Lang {
     public static String gregorian(Calendar cal,boolean en){
         int dow=cal.get(Calendar.DAY_OF_WEEK)-1;
         int mon=cal.get(Calendar.MONTH);
-        return (en?DAYS_EN[dow]+", ":"")+(!en?DAYS_AR[dow]+" ":"")
+        return digits((en?DAYS_EN[dow]+", ":"")+(!en?DAYS_AR[dow]+" ":"")
             +cal.get(Calendar.DAY_OF_MONTH)+" "
-            +(en?MONTHS_EN[mon]:MONTHS_AR[mon])+" "+cal.get(Calendar.YEAR); }
+            +(en?MONTHS_EN[mon]:MONTHS_AR[mon])+" "+cal.get(Calendar.YEAR),en); }
     /** اسم المدينة المحفوظ بلغة العرض: المعروف يُترجم، و«قرب كذا» و«موقعي»
      *  تُترجم صيغتهما، واسم أدق من Geocoder لا نعرف مقابله يبقى كما هو */
     public static String city(String stored,boolean en){
         if(stored==null) return "";
-        if(!en) return stored;
+        if(!en) return digits(stored,false);
         String s=stored.trim();
         boolean gps=s.endsWith("(GPS)");
         String core=gps?s.substring(0,s.length()-5).trim():s;

@@ -51,11 +51,11 @@ public class LanguageTest {
             Lang.fmtTime(12+10/60.0,true),true).contains("12:10 PM"),true);
         is("widget next en ampm",Lang.widgetNext("Maghrib",
             Lang.fmtTime(17+33/60.0,true),true).contains("17:33 PM"),true);
-        eqs("fmt arabic pm",Lang.fmtTime(15+12/60.0,false),"3:12 م");
-        eqs("fmt arabic am",Lang.fmtTime(5+22/60.0,false),"5:22 ص");
-        eqs("fmt arabic noon",Lang.fmtTime(12+10/60.0,false),"12:10 م");
-        eqs("fmt arabic midnight",Lang.fmtTime(0+7/60.0,false),"12:07 ص");
-        eqs("fmt arabic isha",Lang.fmtTime(18+48/60.0,false),"6:48 م");
+        eqs("fmt arabic pm",Lang.fmtTime(15+12/60.0,false),"٣:١٢ م");
+        eqs("fmt arabic am",Lang.fmtTime(5+22/60.0,false),"٥:٢٢ ص");
+        eqs("fmt arabic noon",Lang.fmtTime(12+10/60.0,false),"١٢:١٠ م");
+        eqs("fmt arabic midnight",Lang.fmtTime(0+7/60.0,false),"١٢:٠٧ ص");
+        eqs("fmt arabic isha",Lang.fmtTime(18+48/60.0,false),"٦:٤٨ م");
 
         // 1.22: أجزاء التوقيت الإنجليزي ٢٤ ساعة بصفر بادئ وحرفه AM/PM منفصل يمينه
         // ليرسم أصغر جانبه بالأبيض الثلجي، والعربي كذلك
@@ -63,7 +63,7 @@ public class LanguageTest {
         eqs("parts en morning suffix",Lang.fmtTimeParts(5+22/60.0,true)[1],"AM");
         eqs("parts en evening time",Lang.fmtTimeParts(17+33/60.0,true)[0],"17:33");
         eqs("parts en evening suffix",Lang.fmtTimeParts(17+33/60.0,true)[1],"PM");
-        eqs("parts arabic time",Lang.fmtTimeParts(17+33/60.0,false)[0],"5:33");
+        eqs("parts arabic time",Lang.fmtTimeParts(17+33/60.0,false)[0],"٥:٣٣");
         eqs("parts arabic suffix",Lang.fmtTimeParts(17+33/60.0,false)[1],"م");
         eqs("parts arabic am suffix",Lang.fmtTimeParts(6+42/60.0,false)[1],"ص");
         // 1.14: عدّاد ساعة الودجت بأرقام لغة العرض لا لغة الهاتف
@@ -84,13 +84,13 @@ public class LanguageTest {
         eqs("panel clock en evening no marker",Lang.panelClockParts(17,5,9,true)[1],"");
         eqs("panel clock en midnight",Lang.panelClockParts(0,7,3,true)[0],"00:07:03");
         eqs("panel clock en noon",Lang.panelClockParts(12,10,0,true)[0],"12:10:00");
-        eqs("panel clock ar morning",Lang.panelClockParts(6,4,17,false)[0],"06:04:17");
+        eqs("panel clock ar morning",Lang.panelClockParts(6,4,17,false)[0],"٠٦:٠٤:١٧");
         eqs("panel clock ar morning marker",Lang.panelClockParts(6,4,17,false)[1],"ص");
-        eqs("panel clock ar evening 12h",Lang.panelClockParts(17,5,9,false)[0],"05:05:09");
+        eqs("panel clock ar evening 12h",Lang.panelClockParts(17,5,9,false)[0],"٠٥:٠٥:٠٩");
         eqs("panel clock ar evening marker",Lang.panelClockParts(17,5,9,false)[1],"م");
-        eqs("panel clock ar midnight",Lang.panelClockParts(0,7,3,false)[0],"12:07:03");
+        eqs("panel clock ar midnight",Lang.panelClockParts(0,7,3,false)[0],"١٢:٠٧:٠٣");
         eqs("panel clock ar midnight marker",Lang.panelClockParts(0,7,3,false)[1],"ص");
-        eqs("panel clock ar noon",Lang.panelClockParts(12,10,0,false)[0],"12:10:00");
+        eqs("panel clock ar noon",Lang.panelClockParts(12,10,0,false)[0],"١٢:١٠:٠٠");
         eqs("panel clock ar noon marker",Lang.panelClockParts(12,10,0,false)[1],"م");
 
         // التواريخ: هجري بأسماء منقولة وAH، وميلادي كامل بالإنجليزية
@@ -102,6 +102,54 @@ public class LanguageTest {
         is("hijri ar",Lang.hijri(cal,false).contains("رجب"),true);
         eqs("gregorian en",Lang.gregorian(cal,true),"Tuesday, 15 December 2026");
         is("gregorian ar",Lang.gregorian(cal,false).contains("ديسمبر"),true);
+
+        // 1.23: في العربية كل الأرقام الظاهرة عربية ٠١٢٣٤٥٦٧٨٩:
+        // عدّاد الودجت وتواقيته والقادمة والمتبقي، ولوحة التطبيق
+        // العلوي والهجري والميلادي وصفوف الصلوات والقادمة والمتبقي.
+        // لا رقم إنجليزي باقٍ إلا حروف كـGPS، والإنجليزية بأرقامها.
+        eqs("hijri ar digits",Lang.hijri(cal,false),"٦ رجب ١٤٤٨ هـ");
+        eqs("gregorian ar digits",Lang.gregorian(cal,false),
+            "الثلاثاء ١٥ ديسمبر ٢٠٢٦");
+        eqs("remaining ar digits",Lang.remaining((5*3600+28*60)*1000L,false),
+            "٥ ساعة و٢٨ دقيقة");
+        eqs("remaining ar min sec",Lang.remaining(125000,false),
+            "٢ دقيقة و٥ ثانية");
+        eqs("remaining ar sec",Lang.remaining(5000,false),"٥ ثانية");
+        eqs("next prayer ar digits",Lang.nextPrayer("الظهر",
+            Lang.fmtTime(12+10/60.0,false),false),"الصلاة القادمة: الظهر  ١٢:١٠ م");
+        eqs("widget next ar digits",Lang.widgetNext("الظهر",
+            Lang.fmtTime(12+10/60.0,false),false),"القادمة: الظهر  ١٢:١٠ م");
+        eqs("remaining label ar digits",Lang.remainingLabel(
+            Lang.remaining((5*3600+28*60)*1000L,false),false),
+            "المتبقي لها: ٥ ساعة و٢٨ دقيقة");
+        eqs("widget remaining ar digits",Lang.widgetRemaining(
+            Lang.remaining((5*3600+28*60)*1000L,false),false),
+            "المتبقي: ٥ ساعة و٢٨ دقيقة");
+        eqs("volume ar digits",Lang.volumeLabel(54,false),
+            "حجم صوت الأذان: ٥٤٪");
+        eqs("digits helper all",Lang.digits("0123456789",false),
+            "٠١٢٣٤٥٦٧٨٩");
+        eqs("digits helper en kept",Lang.digits("0123456789",true),
+            "0123456789");
+        eqs("city ar gps kept",Lang.city("أدم (GPS)",false),"أدم (GPS)");
+        String[] arShown={
+            Lang.clockText(6,41,false),Lang.fmtTime(5+22/60.0,false),
+            Lang.fmtTime(18+48/60.0,false),
+            Lang.widgetNext("الظهر",Lang.fmtTime(12+10/60.0,false),false),
+            Lang.widgetRemaining(Lang.remaining(3600000,false),false),
+            Lang.hijri(cal,false)+" · "+Lang.city("أدم (GPS)",false),
+            Lang.panelClockParts(6,41,27,false)[0],
+            Lang.gregorian(cal,false),
+            Lang.nextPrayer("الظهر",Lang.fmtTime(12+10/60.0,false),false),
+            Lang.remainingLabel(Lang.remaining(3600000,false),false),
+            Lang.volumeLabel(80,false),Lang.methodName(0,false),
+            Lang.fixToast(false,22.3833,57.5333,false)};
+        for(int i=0;i<arShown.length;i++)
+            is("ar shown "+i+" no english digit",
+                arShown[i].matches(".*[0-9].*"),false);
+        is("en digits kept",Lang.fmtTime(15+12/60.0,true).equals("15:12 PM")
+            &&Lang.hijri(cal,true).contains("1448")
+            &&Lang.gregorian(cal,true).contains("2026"),true);
 
         // المتبقي بالإنجليزية بلا عربي
         eqs("remaining en",Lang.remaining((6*3600+43*60)*1000L,true),"6 h 43 min");
