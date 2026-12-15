@@ -2,6 +2,7 @@ package com.saat.alsalah;
 import android.app.PendingIntent;
 import android.appwidget.*;
 import android.content.*;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 import java.util.Calendar;
 
@@ -52,6 +53,11 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setTextViewText(R.id.wClock,Lang.clockText(
             cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),en));
         rv.setTextColor(R.id.wClock,clockColor);
+        // 1.15: عدّاد الودجت في الإنجليزية أصغر قليلًا، وحرفه معه
+        rv.setTextViewTextSize(R.id.wClock,TypedValue.COMPLEX_UNIT_SP,
+            WidgetSize.clockSp(size,en));
+        rv.setTextViewTextSize(R.id.wAmPm,TypedValue.COMPLEX_UNIT_SP,
+            WidgetSize.amPmSp(size,en));
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
         rv.setTextColor(R.id.wAmPm,clockColor);
         rv.setTextColor(R.id.wHijri,th.wHijri);

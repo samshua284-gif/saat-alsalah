@@ -158,6 +158,25 @@ public class LanguageTest {
         is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
             &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
         is("panel time single line",main.contains("timeTvs[i].setSingleLine(true);"),true);
+        // 1.15: عدّاد توقيت الصلوات أصغر في الإنجليزية وAM/PM أبيض ثلجي
+        // كاملان بلا قص: حجم 24 وتصغير تلقائي وعمود أوسع
+        is("panel time smaller en",main.contains("timeTvs[i]=led(en?24:30);"),true);
+        is("panel time autosize",main.contains(
+            "setAutoSizeTextTypeUniformWithConfiguration("),true);
+        is("panel time column wider en",main.contains("en?1.55f:1.3f"),true);
+        is("ampm snow white",main.contains("SNOW_WHITE=0xFFFFFAFA")
+            &&main.contains("new ForegroundColorSpan(SNOW_WHITE)"),true);
+        // 1.15: عدّاد ساعة الودجت يُضبط حجمه صراحة كل تحديث، أصغر إنجليزيًا
+        is("widget clock size set",widget.contains(
+            "rv.setTextViewTextSize(R.id.wClock,TypedValue.COMPLEX_UNIT_SP,")
+            &&widget.contains("WidgetSize.clockSp(size,en)"),true);
+        is("widget ampm size set",widget.contains(
+            "rv.setTextViewTextSize(R.id.wAmPm,TypedValue.COMPLEX_UNIT_SP,")
+            &&widget.contains("WidgetSize.amPmSp(size,en)"),true);
+        is("widget clock en smaller all sizes",
+            WidgetSize.clockSp(WidgetSize.LARGE,true)<WidgetSize.clockSp(WidgetSize.LARGE,false)
+            &&WidgetSize.clockSp(WidgetSize.MEDIUM,true)<WidgetSize.clockSp(WidgetSize.MEDIUM,false)
+            &&WidgetSize.clockSp(WidgetSize.SMALL,true)<WidgetSize.clockSp(WidgetSize.SMALL,false),true);
         String enStrings=Files.readString(Path.of(base+"/res/values-en/strings.xml"));
         is("english app name",enStrings.contains("Prayer Clock"),true);
         System.out.println("LanguageTest pass="+pass+" fail="+fail);

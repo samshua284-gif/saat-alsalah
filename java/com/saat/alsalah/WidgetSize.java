@@ -9,4 +9,18 @@ public final class WidgetSize {
         if(minHeightDp<175) return MEDIUM;
         return LARGE;
     }
+    /** حجم عدّاد ساعة الودجت: في الإنجليزية أصغر قليلًا منه في العربية
+     *  (1.15: بدا كبيرًا في لقطة Hilal)، ويُضبط صراحة في كل تحديث
+     *  حتى يعود لحجمه العربي عند الرجوع للعربية */
+    public static int clockSp(int size,boolean en){
+        if(size==SMALL) return en?22:26;
+        if(size==MEDIUM) return en?29:34;
+        return en?34:40;
+    }
+    /** حرف ص/م أو AM/PM جانب العدّاد، يصغر معه في الإنجليزية بالنسبة نفسها */
+    public static int amPmSp(int size,boolean en){
+        if(size==SMALL) return en?14:16;
+        if(size==MEDIUM) return en?18:21;
+        return en?20:24;
+    }
 }
