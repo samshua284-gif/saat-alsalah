@@ -18,16 +18,14 @@ import java.util.*;
 public class MainActivity extends Activity {
     /** الأبيض الثلجي لحرفَي «ص»/«م» في لوحة التطبيق (1.15؛ الإنجليزية ٢٤ ساعة بلا حرف في 1.17) */
     static final int SNOW_WHITE=0xFFFFFAFA;
-    /** البني الفاتح لشاشة عرض التوقيت العلوي خلف أرقامه الحمراء (1.36) */
-    static final int CLOCK_LIGHT_BROWN=0xFFD2A679;
+    /** الكحلي الغامق لشاشة عرض التوقيت العلوي خلف أرقامه الزرقاء الفاتحة (1.39) */
+    static final int CLOCK_DARK_NAVY=0xFF0B1D3A;
     /** أحمر أرقام التوقيت والتاريخ لا يتغير في كل السمات (1.36) */
     static final int LED_RED=0xFFFF2A2A;
     /** أزرق فاتح أرقام الساعة العلوية (1.38: الأصفر غير متوافق) */
     static final int CLOCK_LIGHT_BLUE=0xFFADD8E6;
     /** بني أرقام التاريخ الهجري أغمق قليلًا من البني الفاتح (1.38) */
     static final int HIJRI_BROWN=0xFFB07D4F;
-    /** حرف «ص»/«م» العلوي بني غامق ليظهر على الشاشة البنية الفاتحة (1.36) */
-    static final int MARKER_DARK_BROWN=0xFF5C3A10;
     /** أصفر كتابة الإعدادات بدل البني الفاتح (1.16) */
     static final String SETTINGS_YELLOW="#FFD400";
     private Prefs prefs;
@@ -209,8 +207,8 @@ public class MainActivity extends Activity {
         return s;
     }
     /** التوقيت العلوي الكبير المباشر (1.20): إنجليزيًا ٢٤ ساعة بلا حرف،
-     *  وعربيًا ١٢ ساعة وحرف «ص»/«م» أصغر جانبه بالبني الغامق على
-     *  شاشته البنية الفاتحة (1.36؛ يقع يسار التوقيت في الاتجاه العربي) */
+     *  وعربيًا ١٢ ساعة وحرف «ص»/«م» أصغر جانبه بالأبيض الثلجي على
+     *  شاشته الكحلية الغامقة (1.39؛ يقع يسار التوقيت في الاتجاه العربي) */
     private CharSequence panelClockText(Calendar cal){
         String[] p=Lang.panelClockParts(cal.get(Calendar.HOUR_OF_DAY),
             cal.get(Calendar.MINUTE),cal.get(Calendar.SECOND),en);
@@ -218,7 +216,7 @@ public class MainActivity extends Activity {
         SpannableString s=new SpannableString(p[0]+" "+p[1]);
         s.setSpan(new RelativeSizeSpan(0.55f),p[0].length()+1,s.length(),
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        s.setSpan(new ForegroundColorSpan(MARKER_DARK_BROWN),p[0].length()+1,s.length(),
+        s.setSpan(new ForegroundColorSpan(SNOW_WHITE),p[0].length()+1,s.length(),
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         // 1.36: حرف «ص»/«م» مرتفع قليلًا ليوازي التوقيت لا أسفله
         s.setSpan(new RaiseSpan(),p[0].length()+1,s.length(),
@@ -564,13 +562,13 @@ public class MainActivity extends Activity {
             bg.setStroke(dp(1),th.ledStroke);
             t.setBackground(bg);
         }
-        // 1.36: شاشة عرض التوقيت العلوي بالبني الفاتح وشاشة عرض التاريخ
-        // الهجري بالأبيض الثلجي في كل السمات الأربع بلا تغيير خلفية.
-        // 1.38: أرقام الساعة بالأزرق الفاتح وأرقام التاريخ بالبني
-        // الأغمق قليلًا، وخلفيتا الشاشتين كما هما بلا تغيير
+        // 1.39: شاشة عرض التوقيت العلوي بالكحلي الغامق خلف أرقامه
+        // الزرقاء الفاتحة المزاحة قليلًا لليسار، وشاشة عرض التاريخ
+        // الهجري بالأبيض الثلجي وأرقامها بالبني الأغمق قليلًا كما هما
+        // في كل السمات الأربع
         if(clockTv!=null){
             GradientDrawable bg=new GradientDrawable();
-            bg.setColor(CLOCK_LIGHT_BROWN); bg.setCornerRadius(dp(10));
+            bg.setColor(CLOCK_DARK_NAVY); bg.setCornerRadius(dp(10));
             bg.setStroke(dp(1),th.ledStroke);
             clockTv.setBackground(bg); clockTv.setTextColor(CLOCK_LIGHT_BLUE);
         }

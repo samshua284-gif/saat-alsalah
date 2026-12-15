@@ -314,15 +314,17 @@ public class LanguageTest {
             ||settings.contains("#4A2E14"),false);
         is("ampm snow white",main.contains("SNOW_WHITE=0xFFFFFAFA")
             &&main.contains("new ForegroundColorSpan(SNOW_WHITE)"),true);
-        // 1.36: شاشة التوقيت العلوي بالبني الفاتح وشاشة الهجري بالأبيض
+        // 1.39: شاشة التوقيت العلوي بالكحلي الغامق وشاشة الهجري بالأبيض
         // الثلجي في كل السمات (خلفية الشاشتين فقط بعد حلقة ألوان السمة)،
-        // وأرقامهما تبقى حمراء بلا تغيير، وحرف «ص»/«م» مرفوع قليلًا
-        // ليوازي التوقيت وبني غامق ليظهر على الشاشة الفاتحة
-        is("panel clock screen light brown",main.contains("CLOCK_LIGHT_BROWN=0xFFD2A679")
-            &&main.contains("bg.setColor(CLOCK_LIGHT_BROWN)"),true);
+        // وحرف «ص»/«م» مرفوع قليلًا ليوازي التوقيت وأبيض ثلجي ليظهر
+        // على الشاشة الكحلية الغامقة
+        is("panel clock screen dark navy",main.contains("CLOCK_DARK_NAVY=0xFF0B1D3A")
+            &&main.contains("bg.setColor(CLOCK_DARK_NAVY)")
+            &&!main.contains("CLOCK_LIGHT_BROWN"),true);
         is("hijri screen snow white",main.contains("bg.setColor(SNOW_WHITE)"),true);
-        // 1.38: أرقام الساعة زرقاء فاتحة موسّطة وأرقام التاريخ بنية
-        // أغمق قليلًا من البني الفاتح، وخلفيتا الشاشتين كما هما
+        // 1.38/1.39: أرقام الساعة زرقاء فاتحة مزاحة قليلًا لليسار،
+        // وأرقام التاريخ بنية أغمق قليلًا من البني الفاتح، وخلفية
+        // التاريخ كما هي
         is("panel clock light blue centered",main.contains("CLOCK_LIGHT_BLUE=0xFFADD8E6")
             &&main.contains("clockTv.setBackground(bg); clockTv.setTextColor(CLOCK_LIGHT_BLUE);")
             &&main.contains("clockTv.setGravity(Gravity.CENTER);")
@@ -332,8 +334,11 @@ public class LanguageTest {
         is("hijri digits darker brown",main.contains("HIJRI_BROWN=0xFFB07D4F")
             &&main.contains(
             "hijriTv.setBackground(bg); hijriTv.setTextColor(HIJRI_BROWN);"),true);
-        is("marker dark brown on light screen",
-            main.contains("new ForegroundColorSpan(MARKER_DARK_BROWN)"),true);
+        is("marker snow white on dark navy screen",
+            main.indexOf("new ForegroundColorSpan(SNOW_WHITE),p[0].length()+1")
+                !=main.lastIndexOf(
+                    "new ForegroundColorSpan(SNOW_WHITE),p[0].length()+1")
+            &&!main.contains("MARKER_DARK_BROWN"),true);
         is("marker raised",main.contains("new RaiseSpan()")
             &&main.contains("p.baselineShift-=(int)(p.getTextSize()*0.22f)"),true);
         // 1.15: عدّاد ساعة الودجت يُضبط حجمه صراحة كل تحديث، أصغر إنجليزيًا
