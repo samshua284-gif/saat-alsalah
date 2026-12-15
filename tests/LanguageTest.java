@@ -41,6 +41,21 @@ public class LanguageTest {
         eqs("fmt noon",Lang.fmtTime(12+10/60.0,true),"12:10 PM");
         eqs("fmt arabic unchanged",Lang.fmtTime(15+12/60.0,false),"15:12");
 
+        // 1.14: AM/PM منفصل عن التوقيت ليرسم أصغر جانبه على سطر واحد
+        eqs("parts am time",Lang.fmtTimeParts(5+22/60.0,true)[0],"5:22");
+        eqs("parts am suffix",Lang.fmtTimeParts(5+22/60.0,true)[1],"AM");
+        eqs("parts pm time",Lang.fmtTimeParts(17+33/60.0,true)[0],"5:33");
+        eqs("parts pm suffix",Lang.fmtTimeParts(17+33/60.0,true)[1],"PM");
+        eqs("parts arabic no suffix",Lang.fmtTimeParts(17+33/60.0,false)[1],"");
+        // 1.14: عدّاد ساعة الودجت بأرقام لغة العرض لا لغة الهاتف
+        eqs("widget clock en",Lang.clockText(5,45,true),"5:45");
+        eqs("widget clock en pm",Lang.clockText(17,5,true),"5:05");
+        eqs("widget clock en noon",Lang.clockText(12,10,true),"12:10");
+        eqs("widget clock en midnight",Lang.clockText(0,7,true),"12:07");
+        eqs("widget clock ar",Lang.clockText(5,45,false),"٥:٤٥");
+        is("widget clock en no arabic digits",
+            hasArabic(Lang.clockText(23,59,true)),false);
+
         // التواريخ: هجري بأسماء منقولة وAH، وميلادي كامل بالإنجليزية
         Calendar cal=Calendar.getInstance();
         cal.set(2026,11,15,5,26,0);
@@ -134,7 +149,15 @@ public class LanguageTest {
         for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
             String layout=Files.readString(Path.of(base+"/res/layout/"+name));
             is(name+" clock row id",layout.contains("@+id/wClockRow"),true);
+            // 1.14: لا TextClock يأخذ أرقام لغة الهاتف
+            is(name+" no textclock",layout.contains("TextClock"),false);
         }
+        is("widget clock written",widget.contains(
+            "rv.setTextViewText(R.id.wClock,Lang.clockText("),true);
+        // 1.14: AM/PM أصغر جانب التوقيت على سطر واحد في اللوحة
+        is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
+            &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
+        is("panel time single line",main.contains("timeTvs[i].setSingleLine(true);"),true);
         String enStrings=Files.readString(Path.of(base+"/res/values-en/strings.xml"));
         is("english app name",enStrings.contains("Prayer Clock"),true);
         System.out.println("LanguageTest pass="+pass+" fail="+fail);

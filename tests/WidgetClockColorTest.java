@@ -73,8 +73,10 @@ public class WidgetClockColorTest {
                 layout.contains("android:layout_marginStart=\"6dp\"")
                 &&!layout.contains("android:layout_marginEnd=\"6dp\""),true);
             is(name+" rtl row",layout.contains("android:layoutDirection=\"rtl\""),true);
-            is(name+" 12h always",layout.contains("android:format24Hour=\"h:mm\"")
-                &&layout.contains("android:format12Hour=\"h:mm\""),true);
+            // 1.14: العدّاد نص يُكتب بـLang.clockText (١٢ ساعة دائمًا
+            // بأرقام لغة العرض) لا TextClock بأرقام لغة الهاتف
+            is(name+" 12h always",!layout.contains("TextClock")
+                &&!layout.contains("format12Hour"),true);
             is(name+" no 24h format",layout.contains("HH:mm"),false);
             is(name+" copper initial",layout.contains("android:textColor=\"#E7956F\""),true);
             is(name+" no crimson",layout.toUpperCase().contains("#DC143C"),false);

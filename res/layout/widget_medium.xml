@@ -8,9 +8,8 @@
         android:layoutDirection="rtl"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:gravity="center_vertical">
-        <TextClock android:id="@+id/wClock" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:format24Hour="h:mm"
-            android:format12Hour="h:mm" android:textColor="#E7956F"
+        <TextView android:id="@+id/wClock" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:maxLines="1" android:textColor="#E7956F"
             android:textSize="34sp" android:textStyle="bold" android:fontFamily="monospace"/>
         <TextView android:id="@+id/wAmPm" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:text="ص"

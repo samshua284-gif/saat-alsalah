@@ -47,6 +47,10 @@ public class PrayerWidget extends AppWidgetProvider {
         // وحرف «ص» صباحًا أو «م» مساءً يمين التوقيت بلون الساعة نفسه
         int minuteOfDay=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
         int clockColor=Themes.clockColorAtMinuteOfDay(minuteOfDay);
+        // العدّاد نص يُكتب كل دقيقة بأرقام لغة العرض، لا TextClock
+        // يأخذ أرقام لغة الهاتف فيبقى عربيًا في وضع English (1.14)
+        rv.setTextViewText(R.id.wClock,Lang.clockText(
+            cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),en));
         rv.setTextColor(R.id.wClock,clockColor);
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
         rv.setTextColor(R.id.wAmPm,clockColor);

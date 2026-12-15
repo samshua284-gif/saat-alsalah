@@ -6,6 +6,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.location.*;
 import android.media.AudioManager;
 import android.os.*;
+import android.text.*;
+import android.text.style.RelativeSizeSpan;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
@@ -76,6 +78,7 @@ public class MainActivity extends Activity {
             TextView ar=text(Lang.prayerName(i,en),22,"#4A2E14",true);
             ar.setGravity(Gravity.CENTER);
             timeTvs[i]=led(30);
+            timeTvs[i].setSingleLine(true);
             TextView other=text(Lang.prayerNameOther(i,en),16,"#7A4A16",false);
             other.setGravity(Gravity.CENTER);
             row.addView(ar,new LinearLayout.LayoutParams(0,-2,1.1f));
@@ -132,7 +135,7 @@ public class MainActivity extends Activity {
         nextTv.setText(Lang.nextPrayer(Lang.prayerName(idx,en),Lang.fmtTime(nh,en),en));
         countTv.setText(Lang.remainingLabel(Prefs.remaining(next[1]-now,en),en));
         for(int i=0;i<6;i++){
-            timeTvs[i].setText(Lang.fmtTime(t[i],en));
+            timeTvs[i].setText(timeText(t[i]));
             GradientDrawable rowBg=new GradientDrawable();
             rowBg.setCornerRadius(dp(12));
             Themes th=Themes.of(prefs.theme);
@@ -147,6 +150,16 @@ public class MainActivity extends Activity {
         // وحارس الخدمة يعيد الحجم المثبّت فورًا إن خُفّض
         setVolumeControlStream(AdhanService.playing
             ?AudioManager.STREAM_ALARM:AudioManager.USE_DEFAULT_STREAM_TYPE);
+    }
+    /** توقيت الصلاة في اللوحة: AM/PM بحجم أصغر جانب التوقيت على سطر
+     *  واحد (1.14: كان بحجم التوقيت فيلتف تحته ويعرض صف الصلاة) */
+    private CharSequence timeText(double hours){
+        String[] p=Lang.fmtTimeParts(hours,en);
+        if(p[1].isEmpty()) return p[0];
+        SpannableString s=new SpannableString(p[0]+" "+p[1]);
+        s.setSpan(new RelativeSizeSpan(0.55f),p[0].length()+1,s.length(),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
     }
     private void toggleAdhan(){
         prefs.adhan=!prefs.adhan; prefs.save();

@@ -207,12 +207,29 @@ public final class Lang {
         return en?(h<12?"AM":"PM"):Themes.amPmMarker(h); }
     /** وقت الصلاة: ١٢ ساعة بـAM/PM إنجليزيًا، وكما كان عربيًا */
     public static String fmtTime(double hours,boolean en){
-        if(!en) return PrayerCalc.fmt(hours);
+        String[] p=fmtTimeParts(hours,en);
+        return p[1].isEmpty()?p[0]:p[0]+" "+p[1]; }
+    /** التوقيت وحرف AM/PM منفصلين: اللوحة ترسم الحرف أصغر جانب التوقيت
+     *  على سطر واحد (1.14: كان بحجم التوقيت فيلتف تحته ويعرض الصف) */
+    public static String[] fmtTimeParts(double hours,boolean en){
+        if(!en) return new String[]{PrayerCalc.fmt(hours),""};
         int total=(int)Math.round(hours*60);
         total=((total%1440)+1440)%1440;
         int h=total/60;
-        return String.format(Locale.US,"%d:%02d %s",
-            h%12==0?12:h%12,total%60,h<12?"AM":"PM"); }
+        return new String[]{String.format(Locale.US,"%d:%02d",
+            h%12==0?12:h%12,total%60),h<12?"AM":"PM"}; }
+    /** عدّاد ساعة الودجت ١٢ ساعة بأرقام لغة العرض: إنجليزية «5:45»
+     *  في English وعربية «٥:٤٥» في العربية (1.14: كان TextClock يأخذ
+     *  أرقام لغة الهاتف فبقي عربيًا في وضع English) */
+    public static String clockText(int hourOfDay,int minute,boolean en){
+        int h=((hourOfDay%24)+24)%24;
+        String s=String.format(Locale.US,"%d:%02d",h%12==0?12:h%12,
+            ((minute%60)+60)%60);
+        if(en) return s;
+        StringBuilder sb=new StringBuilder();
+        for(char c:s.toCharArray())
+            sb.append(c>='0'&&c<='9'?(char)('٠'+c-'0'):c);
+        return sb.toString(); }
     public static String remaining(long ms,boolean en){
         if(ms<0)ms=0;
         long s=ms/1000, h=s/3600, m=(s%3600)/60, sec=s%60;
