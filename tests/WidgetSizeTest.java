@@ -14,14 +14,14 @@ public class WidgetSizeTest {
         // 1.15: عدّاد الودجت الإنجليزي أصغر قليلًا في الأحجام الثلاثة،
         // وحرفه معه، والعربي كما كان
         eq("clock large ar",WidgetSize.clockSp(WidgetSize.LARGE,false),40);
-        eq("clock large en smaller",WidgetSize.clockSp(WidgetSize.LARGE,true),34);
+        eq("clock large en smaller 1.21",WidgetSize.clockSp(WidgetSize.LARGE,true),31);
         eq("clock medium ar",WidgetSize.clockSp(WidgetSize.MEDIUM,false),34);
-        eq("clock medium en smaller",WidgetSize.clockSp(WidgetSize.MEDIUM,true),29);
+        eq("clock medium en smaller 1.21",WidgetSize.clockSp(WidgetSize.MEDIUM,true),26);
         eq("clock small ar",WidgetSize.clockSp(WidgetSize.SMALL,false),26);
-        eq("clock small en smaller",WidgetSize.clockSp(WidgetSize.SMALL,true),22);
-        eq("ampm large en smaller",WidgetSize.amPmSp(WidgetSize.LARGE,true),20);
-        eq("ampm medium en smaller",WidgetSize.amPmSp(WidgetSize.MEDIUM,true),18);
-        eq("ampm small en smaller",WidgetSize.amPmSp(WidgetSize.SMALL,true),14);
+        eq("clock small en smaller 1.21",WidgetSize.clockSp(WidgetSize.SMALL,true),20);
+        eq("ampm large en smaller 1.21",WidgetSize.amPmSp(WidgetSize.LARGE,true),18);
+        eq("ampm medium en smaller 1.21",WidgetSize.amPmSp(WidgetSize.MEDIUM,true),16);
+        eq("ampm small en smaller 1.21",WidgetSize.amPmSp(WidgetSize.SMALL,true),13);
         eq("ampm large ar kept",WidgetSize.amPmSp(WidgetSize.LARGE,false),24);
         System.out.println("WidgetSizeTest PASS="+pass+" FAIL="+fail);
         if(fail>0) System.exit(1);

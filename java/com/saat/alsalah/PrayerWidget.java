@@ -40,10 +40,11 @@ public class PrayerWidget extends AppWidgetProvider {
         // السمة المختارة تنعكس في الودجت: خلفيته وألوان نصوصه
         Themes th=Themes.of(p.theme);
         boolean en=Lang.isEn(p.lang);
-        // اتجاه الودجت بلغة العرض: RTL عربيًا فيقع الحرف يسار الساعة،
-        // وLTR إنجليزيًا فيقع AM/PM يمين العدّاد (1.19)
+        // اتجاه الودجت بلغة العرض، وصفّ العدّاد RTL دائمًا فيقع
+        // الحرف يسار الساعة باللغتين: «ص»/«م» عربيًا وAM/PM
+        // إنجليزيًا يسار العدّاد (1.21 بطلب Hilal)
         rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
-        rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
+        rv.setInt(R.id.wClockRow,"setLayoutDirection",1);
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
         // لون الساعة يتناوب كل ١٥ دقيقة: نحاسي ← أصفر كريمي ← أزرق فاتح،
         // وحرف «ص» صباحًا أو «م» مساءً يمين التوقيت بلون الساعة نفسه

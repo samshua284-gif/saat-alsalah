@@ -222,12 +222,14 @@ public final class Lang {
         return new String[]{String.format(Locale.US,"%d:%02d",
             shown,total%60),amPm(h,en)}; }
     /** عدّاد ساعة الودجت ١٢ ساعة بأرقام لغة العرض: إنجليزيًا
-     *  «6:04» مع AM جانبها (1.19)، وعربيًا «٥:٤٥» مع «ص» */
+     *  بصفر بادئ «06:13» مع AM جانبها (1.21 بطلب Hilal)،
+     *  وعربيًا «٥:٤٥» مع «ص» كما هي */
     public static String clockText(int hourOfDay,int minute,boolean en){
         int h=((hourOfDay%24)+24)%24;
+        if(en) return String.format(Locale.US,"%02d:%02d",
+            h%12==0?12:h%12,((minute%60)+60)%60);
         String s=String.format(Locale.US,"%d:%02d",
             h%12==0?12:h%12,((minute%60)+60)%60);
-        if(en) return s;
         StringBuilder sb=new StringBuilder();
         for(char c:s.toCharArray())
             sb.append(c>='0'&&c<='9'?(char)('٠'+c-'0'):c);

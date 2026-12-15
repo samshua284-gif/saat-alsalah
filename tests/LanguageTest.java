@@ -67,9 +67,9 @@ public class LanguageTest {
         eqs("parts arabic suffix",Lang.fmtTimeParts(17+33/60.0,false)[1],"م");
         eqs("parts arabic am suffix",Lang.fmtTimeParts(6+42/60.0,false)[1],"ص");
         // 1.14: عدّاد ساعة الودجت بأرقام لغة العرض لا لغة الهاتف
-        eqs("widget clock en",Lang.clockText(5,45,true),"5:45");
-        eqs("widget clock en morning",Lang.clockText(6,4,true),"6:04");
-        eqs("widget clock en evening 12h",Lang.clockText(17,5,true),"5:05");
+        eqs("widget clock en leading zero",Lang.clockText(5,45,true),"05:45");
+        eqs("widget clock en morning leading zero",Lang.clockText(6,13,true),"06:13");
+        eqs("widget clock en evening 12h leading zero",Lang.clockText(17,5,true),"05:05");
         eqs("widget clock en noon",Lang.clockText(12,10,true),"12:10");
         eqs("widget clock en midnight 12h",Lang.clockText(0,7,true),"12:07");
         eqs("widget clock ar",Lang.clockText(5,45,false),"٥:٤٥");
@@ -181,11 +181,18 @@ public class LanguageTest {
         String widget=Files.readString(Path.of(base+"/java/com/saat/alsalah/PrayerWidget.java"));
         is("widget english",widget.contains("boolean en=Lang.isEn(p.lang);")
             &&widget.contains("Lang.widgetNext(")&&widget.contains("Lang.amPm("),true);
-        is("widget direction",widget.contains("rv.setInt(R.id.wRoot,\"setLayoutDirection\",en?0:1);")
-            &&widget.contains("rv.setInt(R.id.wClockRow,\"setLayoutDirection\",en?0:1);"),true);
+        is("widget direction",widget.contains("rv.setInt(R.id.wRoot,\"setLayoutDirection\",en?0:1);"),true);
+        // 1.21: صف العدّاد RTL دائمًا فتقع AM/PM يسار العدّاد
+        // الإنجليزي كما تقع «ص»/«م» يسار العربي، والعدّاد قبل
+        // الحرف في التخطيطات الثلاثة
+        is("ampm left of english clock",widget.contains(
+            "rv.setInt(R.id.wClockRow,\"setLayoutDirection\",1);"),true);
         for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
             String layout=Files.readString(Path.of(base+"/res/layout/"+name));
             is(name+" clock row id",layout.contains("@+id/wClockRow"),true);
+            is(name+" clock before marker rtl",layout.indexOf("@+id/wClock\"")
+                <layout.indexOf("@+id/wAmPm")
+                &&layout.contains("android:layoutDirection=\"rtl\""),true);
             // 1.14: لا TextClock يأخذ أرقام لغة الهاتف
             is(name+" no textclock",layout.contains("TextClock"),false);
         }
