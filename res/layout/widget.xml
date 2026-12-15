@@ -3,7 +3,7 @@
     android:id="@+id/wRoot" android:orientation="vertical"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_bg" android:padding="12dp"
-    android:layoutDirection="rtl" android:gravity="center_horizontal">
+    android:layoutDirection="rtl" android:gravity="center">
     <LinearLayout android:id="@+id/wClockRow" android:orientation="horizontal"
         android:layoutDirection="rtl"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -25,5 +25,5 @@
         android:layout_height="wrap_content" android:textColor="#FFD9A0" android:textSize="15sp"/>
     <TextView android:includeFontPadding="false" android:id="@+id/wTimes" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:gravity="center"
-        android:textColor="#F3E5C3" android:textSize="12sp" android:maxLines="2"/>
+        android:textColor="#F3E5C3" android:textSize="13sp" android:maxLines="6"/>
 </LinearLayout>

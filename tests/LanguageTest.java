@@ -247,6 +247,10 @@ public class LanguageTest {
             // والقادمة والمتبقي وتواقيت الصلوات كلها
             for(String id:new String[]{"wClock","wAmPm","wHijri","wNext","wCountdown","wTimes"})
                 is(name+" has "+id,layout.contains("@+id/"+id),true);
+            // 1.29: حدّ أسطر التواقيت ستة في كل تخطيط، فلا تُقصّ
+            // المغرب والعشاء في الكبير الإنجليزي (ثلاثة أسطر)
+            is(name+" times maxlines 6",layout.contains(
+                "android:maxLines=\"6\""),true);
         }
         is("widget clock written",widget.contains(
             "rv.setTextViewText(R.id.wClock,Lang.clockText("),true);

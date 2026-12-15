@@ -39,7 +39,8 @@ public final class WidgetSize {
      *  الملاءمة فلا يُقصّ أي سطر */
     public static int timesSp(int size,boolean en,double scale){
         int nominal=lineSp(size,TIMES);
-        if(scale>=1.0) return nominal;
+        // 1.29: عند تكبير الخطوط لملء ودجت طويل يكبر آخر سطر
+        // معها أيضًا، لا يبقى على الاسمي فيبقى الفراغ أسفله
         if(en) return Math.max(5,(int)Math.ceil(nominal*scale));
         return scaledSp(nominal,scale,false);
     }
@@ -86,7 +87,11 @@ public final class WidgetSize {
             +scaledSp(lineSp(size,COUNTDOWN),scale,en)
             +timesLines(size,en,w,scale)*timesSp(size,en,scale);
     }
-    /** نسبة تصغير الأسطر لتلائم الحجم الفعلي، ١ عند كفاية الحجم */
+    /** نسبة الأسطر لتلائم الحجم الفعلي: تصغير عند ضيقه،
+     *  وتكبير عند طوله حتى يمتلئ بلا فراغ سفلي زائد (1.29:
+     *  في ودجت Hilal الإنجليزي الكبير فراغ كبير في الأسفل،
+     *  وكانت المغرب والعشاء مقصوصتين بحدّ سطرين في تخطيط
+     *  الكبير فصار الحدّ ستة أسطر في التخطيطات كلها) */
     public static double fitScale(int size,boolean en,int w,int h){
         double availH=Math.max(16,h-paddingDp(size)-2);
         double availW=Math.max(40,w-paddingDp(size));
@@ -104,7 +109,21 @@ public final class WidgetSize {
             if(height<=availH||scale<=0.12) break;
             scale*=availH/height*0.98;
         }
-        return Math.max(0.12,Math.min(1.0,scale));
+        if(scale<1.0) return Math.max(0.12,scale);
+        // الحجم يكفي الاسمية ويزيد: نكبّر كل الأسطر معًا بأكبر
+        // نسبة تلائم الارتفاع والعرض معًا (بحث ثنائي، لأن عدد
+        // أسطر التواقيت يقفز مع الحجم فلا تكفي نسبة واحدة)،
+        // بهامش أمان صغير حتى لا يُقصّ شيء على الهاتف
+        double lo=1.0,hi=1.6;
+        for(int i=0;i<24;i++){
+            double mid=(lo+hi)/2;
+            boolean fits=roundedSum(size,en,w,mid)*lineFactor(en)<=availH*0.99
+                &&clockRowW*mid<=availW
+                &&lineSp(size,NEXT)*11.0*mid<=availW
+                &&lineSp(size,HIJRI)*12.0*mid<=availW;
+            if(fits) lo=mid; else hi=mid;
+        }
+        return lo;
     }
     public static int scaledSp(int nominal,double scale){
         return scaledSp(nominal,scale,true);

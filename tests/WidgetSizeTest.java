@@ -54,12 +54,28 @@ public class WidgetSizeTest {
         if(WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)
             <WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)) pass++;
         else {fail++;System.out.println("FAIL ar shrinks more");}
-        // الحجم الكافي لا تصغير فيه (الإنجليزية كما نجحت،
-        // والعربية في الكبير الكافي)
+        // الحجم الكافي لا تصغير فيه (الإنجليزية كما نجحت)
         if(WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)==1.0) pass++;
         else {fail++;System.out.println("FAIL medium en full size");}
-        if(WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)==1.0) pass++;
-        else {fail++;System.out.println("FAIL large full size");}
+        // 1.29: الكبير الطويل تُكبَّر أسطره لتمتلئ بلا فراغ سفلي
+        // زائد (لقطة Hilal: فراغ كبير أسفل الودجت الإنجليزي
+        // والمغرب والعشاء مقصوصتين بحدّ سطرين في تخطيط الكبير)
+        if(WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)>1.0) pass++;
+        else {fail++;System.out.println("FAIL large ar fills");}
+        if(WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)>1.2) pass++;
+        else {fail++;System.out.println("FAIL large en fills");}
+        for(boolean en:new boolean[]{false,true}){
+            double ch=WidgetSize.contentHeightDp(WidgetSize.LARGE,en,320,220);
+            if(ch<=220&&ch>=200) pass++; else {fail++;
+                System.out.println("FAIL large fills height en="+en+" content="+ch);}
+            double ch2=WidgetSize.contentHeightDp(WidgetSize.LARGE,en,320,190);
+            if(ch2<=190&&ch2>=170) pass++; else {fail++;
+                System.out.println("FAIL large190 fills height en="+en+" content="+ch2);}
+        }
+        // تواقيت الإنجليزية في الكبير ثلاثة أسطر (المغرب والعشاء
+        // في الثالث) وحدّ التخطيط ستة فلا تُقصّ
+        eq("times en large lines 1.29",WidgetSize.timesLines(WidgetSize.LARGE,true,320,
+            WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),3);
         // 1.25: لا سطر يُخفى أبدًا، وكل الأسطر لها حجم في كل تخطيط
         eq("countdown shown tiny",WidgetSize.showCountdown(WidgetSize.SMALL,70,40)?1:0,1);
         for(int size:new int[]{WidgetSize.SMALL,WidgetSize.MEDIUM,WidgetSize.LARGE})
@@ -82,11 +98,11 @@ public class WidgetSizeTest {
             WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),1);
         eq("times en screenshot 1.27",WidgetSize.timesSp(WidgetSize.SMALL,true,
             WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),9);
-        // وفي الأحجام الكافية درجته الاسمية كاملة باللغتين
-        eq("times ar large full 1.27",WidgetSize.timesSp(WidgetSize.LARGE,false,
+        // وفي الكبير الطويل يكبر آخر سطر مع بقية الأسطر (1.29)
+        eq("times ar large full 1.29",WidgetSize.timesSp(WidgetSize.LARGE,false,
             WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),13);
-        eq("times en large full 1.27",WidgetSize.timesSp(WidgetSize.LARGE,true,
-            WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),13);
+        eq("times en large full 1.29",WidgetSize.timesSp(WidgetSize.LARGE,true,
+            WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),17);
         eq("times en medium full 1.27",WidgetSize.timesSp(WidgetSize.MEDIUM,true,
             WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)),12);
         System.out.println("WidgetSizeTest PASS="+pass+" FAIL="+fail);

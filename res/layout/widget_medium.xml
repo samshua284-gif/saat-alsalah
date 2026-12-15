@@ -27,5 +27,5 @@
         android:textSize="14sp" android:maxLines="1"/>
     <TextView android:includeFontPadding="false" android:id="@+id/wTimes" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:gravity="center"
-        android:textColor="#F3E5C3" android:textSize="11sp" android:maxLines="4"/>
+        android:textColor="#F3E5C3" android:textSize="11sp" android:maxLines="6"/>
 </LinearLayout>

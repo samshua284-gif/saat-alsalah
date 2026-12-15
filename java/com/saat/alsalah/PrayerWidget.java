@@ -57,7 +57,8 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setTextColor(R.id.wClock,clockColor);
         // 1.15: عدّاد الودجت في الإنجليزية أصغر قليلًا، وحرفه معه
         // 1.25: وكل الأسطر في كل الأحجام تُصغَّر بنسبة تلائم حجم
-        // الودجت الفعلي حتى تظهر كل المعلومات بلا قص ولا إخفاء
+        // الودجت الفعلي حتى تظهر كل المعلومات بلا قص ولا إخفاء،
+        // 1.29: وتُكبَّر معًا عند طوله حتى يمتلئ بلا فراغ سفلي
         double fit=WidgetSize.fitScale(size,en,w,h);
         rv.setTextViewTextSize(R.id.wClock,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.clockSp(size,en),fit,en));
