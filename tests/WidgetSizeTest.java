@@ -99,16 +99,16 @@ public class WidgetSizeTest {
         // في حجم لقطة Hilal المصغّر: العربية على سطر واحد،
         // و1.42 بمعايرة المعامل المقاس صار آخر سطر عربيًا 6
         // وإنجليزيًا 9 بلا قص عند الحجم المتوسط العريض
-        eq("times ar screenshot 1.42",WidgetSize.timesSp(WidgetSize.SMALL,false,
-            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),6);
+        eq("times ar screenshot 1.46",WidgetSize.timesSp(WidgetSize.SMALL,false,
+            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),5);
         eq("times ar screenshot one line 1.27",
             WidgetSize.timesLines(WidgetSize.SMALL,false,320,
             WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),1);
         eq("times en screenshot 1.43",WidgetSize.timesSp(WidgetSize.SMALL,true,
             WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),8);
         // وفي الكبير الطويل يكبر آخر سطر مع بقية الأسطر (1.29)
-        eq("times ar large full 1.42",WidgetSize.timesSp(WidgetSize.LARGE,false,
-            WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),14);
+        eq("times ar large full 1.46",WidgetSize.timesSp(WidgetSize.LARGE,false,
+            WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),12);
         eq("times en large full 1.43",WidgetSize.timesSp(WidgetSize.LARGE,true,
             WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),16);
         eq("times en medium full 1.27",WidgetSize.timesSp(WidgetSize.MEDIUM,true,
@@ -133,9 +133,20 @@ public class WidgetSizeTest {
             if(ch<=210&&ch>=178) pass++; else {fail++;
                 System.out.println("FAIL 1.42 screenshot fills en="+en+" content="+ch);}
         }
-        eq("clock ar screenshot 1.42",WidgetSize.scaledSp(
+        eq("clock ar screenshot 1.46",WidgetSize.scaledSp(
             WidgetSize.clockSp(WidgetSize.LARGE,false),
-            WidgetSize.fitScale(WidgetSize.LARGE,false,220,210),false),39);
+            WidgetSize.fitScale(WidgetSize.LARGE,false,220,210),false),37);
+        // 1.46: في حجم لقطة Hilal الحالي (~260x191) بقيت
+        // حروف آخر سطر عربي مقصوصة بعد 1.45، فخطوط العربية
+        // أصغر قليلًا (العدّاد 33 وآخر سطر 10) والمحتوى
+        // بهامش واضح تحت الارتفاع، والإنجليزي كما هو
+        eq("clock ar current 1.46",WidgetSize.scaledSp(
+            WidgetSize.clockSp(WidgetSize.LARGE,false),
+            WidgetSize.fitScale(WidgetSize.LARGE,false,260,191),false),33);
+        eq("times ar current 1.46",WidgetSize.timesSp(WidgetSize.LARGE,false,
+            WidgetSize.fitScale(WidgetSize.LARGE,false,260,191)),10);
+        if(WidgetSize.contentHeightDp(WidgetSize.LARGE,false,260,191)<=191-10) pass++;
+        else {fail++;System.out.println("FAIL 1.46 ar headroom current");}
         eq("times ar screenshot lines 1.42",WidgetSize.timesLines(
             WidgetSize.LARGE,false,220,
             WidgetSize.fitScale(WidgetSize.LARGE,false,220,210)),2);
@@ -156,11 +167,11 @@ public class WidgetSizeTest {
                     System.out.println("FAIL 1.44 rect width "+w+"x"+h
                         +" en="+en+" rect="+rectW+" avail="+availW);}
             }
-        // 1.45: الرفع للأعلى قليلًا فقط في العربي حتى تظهر
-        // حروف آخر سطر كاملة: الحشو العلوي العربي أصغر
-        // والسفلي أكبر بمقدار الرفع، والمجموع ثابت فلا
-        // تتغير الملاءمة، والإنجليزي على حشو التخطيطات
-        int[][] arPad={{4,0,4,8},{6,1,6,11},{12,2,12,22}};
+        // 1.45/1.46: الرفع للأعلى في العربي وحده حتى تظهر
+        // حروف آخر سطر كاملة: الحشو العلوي العربي صفر
+        // (الرفع إلى أقصاه بعدما بقي القص في 1.45) والسفلي
+        // أكبر بمقداره، والمجموع ثابت، والإنجليزي كما هو
+        int[][] arPad={{4,0,4,8},{6,0,6,12},{12,0,12,24}};
         int[][] enPad={{4,2,4,6},{6,4,6,8},{12,8,12,16}};
         for(int size=0;size<3;size++){
             if(java.util.Arrays.equals(

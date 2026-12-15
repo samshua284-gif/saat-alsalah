@@ -47,7 +47,7 @@ public class PrayerWidget extends AppWidgetProvider {
         // فتقع «ص»/«م» يسار العدّاد كما هي
         rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
-        // 1.45: الرفع للأعلى قليلًا فقط في العربي حتى تظهر
+        // 1.45/1.46: الرفع للأعلى في العربي وحده حتى تظهر
         // حروف آخر سطر كاملة، والإنجليزي كما هو (WidgetSize)
         int[] rootPad=WidgetSize.rootPaddingDp(size,en);
         float density=ctx.getResources().getDisplayMetrics().density;
