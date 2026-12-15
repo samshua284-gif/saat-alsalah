@@ -297,7 +297,11 @@ public class MainActivity extends Activity {
                 try{
                     double la=Double.parseDouble(latEt.getText().toString().trim());
                     double ln=Double.parseDouble(lngEt.getText().toString().trim());
-                    if(!(la==prefs.lat&&ln==prefs.lng)) prefs.city="موقعي";
+                    // الإحداثيات تُحفظ float فتُقارن بها: مقارنة double الدقيقة
+                    // كانت تمسح اسم المدينة إلى «موقعي» عند كل حفظ بعد تحديد
+                    // الموقع. وإن تغيّرت يدويًا سُمّيت أقرب مدينة معروفة.
+                    if((float)la!=(float)prefs.lat||(float)ln!=(float)prefs.lng)
+                        prefs.city=CityName.manualName(la,ln);
                     prefs.lat=la; prefs.lng=ln;
                     prefs.method=methodSp.getSelectedItemPosition();
                     prefs.asrFactor=asrSp.getSelectedItemPosition()==1?2:1;
@@ -501,7 +505,9 @@ public class MainActivity extends Activity {
                 final String city=name.trim()+" (GPS)";
                 handler.post(()->{
                     Prefs cur=new Prefs(this);
-                    if(cur.lat==lat&&cur.lng==lng){
+                    // المحفوظ float والمقاس double: المقارنة الدقيقة كانت
+                    // تمنع اسم Geocoder الأدق من الوصول أبدًا
+                    if((float)cur.lat==(float)lat&&(float)cur.lng==(float)lng){
                         cur.city=city; cur.save(); prefs=cur;
                         PrayerWidget.updateAll(this); refresh();
                     }

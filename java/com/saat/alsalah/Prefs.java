@@ -20,6 +20,9 @@ public final class Prefs {
         theme=Themes.clamp(sp.getInt("theme",Themes.DESERT));
         adhanVolume=AdhanVolume.clamp(sp.getInt("adhanVolume",AdhanVolume.DEFAULT));
         lang=Lang.clamp(sp.getInt("lang",Lang.AR));
+        // اسم عام محفوظ مع إحداثيات قرب مدينة معروفة: يظهر اسمها فورًا
+        // في اللوحة والودجت دون انتظار إعادة تحديد الموقع
+        city=CityName.heal(city,lat,lng);
     }
     public void save(){
         sp.edit().putString("city",city).putFloat("lat",(float)lat).putFloat("lng",(float)lng)

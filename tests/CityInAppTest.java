@@ -26,6 +26,13 @@ public class CityInAppTest {
         String loc=Files.readString(Path.of(base+"/java/com/saat/alsalah/LocationReceiver.java"));
         is("auto sets city",loc.contains("prefs.city=CityName.nearest("),true);
         is("auto saves+widget",loc.contains("prefs.save();")&&loc.contains("PrayerWidget.updateAll(ctx);"),true);
+        // 1.34: حفظ الإعدادات لا يمسح الاسم (مقارنة float) واليدوي يُسمى أقرب مدينة
+        is("save float compare",main.contains("(float)la!=(float)prefs.lat"),true);
+        is("save manual name",main.contains("prefs.city=CityName.manualName(la,ln);"),true);
+        is("save no wipe",main.contains("prefs.city=\"موقعي\""),false);
+        is("geocoder float compare",main.contains("(float)cur.lat==(float)lat"),true);
+        String prefs=Files.readString(Path.of(base+"/java/com/saat/alsalah/Prefs.java"));
+        is("prefs heals city",prefs.contains("city=CityName.heal(city,lat,lng);"),true);
         System.out.println("CityInAppTest pass="+pass+" fail="+fail);
         if(fail>0) System.exit(1);
     }

@@ -42,4 +42,22 @@ public final class CityName {
         if(bd<=150000) return "قرب "+best+" (GPS)";
         return GpsFix.cityName();
     }
+    /** اسم الإحداثيات المدخلة يدويًا: أقرب مدينة معروفة بلا لاحقة GPS،
+     *  وبعيدًا عن عُمان «موقعي» بلا ادعاء */
+    public static String manualName(double lat,double lng){
+        String n=nearest(lat,lng);
+        if(n.equals(GpsFix.cityName())) return "موقعي";
+        return n.replace(" (GPS)","");
+    }
+    /** شفاء اسم محفوظ عام («موقعي»): إن كانت الإحداثيات المحفوظة قرب مدينة
+     *  معروفة ظهر اسمها فورًا في اللوحة والودجت دون إعادة تحديد الموقع،
+     *  وإن بقيت بعيدة بقي الاسم العام كما هو. الاسم الحقيقي لا يُمس. */
+    public static String heal(String stored,double lat,double lng){
+        if(stored==null) return manualName(lat,lng);
+        boolean generic=stored.equals("موقعي")||stored.equals(GpsFix.cityName());
+        if(!generic) return stored;
+        String n=nearest(lat,lng);
+        if(n.equals(GpsFix.cityName())) return stored;
+        return stored.equals("موقعي")?n.replace(" (GPS)",""):n;
+    }
 }

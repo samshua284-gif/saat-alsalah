@@ -14,6 +14,14 @@ public class CityNameTest {
         eq("desert near",desert.startsWith("قرب ")?"near":desert,"near");
         // بعيد عن عُمان كلها: لا ادعاء
         eq("far",CityName.nearest(24.7136,46.6753),"موقعي (GPS)");
+        // 1.34: إحداثيات يدوية قرب أدم تُسمى أدم بلا لاحقة GPS، والبعيدة موقعي
+        eq("manual adam",CityName.manualName(22.40,57.55),"أدم");
+        eq("manual far",CityName.manualName(24.7136,46.6753),"موقعي");
+        // 1.34: اسم عام محفوظ يُشفى من الإحداثيات المحفوظة فورًا
+        eq("heal manual",CityName.heal("موقعي",22.3833,57.5333),"أدم");
+        eq("heal gps",CityName.heal("موقعي (GPS)",22.3833,57.5333),"أدم (GPS)");
+        eq("heal far kept",CityName.heal("موقعي",24.7136,46.6753),"موقعي");
+        eq("heal real kept",CityName.heal("نزوى (GPS)",22.3833,57.5333),"نزوى (GPS)");
         System.out.println("CityNameTest pass="+pass+" fail="+fail);
         if(fail>0) System.exit(1);
     }
