@@ -87,8 +87,20 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setViewPadding(R.id.wHijri,0,clockGapPx,0,0);
         rv.setTextViewTextSize(R.id.wNext,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.NEXT),fit,en));
+        int countdownSp=WidgetSize.scaledSp(
+            WidgetSize.lineSp(size,WidgetSize.COUNTDOWN),fit,en);
         rv.setTextViewTextSize(R.id.wCountdown,TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.COUNTDOWN),fit,en));
+            countdownSp);
+        // 1.44: «المتبقي» أكثر شفافية في مستطيل شفاف بحواف
+        // صغيرة جدًا (3dp)؛ حشوه صغير متناسب مع خطه ومحسوب
+        // في WidgetSize فلا يزاحم الأسطر المجاورة ولا يقصّها
+        float countdownPx=countdownSp*fontScale
+            *ctx.getResources().getDisplayMetrics().density;
+        int rectHPad=(int)Math.round(
+            WidgetSize.COUNTDOWN_RECT_HPAD*countdownPx);
+        int rectVPad=(int)Math.round(
+            WidgetSize.COUNTDOWN_RECT_VPAD*countdownPx);
+        rv.setViewPadding(R.id.wCountdown,rectHPad,rectVPad,rectHPad,rectVPad);
         rv.setViewVisibility(R.id.wCountdown,
             WidgetSize.showCountdown(size,w,h)?View.VISIBLE:View.GONE);
         // 1.27: آخر سطر أكبر قليلًا باللغتين بطلب Hilal

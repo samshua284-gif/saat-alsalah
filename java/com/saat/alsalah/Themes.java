@@ -12,6 +12,8 @@ public final class Themes {
     public final int highlightBg, highlightStroke;
     public final int swatchTop, swatchBot;
     public final int wHijri, wNext, wCountdown, wTimes, wClock;
+    // 1.44: نص «المتبقي» في الودجت أكثر شفافية (ألفا D9)
+    // وموضوع في مستطيل شفاف بحواف صغيرة جدًا
 
     private Themes(int[] c){
         outer=c[0]; boardTop=c[1]; boardMid=c[2]; boardBot=c[3]; boardStroke=c[4];
@@ -30,7 +32,7 @@ public final class Themes {
             0xFF140B06,0xFF5C3A10,0xFFFF2A2A,
             0xFFFFE9A8,0xFFC9A227,
             0xFF3A2C50,0xFFC98A3D,
-            0xFFE9C766,0xFFFFFFFF,0xFFFFD9A0,0xFFF3E5C3,0xFFFF2A2A}),
+            0xFFE9C766,0xFFFFFFFF,0xD9FFD9A0,0xFFF3E5C3,0xFFFF2A2A}),
         // التراثي: كريمي وأخضر مزرقّ كحُلّة الكتاب
         new Themes(new int[]{
             0xFF0A3F3E,0xFFFDF8EC,0xFFF7EFDA,0xFFEDDFC2,0xFF0F5E5C,
@@ -38,7 +40,7 @@ public final class Themes {
             0xFF062B2A,0xFF0F5E5C,0xFFFF2A2A,
             0xFFD7ECEA,0xFF0F5E5C,
             0xFF0F5E5C,0xFF0F5E5C,
-            0xFFE9C766,0xFFFFFFFF,0xFFCFE8E4,0xFFFDF8EC,0xFFFF2A2A}),
+            0xFFE9C766,0xFFFFFFFF,0xD9CFE8E4,0xFFFDF8EC,0xFFFF2A2A}),
         // الليلي: داكن وذهبي
         new Themes(new int[]{
             0xFF05070D,0xFF232A45,0xFF141A2E,0xFF10131C,0xFFE9C766,
@@ -46,7 +48,7 @@ public final class Themes {
             0xFF05070D,0xFF3A4468,0xFFFF2A2A,
             0xFF2C3554,0xFFE9C766,
             0xFF10131C,0xFF10131C,
-            0xFFE9C766,0xFFFFFFFF,0xFFC9D2E8,0xFFE8E4D8,0xFFFF2A2A}),
+            0xFFE9C766,0xFFFFFFFF,0xD9C9D2E8,0xFFE8E4D8,0xFFFF2A2A}),
         // العصري: أبيض وأزرق
         new Themes(new int[]{
             0xFFDCE7F5,0xFFFFFFFF,0xFFF4F8FE,0xFFEEF2F8,0xFF1458D4,
@@ -54,7 +56,7 @@ public final class Themes {
             0xFF0B1E3D,0xFF1458D4,0xFFFF2A2A,
             0xFFDCEAFC,0xFF1458D4,
             0xFF1458D4,0xFF1458D4,
-            0xFFBFD8FA,0xFFFFFFFF,0xFFDCEAFC,0xFFFFFFFF,0xFFFF2A2A}),
+            0xFFBFD8FA,0xFFFFFFFF,0xD9DCEAFC,0xFFFFFFFF,0xFFFF2A2A}),
     };
 
     public static int clamp(int i){ return i<0||i>=COUNT?DESERT:i; }

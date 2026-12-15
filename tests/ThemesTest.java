@@ -23,6 +23,16 @@ public class ThemesTest {
         is("boards distinct",boards.size()==4,true);
         is("swatches distinct",swatches.size()==4,true);
         is("widget text distinct",widgets.size()==4,true);
+        // 1.44: نص «المتبقي» أكثر شفافية (ألفا D9) في السمات
+        // الأربع، وألوانه نفسها بلا تغيير
+        for(int i=0;i<Themes.COUNT;i++)
+            is("countdown transparent "+i,
+                (Themes.of(i).wCountdown>>>24)==0xD9,true);
+        String countdownBg=Files.readString(Path.of(
+            base+"/res/drawable/widget_countdown_bg.xml"));
+        is("countdown rectangle drawable 1.44",
+            countdownBg.contains("#2EFFFFFF")
+            &&countdownBg.contains("android:radius=\"3dp\""),true);
         // ألوان حُلّة الكتاب نفسها
         is("heritage teal",Themes.of(Themes.HERITAGE).accent==0xFF0F5E5C,true);
         is("night gold",Themes.of(Themes.NIGHT).accent==0xFFE9C766,true);

@@ -139,6 +139,23 @@ public class WidgetSizeTest {
         eq("times ar screenshot lines 1.42",WidgetSize.timesLines(
             WidgetSize.LARGE,false,220,
             WidgetSize.fitScale(WidgetSize.LARGE,false,220,210)),2);
+        // 1.44: مستطيل «المتبقي» الشفاف بحواف صغيرة جدًا:
+        // حشوه صغير متناسب مع الخط ومحسوب في الملاءمة،
+        // فعرضه لا يفيض في أي حجم ولا يقصّ الأسطر المجاورة
+        if(WidgetSize.COUNTDOWN_RECT_HPAD==0.45
+            &&WidgetSize.COUNTDOWN_RECT_VPAD==0.12) pass++;
+        else {fail++;System.out.println("FAIL 1.44 countdown rect padding");}
+        for(int w=140;w<=400;w+=20) for(int h=55;h<=400;h+=35)
+            for(boolean en:new boolean[]{false,true}){
+                int size=WidgetSize.layoutFor(w,h);
+                double rectW=WidgetSize.countdownNominalWidth(size,en)
+                    *WidgetSize.fitScale(size,en,w,h);
+                double availW=Math.max(40,w-(size==WidgetSize.SMALL?8
+                    :size==WidgetSize.MEDIUM?12:24));
+                if(rectW<=availW+0.001) pass++; else {fail++;
+                    System.out.println("FAIL 1.44 rect width "+w+"x"+h
+                        +" en="+en+" rect="+rectW+" avail="+availW);}
+            }
         // مسح أحجام كثيرة باللغتين، ومع حجم خط نظام أكبر
         // (fontScale 1.15 و1.3: الملاءمة على الأبعاد الفعّالة
         // كما في PrayerWidget، والمحتوى المرسوم لا يفيض)

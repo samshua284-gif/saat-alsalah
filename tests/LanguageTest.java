@@ -235,6 +235,18 @@ public class LanguageTest {
         is("english clock line gap 1.43",widget.contains(
             "rv.setViewPadding(R.id.wHijri,0,clockGapPx,0,0);")
             &&widget.contains("WidgetSize.EN_CLOCK_GAP"),true);
+        // 1.44: «المتبقي» أكثر شفافية في مستطيل شفاف بحواف
+        // صغيرة جدًا (3dp) لا يزاحم الأسطر المجاورة ولا يقصّها
+        is("countdown rectangle padding 1.44",widget.contains(
+            "rv.setViewPadding(R.id.wCountdown,rectHPad,rectVPad,rectHPad,rectVPad);")
+            &&widget.contains("WidgetSize.COUNTDOWN_RECT_HPAD")
+            &&widget.contains("WidgetSize.COUNTDOWN_RECT_VPAD"),true);
+        String countdownBg=Files.readString(Path.of(
+            base+"/res/drawable/widget_countdown_bg.xml"));
+        is("countdown rectangle transparent tiny corners 1.44",
+            countdownBg.contains("#2EFFFFFF")
+            &&countdownBg.contains("#59FFFFFF")
+            &&countdownBg.contains("android:radius=\"3dp\""),true);
         // 1.22: صف العدّاد باتجاه لغة العرض فتقع AM/PM يمين
         // العدّاد الإنجليزي (LTR) و«ص»/«م» يسار العربي (RTL)،
         // والعدّاد قبل الحرف في التخطيطات الثلاثة
@@ -252,6 +264,12 @@ public class LanguageTest {
             // والقادمة والمتبقي وتواقيت الصلوات كلها
             for(String id:new String[]{"wClock","wAmPm","wHijri","wNext","wCountdown","wTimes"})
                 is(name+" has "+id,layout.contains("@+id/"+id),true);
+            // 1.44: مستطيل «المتبقي» الشفاف في كل تخطيط،
+            // نصه أكثر شفافية وسطر واحد بلا قص
+            is(name+" countdown rectangle 1.44",layout.contains(
+                "android:background=\"@drawable/widget_countdown_bg\"")
+                &&layout.contains("android:textColor=\"#D9FFD9A0\"")
+                &&layout.contains("android:gravity=\"center\""),true);
             // 1.29: حدّ أسطر التواقيت ستة في كل تخطيط، فلا تُقصّ
             // المغرب والعشاء في الكبير الإنجليزي (ثلاثة أسطر)
             is(name+" times maxlines 6",layout.contains(

@@ -75,6 +75,13 @@ public final class WidgetSize {
     // الملاءمة (1.33 يغطيه في كل الأحجام) فتصغر الخطوط
     // قليلًا ويحلّ الفراغ محلّها بلا قص أي سطر.
     public static final double EN_CLOCK_GAP=0.45;
+    // 1.44: سطر «المتبقي» أكثر شفافية وموضوع في مستطيل
+    // شفاف بحواف صغيرة جدًا (استدارة 3dp فقط بطلب Hilal،
+    // حتى لا يزاحم الأسطر المجاورة ولا يقصّها). حشو المستطيل
+    // صغير ومتناسب مع خط السطر ويدخل في حساب الملاءمة
+    // ارتفاعًا وعرضًا، فلا يقصّ المستطيل أي سطر في أي حجم.
+    public static final double COUNTDOWN_RECT_HPAD=0.45;
+    public static final double COUNTDOWN_RECT_VPAD=0.12;
     static double lineFactor(boolean en){ return en?1.33:1.50; }
     /** أسطر تواقيت اليوم عند التفافها في العرض الفعلي:
      *  1.28 كل صلاة وحدة لا تنفصل، فيُحسب الالتفاف بتعبئة
@@ -112,6 +119,25 @@ public final class WidgetSize {
             +scaledSp(lineSp(size,COUNTDOWN),scale,en)
             +timesLines(size,en,w,scale)*timesSp(size,en,scale);
     }
+    // ارتفاع حشو مستطيل «المتبقي» وحده (1.44)، خارج معامل
+    // ارتفاع السطر لأنه حشو فعلي لا ارتفاع خط
+    private static double countdownRectExtraNominal(int size,double scale){
+        return 2*COUNTDOWN_RECT_VPAD*lineSp(size,COUNTDOWN)*scale;
+    }
+    private static double countdownRectExtraRounded(int size,boolean en,double scale){
+        return 2*COUNTDOWN_RECT_VPAD
+            *scaledSp(lineSp(size,COUNTDOWN),scale,en);
+    }
+    private static double roundedHeight(int size,boolean en,int w,double scale){
+        return roundedSum(size,en,w,scale)*lineFactor(en)
+            +countdownRectExtraRounded(size,en,scale);
+    }
+    // عرض سطر «المتبقي» الاسمي مع حشو مستطيله الجانبي، حتى
+    // لا يفيض المستطيل عرضًا في الودجت الضيق فيُقصّ النص
+    public static double countdownNominalWidth(int size,boolean en){
+        double textUnits=en?11.9:9.2;
+        return lineSp(size,COUNTDOWN)*(textUnits+2*COUNTDOWN_RECT_HPAD);
+    }
     /** نسبة الأسطر لتلائم الحجم الفعلي: تصغير عند ضيقه،
      *  وتكبير عند طوله حتى يمتلئ بلا فراغ سفلي زائد (1.29:
      *  في ودجت Hilal الإنجليزي الكبير فراغ كبير في الأسفل،
@@ -126,15 +152,17 @@ public final class WidgetSize {
         double availW=Math.max(40,w-paddingDp(size));
         double scale=1.0;
         for(int i=0;i<6;i++)
-            scale=Math.min(scale,targetH/(nominalSum(size,en,w,scale)*lineFactor(en)));
+            scale=Math.min(scale,targetH/(nominalSum(size,en,w,scale)*lineFactor(en)
+                +countdownRectExtraNominal(size,scale)));
         double clockRowW=clockSp(size,en)*3.1+amPmSp(size,en)*1.4+6;
         scale=Math.min(scale,availW/clockRowW);
         scale=Math.min(scale,availW/(lineSp(size,NEXT)*11.0));
         scale=Math.min(scale,availW/(lineSp(size,HIJRI)*12.0));
+        scale=Math.min(scale,availW/countdownNominalWidth(size,en));
         // بعد تقريب الأحجام لأعداد صحيحة قد يفيض المجموع،
         // فنصغّر حتى يلائم المجموع المقرّب نفسه الارتفاع الفعلي
         for(int i=0;i<10;i++){
-            double height=roundedSum(size,en,w,scale)*lineFactor(en);
+            double height=roundedHeight(size,en,w,scale);
             if(height<=targetH||scale<=0.12) break;
             scale*=targetH/height*0.98;
         }
@@ -146,10 +174,11 @@ public final class WidgetSize {
         double lo=1.0,hi=1.6;
         for(int i=0;i<24;i++){
             double mid=(lo+hi)/2;
-            boolean fits=roundedSum(size,en,w,mid)*lineFactor(en)<=targetH
+            boolean fits=roundedHeight(size,en,w,mid)<=targetH
                 &&clockRowW*mid<=availW
                 &&lineSp(size,NEXT)*11.0*mid<=availW
-                &&lineSp(size,HIJRI)*12.0*mid<=availW;
+                &&lineSp(size,HIJRI)*12.0*mid<=availW
+                &&countdownNominalWidth(size,en)*mid<=availW;
             if(fits) lo=mid; else hi=mid;
         }
         return lo;
@@ -164,7 +193,7 @@ public final class WidgetSize {
     /** الارتفاع التقديري للمحتوى بعد التصغير، للاختبار */
     public static double contentHeightDp(int size,boolean en,int w,int h){
         double sc=fitScale(size,en,w,h);
-        return roundedSum(size,en,w,sc)*lineFactor(en)+paddingDp(size);
+        return roundedHeight(size,en,w,sc)+paddingDp(size);
     }
     /** حرف ص/م أو AM/PM جانب العدّاد، يصغر معه في الإنجليزية بالنسبة نفسها */
     public static int amPmSp(int size,boolean en){
