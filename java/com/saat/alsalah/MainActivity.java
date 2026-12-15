@@ -22,6 +22,8 @@ public class MainActivity extends Activity {
     static final int CLOCK_LIGHT_BROWN=0xFFD2A679;
     /** أحمر أرقام التوقيت والتاريخ لا يتغير في كل السمات (1.36) */
     static final int LED_RED=0xFFFF2A2A;
+    /** أصفر أرقام الساعة العلوية (1.37: الأحمر والبني غير متوافقين) */
+    static final int CLOCK_YELLOW=0xFFFFD400;
     /** حرف «ص»/«م» العلوي بني غامق ليظهر على الشاشة البنية الفاتحة (1.36) */
     static final int MARKER_DARK_BROWN=0xFF5C3A10;
     /** أصفر كتابة الإعدادات بدل البني الفاتح (1.16) */
@@ -84,6 +86,9 @@ public class MainActivity extends Activity {
         // 1.20: سطر واحد بتصغير تلقائي حتى يظهر حرف «ص»/«م» العربي
         // كاملًا جانب التوقيت العلوي الكبير بلا قص ولا التفاف
         clockTv.setSingleLine(true);
+        // 1.37: التوقيت موسّط في شاشته
+        clockTv.setGravity(Gravity.CENTER);
+        clockTv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         clockTv.setAutoSizeTextTypeUniformWithConfiguration(
             28,48,1,TypedValue.COMPLEX_UNIT_SP);
         board.addView(clockTv);
@@ -556,19 +561,19 @@ public class MainActivity extends Activity {
             t.setBackground(bg);
         }
         // 1.36: شاشة عرض التوقيت العلوي بالبني الفاتح وشاشة عرض التاريخ
-        // الهجري بالأبيض الثلجي في كل السمات الأربع، وأرقامهما تبقى
-        // باللون الأحمر كما هي بلا تغيير
+        // الهجري بالأبيض الثلجي في كل السمات الأربع بلا تغيير خلفية.
+        // 1.37: أرقام الساعة بالأصفر وأرقام التاريخ بالبني الفاتح
         if(clockTv!=null){
             GradientDrawable bg=new GradientDrawable();
             bg.setColor(CLOCK_LIGHT_BROWN); bg.setCornerRadius(dp(10));
             bg.setStroke(dp(1),th.ledStroke);
-            clockTv.setBackground(bg); clockTv.setTextColor(LED_RED);
+            clockTv.setBackground(bg); clockTv.setTextColor(CLOCK_YELLOW);
         }
         if(hijriTv!=null){
             GradientDrawable bg=new GradientDrawable();
             bg.setColor(SNOW_WHITE); bg.setCornerRadius(dp(10));
             bg.setStroke(dp(1),th.ledStroke);
-            hijriTv.setBackground(bg); hijriTv.setTextColor(LED_RED);
+            hijriTv.setBackground(bg); hijriTv.setTextColor(CLOCK_LIGHT_BROWN);
         }
     }
     private void paintSquares(View[] sq){

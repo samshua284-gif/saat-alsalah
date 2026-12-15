@@ -319,11 +319,16 @@ public class LanguageTest {
         // وأرقامهما تبقى حمراء بلا تغيير، وحرف «ص»/«م» مرفوع قليلًا
         // ليوازي التوقيت وبني غامق ليظهر على الشاشة الفاتحة
         is("panel clock screen light brown",main.contains("CLOCK_LIGHT_BROWN=0xFFD2A679")
-            &&main.contains("bg.setColor(CLOCK_LIGHT_BROWN)")
-            &&main.contains("clockTv.setBackground(bg); clockTv.setTextColor(LED_RED);"),true);
-        is("hijri screen snow white red digits",main.contains("bg.setColor(SNOW_WHITE)")
-            &&main.contains("hijriTv.setBackground(bg); hijriTv.setTextColor(LED_RED);")
-            &&main.contains("LED_RED=0xFFFF2A2A"),true);
+            &&main.contains("bg.setColor(CLOCK_LIGHT_BROWN)"),true);
+        is("hijri screen snow white",main.contains("bg.setColor(SNOW_WHITE)"),true);
+        // 1.37: أرقام الساعة صفراء موسّطة وأرقام التاريخ بنية فاتحة،
+        // وخلفيتا الشاشتين كما هما بلا تغيير
+        is("panel clock yellow centered",main.contains("CLOCK_YELLOW=0xFFFFD400")
+            &&main.contains("clockTv.setBackground(bg); clockTv.setTextColor(CLOCK_YELLOW);")
+            &&main.contains("clockTv.setGravity(Gravity.CENTER);")
+            &&main.contains("clockTv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);"),true);
+        is("hijri digits light brown",main.contains(
+            "hijriTv.setBackground(bg); hijriTv.setTextColor(CLOCK_LIGHT_BROWN);"),true);
         is("marker dark brown on light screen",
             main.contains("new ForegroundColorSpan(MARKER_DARK_BROWN)"),true);
         is("marker raised",main.contains("new RaiseSpan()")
