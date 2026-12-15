@@ -314,12 +314,18 @@ public class LanguageTest {
             ||settings.contains("#4A2E14"),false);
         is("ampm snow white",main.contains("SNOW_WHITE=0xFFFFFAFA")
             &&main.contains("new ForegroundColorSpan(SNOW_WHITE)"),true);
-        // 1.36: التوقيت العلوي بالبني الفاتح والهجري بالأبيض الثلجي في
-        // كل السمات (تجاوز بعد حلقة ألوان السمة)، وحرف «ص»/«م» مرفوع
-        // قليلًا ليوازي التوقيت
-        is("panel clock light brown",main.contains("CLOCK_LIGHT_BROWN=0xFFD2A679")
-            &&main.contains("clockTv.setTextColor(CLOCK_LIGHT_BROWN)"),true);
-        is("hijri snow white",main.contains("hijriTv.setTextColor(SNOW_WHITE)"),true);
+        // 1.36: شاشة التوقيت العلوي بالبني الفاتح وشاشة الهجري بالأبيض
+        // الثلجي في كل السمات (خلفية الشاشتين فقط بعد حلقة ألوان السمة)،
+        // وأرقامهما تبقى حمراء بلا تغيير، وحرف «ص»/«م» مرفوع قليلًا
+        // ليوازي التوقيت وبني غامق ليظهر على الشاشة الفاتحة
+        is("panel clock screen light brown",main.contains("CLOCK_LIGHT_BROWN=0xFFD2A679")
+            &&main.contains("bg.setColor(CLOCK_LIGHT_BROWN)")
+            &&main.contains("clockTv.setBackground(bg); clockTv.setTextColor(LED_RED);"),true);
+        is("hijri screen snow white red digits",main.contains("bg.setColor(SNOW_WHITE)")
+            &&main.contains("hijriTv.setBackground(bg); hijriTv.setTextColor(LED_RED);")
+            &&main.contains("LED_RED=0xFFFF2A2A"),true);
+        is("marker dark brown on light screen",
+            main.contains("new ForegroundColorSpan(MARKER_DARK_BROWN)"),true);
         is("marker raised",main.contains("new RaiseSpan()")
             &&main.contains("p.baselineShift-=(int)(p.getTextSize()*0.22f)"),true);
         // 1.15: عدّاد ساعة الودجت يُضبط حجمه صراحة كل تحديث، أصغر إنجليزيًا
