@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wRoot" android:orientation="vertical"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_bg" android:padding="10dp"
+    android:background="@drawable/widget_bg" android:padding="6dp"
     android:layoutDirection="rtl" android:gravity="center">
     <LinearLayout android:id="@+id/wClockRow" android:orientation="horizontal"
         android:layoutDirection="rtl"
@@ -15,7 +15,7 @@
             android:layout_height="wrap_content" android:text="ص"
             android:layout_marginStart="6dp" android:textColor="#E7956F"
             android:textSize="21sp" android:textStyle="bold"/>
-    </LinearLayout>
+</LinearLayout>
     <TextView android:includeFontPadding="false" android:id="@+id/wHijri" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:textColor="#E9C766"
         android:textSize="13sp" android:maxLines="1"/>
@@ -25,4 +25,7 @@
     <TextView android:includeFontPadding="false" android:id="@+id/wCountdown" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:textColor="#FFD9A0"
         android:textSize="14sp" android:maxLines="1"/>
+    <TextView android:includeFontPadding="false" android:id="@+id/wTimes" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center"
+        android:textColor="#F3E5C3" android:textSize="11sp" android:maxLines="4"/>
 </LinearLayout>

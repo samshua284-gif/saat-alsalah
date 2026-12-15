@@ -56,14 +56,14 @@ public class PrayerWidget extends AppWidgetProvider {
             cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),en));
         rv.setTextColor(R.id.wClock,clockColor);
         // 1.15: عدّاد الودجت في الإنجليزية أصغر قليلًا، وحرفه معه
-        // 1.24: وكل الأسطر تُصغَّر بنسبة تلائم حجم الودجت الفعلي
-        // حتى لا تُقصّ معلومات الصلاة عند تصغيره
+        // 1.25: وكل الأسطر في كل الأحجام تُصغَّر بنسبة تلائم حجم
+        // الودجت الفعلي حتى تظهر كل المعلومات بلا قص ولا إخفاء
         double fit=WidgetSize.fitScale(size,en,w,h);
         rv.setTextViewTextSize(R.id.wClock,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.clockSp(size,en),fit));
         rv.setTextViewTextSize(R.id.wAmPm,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.amPmSp(size,en),fit));
-        if(size!=WidgetSize.SMALL) rv.setTextViewTextSize(R.id.wHijri,
+        rv.setTextViewTextSize(R.id.wHijri,
             TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.HIJRI),fit));
         rv.setTextViewTextSize(R.id.wNext,TypedValue.COMPLEX_UNIT_SP,
@@ -72,7 +72,7 @@ public class PrayerWidget extends AppWidgetProvider {
             WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.COUNTDOWN),fit));
         rv.setViewVisibility(R.id.wCountdown,
             WidgetSize.showCountdown(size,w,h)?View.VISIBLE:View.GONE);
-        if(size==WidgetSize.LARGE) rv.setTextViewTextSize(R.id.wTimes,
+        rv.setTextViewTextSize(R.id.wTimes,
             TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.TIMES),fit));
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));

@@ -23,15 +23,15 @@ public class WidgetSizeTest {
         eq("ampm medium en smaller 1.21",WidgetSize.amPmSp(WidgetSize.MEDIUM,true),16);
         eq("ampm small en smaller 1.21",WidgetSize.amPmSp(WidgetSize.SMALL,true),13);
         eq("ampm large ar kept",WidgetSize.amPmSp(WidgetSize.LARGE,false),24);
-        // 1.24: تصغير الودجت لا يقصّ معلومات الصلاة: المحتوى بعد
+        // 1.25: كل المعلومات في كل الأحجام بلا قص ولا إخفاء: المحتوى بعد
         // التصغير يلائم الارتفاع الفعلي في كل الأحجام، والأسطر
         // الأساسية (العدّاد والقادمة) ظاهرة دائمًا
-        int[][] dims={{320,85},{320,70},{320,100},{320,110},{250,140},
-            {170,90},{160,70},{120,60},{70,40},{70,70},{320,175},{320,220},{200,180}};
+        int[][] dims={{320,55},{320,70},{320,85},{320,100},{320,110},{250,60},
+            {250,140},{200,70},{170,80},{160,90},{120,100},{320,175},{320,220},{200,180}};
         for(int[] d:dims) for(boolean en:new boolean[]{false,true}){
             int size=WidgetSize.layoutFor(d[0],d[1]);
             double ch=WidgetSize.contentHeightDp(size,en,d[0],d[1]);
-            if(ch<=d[1]+6) pass++; else {fail++;
+            if(ch<=d[1]+2) pass++; else {fail++;
                 System.out.println("FAIL fits "+d[0]+"x"+d[1]+" en="+en+" content="+ch);}
         }
         // لقطة Hilal: ودجت عريض قصير تُصغَّر أسطره عن الاسمية
@@ -44,8 +44,12 @@ public class WidgetSizeTest {
         else {fail++;System.out.println("FAIL medium full size");}
         if(WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)==1.0) pass++;
         else {fail++;System.out.println("FAIL large full size");}
-        // المتبقي يختفي وحده في الأصغر ويظهر فيما عداه
-        eq("countdown hidden tiny",WidgetSize.showCountdown(WidgetSize.SMALL,70,40)?1:0,0);
+        // 1.25: لا سطر يُخفى أبدًا، وكل الأسطر لها حجم في كل تخطيط
+        eq("countdown shown tiny",WidgetSize.showCountdown(WidgetSize.SMALL,70,40)?1:0,1);
+        for(int size:new int[]{WidgetSize.SMALL,WidgetSize.MEDIUM,WidgetSize.LARGE})
+            for(int line=0;line<4;line++)
+                if(WidgetSize.lineSp(size,line)>0) pass++;
+                else {fail++;System.out.println("FAIL lineSp "+size+"/"+line);}
         eq("countdown shown small wide",WidgetSize.showCountdown(WidgetSize.SMALL,320,85)?1:0,1);
         eq("countdown shown medium",WidgetSize.showCountdown(WidgetSize.MEDIUM,320,110)?1:0,1);
         System.out.println("WidgetSizeTest PASS="+pass+" FAIL="+fail);

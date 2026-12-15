@@ -243,6 +243,10 @@ public class LanguageTest {
                 &&layout.contains("android:layoutDirection=\"rtl\""),true);
             // 1.14: لا TextClock يأخذ أرقام لغة الهاتف
             is(name+" no textclock",layout.contains("TextClock"),false);
+            // 1.25: كل المعلومات في كل تخطيط: الهجري والمدينة
+            // والقادمة والمتبقي وتواقيت الصلوات كلها
+            for(String id:new String[]{"wClock","wAmPm","wHijri","wNext","wCountdown","wTimes"})
+                is(name+" has "+id,layout.contains("@+id/"+id),true);
         }
         is("widget clock written",widget.contains(
             "rv.setTextViewText(R.id.wClock,Lang.clockText("),true);
@@ -250,7 +254,7 @@ public class LanguageTest {
         // بالعربية، ولوحة التوقيت ترسم الحرف أصغر جانبه بالأبيض الثلجي
         is("widget marker visible",widget.contains(
             "rv.setViewVisibility(R.id.wAmPm,View.VISIBLE);"),true);
-        // 1.24: GONE لسطر المتبقي وحده في أصغر الأحجام، لا لحرف AM/PM
+        // 1.25: لا سطر يُخفى في أي حجم، لا المتبقي ولا حرف AM/PM
         is("widget marker not gone",widget.contains("R.id.wAmPm,View.GONE"),false);
         is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
             &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
