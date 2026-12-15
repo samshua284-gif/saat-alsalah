@@ -22,8 +22,10 @@ public class MainActivity extends Activity {
     static final int CLOCK_LIGHT_BROWN=0xFFD2A679;
     /** أحمر أرقام التوقيت والتاريخ لا يتغير في كل السمات (1.36) */
     static final int LED_RED=0xFFFF2A2A;
-    /** أصفر أرقام الساعة العلوية (1.37: الأحمر والبني غير متوافقين) */
-    static final int CLOCK_YELLOW=0xFFFFD400;
+    /** أزرق فاتح أرقام الساعة العلوية (1.38: الأصفر غير متوافق) */
+    static final int CLOCK_LIGHT_BLUE=0xFFADD8E6;
+    /** بني أرقام التاريخ الهجري أغمق قليلًا من البني الفاتح (1.38) */
+    static final int HIJRI_BROWN=0xFFB07D4F;
     /** حرف «ص»/«م» العلوي بني غامق ليظهر على الشاشة البنية الفاتحة (1.36) */
     static final int MARKER_DARK_BROWN=0xFF5C3A10;
     /** أصفر كتابة الإعدادات بدل البني الفاتح (1.16) */
@@ -87,8 +89,10 @@ public class MainActivity extends Activity {
         // كاملًا جانب التوقيت العلوي الكبير بلا قص ولا التفاف
         clockTv.setSingleLine(true);
         // 1.37: التوقيت موسّط في شاشته
+        // 1.38: مزاح قليلًا لليسار عن الوسط بحشو أيمن أكبر
         clockTv.setGravity(Gravity.CENTER);
         clockTv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        clockTv.setPadding(dp(8),dp(4),dp(40),dp(4));
         clockTv.setAutoSizeTextTypeUniformWithConfiguration(
             28,48,1,TypedValue.COMPLEX_UNIT_SP);
         board.addView(clockTv);
@@ -562,18 +566,19 @@ public class MainActivity extends Activity {
         }
         // 1.36: شاشة عرض التوقيت العلوي بالبني الفاتح وشاشة عرض التاريخ
         // الهجري بالأبيض الثلجي في كل السمات الأربع بلا تغيير خلفية.
-        // 1.37: أرقام الساعة بالأصفر وأرقام التاريخ بالبني الفاتح
+        // 1.38: أرقام الساعة بالأزرق الفاتح وأرقام التاريخ بالبني
+        // الأغمق قليلًا، وخلفيتا الشاشتين كما هما بلا تغيير
         if(clockTv!=null){
             GradientDrawable bg=new GradientDrawable();
             bg.setColor(CLOCK_LIGHT_BROWN); bg.setCornerRadius(dp(10));
             bg.setStroke(dp(1),th.ledStroke);
-            clockTv.setBackground(bg); clockTv.setTextColor(CLOCK_YELLOW);
+            clockTv.setBackground(bg); clockTv.setTextColor(CLOCK_LIGHT_BLUE);
         }
         if(hijriTv!=null){
             GradientDrawable bg=new GradientDrawable();
             bg.setColor(SNOW_WHITE); bg.setCornerRadius(dp(10));
             bg.setStroke(dp(1),th.ledStroke);
-            hijriTv.setBackground(bg); hijriTv.setTextColor(CLOCK_LIGHT_BROWN);
+            hijriTv.setBackground(bg); hijriTv.setTextColor(HIJRI_BROWN);
         }
     }
     private void paintSquares(View[] sq){
