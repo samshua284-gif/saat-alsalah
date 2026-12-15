@@ -21,6 +21,8 @@ public class WidgetClockColorTest {
         eq("light peach value",C,0xFFFFC9A3);
         eq("cream yellow value",Y,0xFFDCC791);
         eq("light blue value",B,0xFFADD8E6);
+        // 1.50: علامة العدّاد وحدها بيضاء باللغتين
+        eq("clock marker white value",Themes.CLOCK_MARKER_WHITE,0xFFFFFFFF);
         // التناوب كل ربع ساعة: خوخي فاتح ← أصفر كريمي ← أزرق فاتح ← خوخي فاتح
         eq("00:00 light peach",Themes.clockColorAtMinuteOfDay(0),C);
         eq("00:14 light peach",Themes.clockColorAtMinuteOfDay(14),C);
@@ -50,7 +52,7 @@ public class WidgetClockColorTest {
         eqs("12 marker",Themes.amPmMarker(12),"م");
         eqs("17 marker",Themes.amPmMarker(17),"م");
         eqs("23 marker",Themes.amPmMarker(23),"م");
-        // الودجت يستعمل التناوب ويضع الحرف بلون الساعة، واللوحة بلا دبوس
+        // الودجت يستعمل التناوب للعدّاد ويضع العلامة وحدها بيضاء، واللوحة بلا دبوس
         String widget=Files.readString(Path.of(base+"/java/com/saat/alsalah/PrayerWidget.java"));
         is("widget rotating clock",widget.contains(
             "rv.setTextColor(R.id.wClock,clockColor);"),true);
@@ -58,13 +60,16 @@ public class WidgetClockColorTest {
             "cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE)"),true);
         is("widget marker text",widget.contains(
             "rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));"),true);
-        is("widget marker color",widget.contains(
-            "rv.setTextColor(R.id.wAmPm,clockColor);"),true);
+        is("widget marker white",widget.contains(
+            "rv.setTextColor(R.id.wAmPm,Themes.CLOCK_MARKER_WHITE);"),true);
+        is("widget marker not rotating",widget.contains(
+            "rv.setTextColor(R.id.wAmPm,clockColor);"),false);
         String main=Files.readString(Path.of(base+"/java/com/saat/alsalah/MainActivity.java"));
         is("city no pin",main.contains("cityTv.setText(Lang.city(prefs.city,en));"),true);
         is("city pin gone",main.contains("cityTv.setText(\"📍"),false);
         // التخطيطات الثلاثة: الساعة أولًا في صف RTL فيقع الحرف يسار التوقيت،
         // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي خوخي فاتح
+        // وعلامتها الابتدائية بيضاء وحدها (1.50)
         for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
             String layout=Files.readString(Path.of(base+"/res/layout/"+name));
             is(name+" marker left of clock",
@@ -80,6 +85,8 @@ public class WidgetClockColorTest {
                 &&!layout.contains("format12Hour"),true);
             is(name+" no 24h format",layout.contains("HH:mm"),false);
             is(name+" light peach initial",layout.contains("android:textColor=\"#FFC9A3\""),true);
+            is(name+" marker white initial",layout.contains(
+                "android:layout_marginStart=\"6dp\" android:textColor=\"#FFFFFF\""),true);
             is(name+" no light brown",layout.toUpperCase().contains("#D2A679"),false);
             is(name+" no crimson",layout.toUpperCase().contains("#DC143C"),false);
             is(name+" no old red",layout.contains("#FF2A2A"),false);

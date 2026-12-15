@@ -66,6 +66,9 @@ public final class Themes {
     public static final int CLOCK_LIGHT_PEACH=0xFFFFC9A3;
     public static final int CLOCK_CREAM_YELLOW=0xFFDCC791;
     public static final int CLOCK_LIGHT_BLUE=0xFFADD8E6;
+    // 1.50: علامة عدّاد الودجت وحدها بيضاء: «ص»/«م» بالعربية
+    // وAM/PM بالإنجليزية، ولون العدّاد المتناوب كما هو
+    public static final int CLOCK_MARKER_WHITE=0xFFFFFFFF;
     private static final int[] CLOCK_COLORS={CLOCK_LIGHT_PEACH,CLOCK_CREAM_YELLOW,CLOCK_LIGHT_BLUE};
 
     /** حرف الصباح/المساء يمين توقيت ساعة الودجت: «ص» قبل الظهر و«م» بعده. */
