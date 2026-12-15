@@ -41,7 +41,7 @@ public class PrayerWidget extends AppWidgetProvider {
         Themes th=Themes.of(p.theme);
         boolean en=Lang.isEn(p.lang);
         // اتجاه الودجت بلغة العرض: RTL عربيًا فيقع الحرف يسار الساعة،
-        // وLTR إنجليزيًا (٢٤ ساعة بلا حرف في 1.17)
+        // وLTR إنجليزيًا فيقع AM/PM يمين العدّاد (1.19)
         rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
@@ -60,8 +60,8 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setTextViewTextSize(R.id.wAmPm,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.amPmSp(size,en));
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
-        // 1.17: الإنجليزية ٢٤ ساعة بلا AM/PM، فيختفي الحرف ومسافته
-        rv.setViewVisibility(R.id.wAmPm,en?View.GONE:View.VISIBLE);
+        // 1.19: AM/PM ظاهرة في الودجت بالإنجليزية و«ص»/«م» بالعربية
+        rv.setViewVisibility(R.id.wAmPm,View.VISIBLE);
         rv.setTextColor(R.id.wAmPm,clockColor);
         rv.setTextColor(R.id.wHijri,th.wHijri);
         rv.setTextColor(R.id.wNext,th.wNext);
