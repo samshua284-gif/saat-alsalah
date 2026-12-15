@@ -24,6 +24,14 @@ public final class CityName {
         {"شليم",18.2000,55.6500},{"صلالة",17.0151,54.0924},{"طاقة",17.0333,54.4000},
         {"مرباط",16.9833,54.6833},{"سدح",17.0500,55.0833},{"ثمريت",17.6667,54.0333},
     };
+    /** أسماء المدن نفسها بالإنجليزية بنفس ترتيب TOWNS لعرضها في اللغة الإنجليزية */
+    public static final String[] TOWNS_EN={"Adam","Nizwa","Manah","Bahla","Al Hamra","Izki","Samail","Bidbid","Muscat","Seeb","Al Amerat","Quriyat","Barka","Nakhal","Rustaq","Al Musannah","Al Suwaiq","Al Khabourah","Saham","Sohar","Shinas","Ibri","Yanqul","Dhank","Al Buraimi","Mahdah","Khasab","Ibra","Al Mudhaibi","Sinaw","Sur","Al Kamil Wal Wafi","Jalan Bani Bu Ali","Masirah","Mahout","Duqm","Haima","Fahud","Qarn Alam","Muqshin","Shaleem","Salalah","Taqah","Mirbat","Sadah","Thumrait"};
+    /** الاسم الإنجليزي لمدينة معروفة، أو null إن لم تكن في القائمة */
+    public static String englishName(String ar){
+        for(int i=0;i<TOWNS.length;i++)
+            if(TOWNS[i][0].equals(ar)) return TOWNS_EN[i];
+        return null;
+    }
     public static String nearest(double lat,double lng){
         String best=null; double bd=Double.MAX_VALUE;
         for(Object[] t:TOWNS){

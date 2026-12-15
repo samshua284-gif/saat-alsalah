@@ -3,7 +3,7 @@ package com.saat.alsalah;
 /** حساب فلكي لمواقيت الصلاة دون اتصال (خوارزمية PrayTimes المعروفة). */
 public final class PrayerCalc {
     public static final String[] NAMES_AR = {"الفجر","الشروق","الظهر","العصر","المغرب","العشاء"};
-    public static final String[] NAMES_EN = {"AL Fajr","Ishraq","Dhuhr","AL Asr","Maghrib","AL Isha"};
+    public static final String[] NAMES_EN = {"Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"};
 
     public static final class Method {
         public final String name; public final double fajrAngle, ishaAngle;

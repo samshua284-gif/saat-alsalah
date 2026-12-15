@@ -90,7 +90,8 @@ public class AdhanService extends Service {
         NotificationManager nm=(NotificationManager)ctx.getSystemService(NOTIFICATION_SERVICE);
         Uri sound=Uri.parse("android.resource://"+ctx.getPackageName()+"/"+R.raw.adhan);
         if(Build.VERSION.SDK_INT>=26){
-            NotificationChannel ch=new NotificationChannel("adhan_sound","صوت الأذان",
+            NotificationChannel ch=new NotificationChannel("adhan_sound",
+                Lang.adhanSoundChannel(Lang.isEn(new Prefs(ctx).lang)),
                 NotificationManager.IMPORTANCE_HIGH);
             AudioAttributes aa=new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
@@ -104,7 +105,7 @@ public class AdhanService extends Service {
         Notification.Builder b=Build.VERSION.SDK_INT>=26
             ? new Notification.Builder(ctx,"adhan_sound") : new Notification.Builder(ctx);
         b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title)
-         .setContentText("﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾")
+         .setContentText(Lang.notifText(Lang.isEn(new Prefs(ctx).lang)))
          .setContentIntent(pi).setAutoCancel(true).setSound(sound);
         // الحجم المحفوظ في التطبيق على قناة المنبّه، ويعود السابق بعد مدة المقطع
         try{
@@ -145,7 +146,7 @@ public class AdhanService extends Service {
             return START_NOT_STICKY;
         }
         String title=intent!=null?intent.getStringExtra("title"):null;
-        if(title==null) title="حان وقت الصلاة";
+        if(title==null) title=Lang.defaultTitle(Lang.isEn(new Prefs(this).lang));
         startForeground(201,buildNotification(title));
         if(player!=null){ player.release(); player=null; }
         // السبب الجذري لعيب 1.11: MediaPlayer.create يُجهّز المشغّل فورًا
@@ -177,9 +178,10 @@ public class AdhanService extends Service {
     private Notification buildNotification(String title){
         NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
         if(Build.VERSION.SDK_INT>=26){
-            NotificationChannel ch=new NotificationChannel("adhan","تنبيه الأذان",
+            NotificationChannel ch=new NotificationChannel("adhan",
+                Lang.adhanChannel(Lang.isEn(new Prefs(this).lang)),
                 NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("تنبيه عند دخول وقت الصلاة");
+            ch.setDescription(Lang.adhanChannelDesc(Lang.isEn(new Prefs(this).lang)));
             ch.setSound(null,null);
             nm.createNotificationChannel(ch);
         }
@@ -192,9 +194,10 @@ public class AdhanService extends Service {
         Notification.Builder b=Build.VERSION.SDK_INT>=26
             ? new Notification.Builder(this,"adhan") : new Notification.Builder(this);
         return b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title)
-            .setContentText("﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾")
+            .setContentText(Lang.notifText(Lang.isEn(new Prefs(this).lang)))
             .setContentIntent(pi).setOngoing(true)
-            .addAction(android.R.drawable.ic_media_pause,"إيقاف الأذان",stopPi)
+            .addAction(android.R.drawable.ic_media_pause,
+                Lang.stopAdhan(Lang.isEn(new Prefs(this).lang)),stopPi)
             .build();
     }
     @Override public void onDestroy(){

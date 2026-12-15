@@ -37,26 +37,32 @@ public class PrayerWidget extends AppWidgetProvider {
         RemoteViews rv=new RemoteViews(ctx.getPackageName(),layout);
         // السمة المختارة تنعكس في الودجت: خلفيته وألوان نصوصه
         Themes th=Themes.of(p.theme);
+        boolean en=Lang.isEn(p.lang);
+        // اتجاه الودجت بلغة العرض: RTL عربيًا فيقع الحرف يسار الساعة،
+        // وLTR إنجليزيًا فيقع AM/PM يمينها كما يُكتب بالإنجليزية
+        rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
+        rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
         // لون الساعة يتناوب كل ١٥ دقيقة: نحاسي ← أصفر كريمي ← أزرق فاتح،
         // وحرف «ص» صباحًا أو «م» مساءً يمين التوقيت بلون الساعة نفسه
         int minuteOfDay=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
         int clockColor=Themes.clockColorAtMinuteOfDay(minuteOfDay);
         rv.setTextColor(R.id.wClock,clockColor);
-        rv.setTextViewText(R.id.wAmPm,Themes.amPmMarker(cal.get(Calendar.HOUR_OF_DAY)));
+        rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
         rv.setTextColor(R.id.wAmPm,clockColor);
         rv.setTextColor(R.id.wHijri,th.wHijri);
         rv.setTextColor(R.id.wNext,th.wNext);
         rv.setTextColor(R.id.wCountdown,th.wCountdown);
         rv.setTextColor(R.id.wTimes,th.wTimes);
-        rv.setTextViewText(R.id.wHijri,Prefs.hijri(cal)+" · "+p.city);
-        rv.setTextViewText(R.id.wNext,"القادمة: "+PrayerCalc.NAMES_AR[idx]
-            +"  "+PrayerCalc.fmt(hourOf(next[1])));
-        rv.setTextViewText(R.id.wCountdown,"المتبقي: "+Prefs.remaining(next[1]-now));
+        rv.setTextViewText(R.id.wHijri,Prefs.hijri(cal,en)+" · "+Lang.city(p.city,en));
+        rv.setTextViewText(R.id.wNext,Lang.widgetNext(
+            Lang.prayerName(idx,en),Lang.fmtTime(hourOf(next[1]),en),en));
+        rv.setTextViewText(R.id.wCountdown,
+            Lang.widgetRemaining(Prefs.remaining(next[1]-now,en),en));
         StringBuilder sb=new StringBuilder();
         for(int i=0;i<6;i++){
             if(i>0)sb.append("   ");
-            sb.append(PrayerCalc.NAMES_AR[i]).append(" ").append(PrayerCalc.fmt(t[i]));
+            sb.append(Lang.prayerName(i,en)).append(" ").append(Lang.fmtTime(t[i],en));
         }
         rv.setTextViewText(R.id.wTimes,sb.toString());
         Intent open=new Intent(ctx,MainActivity.class);

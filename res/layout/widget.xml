@@ -4,7 +4,8 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_bg" android:padding="12dp"
     android:layoutDirection="rtl" android:gravity="center_horizontal">
-    <LinearLayout android:orientation="horizontal" android:layoutDirection="rtl"
+    <LinearLayout android:id="@+id/wClockRow" android:orientation="horizontal"
+        android:layoutDirection="rtl"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:gravity="center_vertical">
         <TextClock android:id="@+id/wClock" android:layout_width="wrap_content"

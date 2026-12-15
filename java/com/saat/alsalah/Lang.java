@@ -1,0 +1,274 @@
+package com.saat.alsalah;
+import java.util.Calendar;
+import java.util.Locale;
+
+/** لغة التطبيق: العربية جانب الإنجليزية، خيار محفوظ في الإعدادات.
+ *  كل نصوص التطبيق والإشعارات والودجت هنا باللغتين، نقي بلا أندرويد
+ *  ليُختبر اكتمال الترجمة على المضيف. الآية تبقى عربية في اللغتين
+ *  مع ترجمة معناها في الإنجليزية، واسم مدينة لا نعرف إنجليزيته يبقى كما هو. */
+public final class Lang {
+    public static final int AR=0, EN=1;
+    private Lang(){}
+    public static int clamp(int i){ return i==EN?EN:AR; }
+    public static boolean isEn(int i){ return clamp(i)==EN; }
+
+    public static final String AYAH="﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾";
+    public static String ayahTranslation(boolean en){
+        return en?"“Indeed, prayer has been decreed upon the believers "
+            +"at specified times.” (Qur'an 4:103)":"";
+    }
+    public static String appName(boolean en){ return en?"Prayer Clock":"ساعة الصلاة"; }
+    public static String settingsBtn(boolean en){
+        return en?"⚙ Settings & Location":"⚙ الإعدادات والموقع"; }
+    public static String adhanBtn(boolean on,boolean en){
+        return en?(on?"🔔 Adhan alert: On":"🔕 Adhan alert: Off")
+                 :(on?"🔔 تنبيه الأذان: يعمل":"🔕 تنبيه الأذان: متوقف"); }
+    public static String sampleBtn(boolean playing,boolean en){
+        return en?(playing?"⏹ Stop Adhan":"▶ Hear Adhan Sample")
+                 :(playing?"⏹ إيقاف الأذان":"▶ سماع نموذج الأذان"); }
+    public static String sampleTitle(boolean en){
+        return en?"Adhan Sample":"نموذج الأذان"; }
+    public static String footer(boolean en){
+        return en?"Prayer times are calculated astronomically on your phone, "
+            +"offline. Add the widget from the home screen: long-press an empty "
+            +"space, then “Widgets”, then “Prayer Clock”."
+            :"المواقيت محسوبة فلكيًا داخل هاتفك دون اتصال. "
+            +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «الأدوات» ثم «ساعة الصلاة»."; }
+    public static String nextPrayer(String name,String time,boolean en){
+        return en?"Next prayer: "+name+"  "+time
+                 :"الصلاة القادمة: "+name+"  "+time; }
+    public static String remainingLabel(String rem,boolean en){
+        return en?"Time remaining: "+rem:"المتبقي لها: "+rem; }
+    public static String widgetNext(String name,String time,boolean en){
+        return en?"Next: "+name+"  "+time:"القادمة: "+name+"  "+time; }
+    public static String widgetRemaining(String rem,boolean en){
+        return en?"Remaining: "+rem:"المتبقي: "+rem; }
+    public static String adhanOnToast(boolean en){
+        return en?"The adhan will sound at each prayer time"
+                 :"سيُرفع الأذان بصوته عند دخول وقت كل صلاة"; }
+    public static String adhanOffToast(boolean en){
+        return en?"Adhan alert turned off":"توقف تنبيه الأذان"; }
+
+    // ---- الإعدادات ----
+    public static String settingsTitle(boolean en){
+        return en?"Settings & Location":"الإعدادات والموقع"; }
+    public static String languageLabel(){ return "اللغة / Language"; }
+    public static String[] languageOptions(){ return new String[]{"العربية","English"}; }
+    public static String latHint(boolean en){ return en?"Latitude":"خط العرض"; }
+    public static String lngHint(boolean en){ return en?"Longitude":"خط الطول"; }
+    public static String gpsBtn(boolean locating,boolean en){
+        return en?(locating?"Locating you…":"📍 Locate Me (GPS)")
+                 :(locating?"جارٍ تحديد موقعك…":"📍 تحديد موقعي GPS"); }
+    public static String gpsNote(boolean en){
+        return en?"Captures your coordinates once and saves them, then calculates "
+            +"your area's prayer times offline. No continuous tracking."
+            :"يلتقط إحداثياتك مرة واحدة ويحفظها، ثم يحسب مواقيت منطقتك دون اتصال. لا تتبع مستمر."; }
+    public static String autoLoc(boolean en){
+        return en?"Update automatically when I move":"تحديث تلقائي عند الانتقال"; }
+    public static String autoLocNote(boolean en){
+        return en?"If you move to another area while location is on, your place and "
+            +"times update by themselves after you are 5 km or more away, with "
+            +"battery-friendly checks (at most one snapshot every 15 minutes)."
+            :"إذا انتقلت لمنطقة أخرى والموقع يعمل، يُحدَّث موقعك ومواقيتك وحدها "
+            +"بعد ابتعادك ٥ كم فأكثر، بمراقبة اقتصادية للبطارية (لقطة كل ربع ساعة على الأكثر)."; }
+    public static String volumeLabel(int pct,boolean en){
+        return en?"Adhan volume: "+pct+"%":"حجم صوت الأذان: "+pct+"٪"; }
+    public static String volumeNote(boolean en){
+        return en?"This volume is saved in the app; the adhan and its sample play "
+            +"at it whatever the phone volume is, and the phone's alarm volume "
+            +"returns to what it was after the adhan ends."
+            :"يُحفظ هذا الحجم في التطبيق، ويُشغَّل به الأذان ونموذجه "
+            +"مهما كان حجم صوت الهاتف، ويعود حجم منبّه الهاتف كما كان بعد انتهائه."; }
+    public static String manualCoords(boolean en){
+        return en?"Coordinates manually (if you have no location)"
+                 :"الإحداثيات يدويًا (لمن لا موقع عنده)"; }
+    public static String methodLabel(boolean en){
+        return en?"Calculation method":"طريقة الحساب"; }
+    public static String asrLabel(boolean en){
+        return en?"Asr school":"مذهب العصر"; }
+    public static String[] asrOptions(boolean en){
+        return en?new String[]{"Asr: shadow equal to the object (majority)",
+                               "Asr: shadow twice the object (Hanafi)"}
+                 :new String[]{"العصر: ظل مثل الشيء (الجمهور)",
+                              "العصر: ظل مثليه (الحنفية)"}; }
+    public static String save(boolean en){ return en?"Save":"حفظ"; }
+    public static String cancel(boolean en){ return en?"Cancel":"إلغاء"; }
+    public static String ok(boolean en){ return en?"OK":"حسنًا"; }
+    public static String checkCoords(boolean en){
+        return en?"Check the coordinates":"تحقق من الإحداثيات"; }
+    private static final String[] METHODS_EN={
+        "Oman — Ministry of Awqaf (18°/18° +5 min precaution)",
+        "Muslim World League (18°/17°)",
+        "Gulf (19.5°, Isha 90 min after Maghrib)",
+        "Umm al-Qura — Makkah (18.5°, Isha 90 min after Maghrib)",
+        "Egyptian Authority (19.5°/17.5°)",
+        "North America ISNA (15°/15°)"};
+    public static String methodName(int i,boolean en){
+        int k=Math.max(0,Math.min(i,PrayerCalc.METHODS.length-1));
+        return en?METHODS_EN[k]:PrayerCalc.METHODS[k].name; }
+
+    // ---- الموقع والتحديث التلقائي: حوارات ورسائل ----
+    public static String autoLocOffToast(boolean en){
+        return en?"Automatic update when moving turned off"
+                 :"توقف التحديث التلقائي عند الانتقال"; }
+    public static String bgTitle(boolean en){
+        return en?"Updating while you are outside the app":"التحديث وأنت خارج التطبيق"; }
+    public static String bgMsg(boolean en){
+        return en?"For your place to update automatically when you move while the "
+            +"app is closed, it needs the “Allow all the time” location permission. "
+            +"Tap “Request permission”, then choose it on the next screen. "
+            +"Without it, updating works only while you use the app."
+            :"ليُحدَّث موقعك تلقائيًا عند انتقالك والتطبيق مغلق، يحتاج إذن الموقع "
+            +"«السماح طوال الوقت». اضغط «طلب الإذن» ثم اختره في الشاشة التالية. "
+            +"وبدونه يعمل التحديث أثناء استعمالك التطبيق فقط."; }
+    public static String requestPerm(boolean en){
+        return en?"Request permission":"طلب الإذن"; }
+    public static String notNow(boolean en){ return en?"Not now":"ليس الآن"; }
+    public static String autoLocOnToast(boolean en){
+        return en?"Your place will update automatically if you move to another area"
+                 :"سيُحدَّث موقعك تلقائيًا إذا انتقلت لمنطقة أخرى"; }
+    public static String locPermDeniedTitle(boolean en){
+        return en?"Location permission denied":"إذن الموقع مرفوض"; }
+    public static String autoLocDeniedMsg(boolean en){
+        return en?"Automatic update when moving will not work without location "
+            +"permission, and your current place will not change."
+            :"لن يعمل التحديث التلقائي عند الانتقال بلا إذن موقع، "
+            +"ولن يتغير موقعك الحالي."; }
+    public static String autoLocBgToast(boolean en){
+        return en?"Your place will update automatically when you move, "
+            +"even if the app is closed"
+            :"سيُحدَّث موقعك تلقائيًا عند انتقالك ولو كان التطبيق مغلقًا"; }
+    public static String autoLocFgToast(boolean en){
+        return en?"Automatic update works only while you use the app"
+            :"يعمل التحديث التلقائي أثناء استعمالك التطبيق فقط"; }
+    public static String locDeniedMsg(boolean en){
+        return en?"Your current place will not change. To locate yourself by GPS, "
+            +"allow location permission, or enter your coordinates manually in Settings."
+            :"لن يتغير موقعك الحالي. إن أردت تحديد موقعك بـGPS فاسمح بإذن الموقع، "
+            +"أو اكتب إحداثياتك يدويًا في الإعدادات."; }
+    public static String locOffTitle(boolean en){
+        return en?"Location is off":"الموقع مطفأ"; }
+    public static String locOffMsg(boolean en){
+        return en?"Location (GPS) is off on your phone, so I cannot find your area. "
+            +"Turn it on from the quick settings, then tap “Locate Me (GPS)” again, "
+            +"or enter your coordinates manually in Settings."
+            :"الموقع (GPS) مطفأ في هاتفك، فلا أستطيع تحديد منطقتك. "
+            +"شغّله من الإعدادات السريعة ثم اضغط «تحديد موقعي GPS» مرة أخرى، "
+            +"أو اكتب إحداثياتك يدويًا في الإعدادات."; }
+    public static String openLocSettings(boolean en){
+        return en?"Open location settings":"فتح إعدادات الموقع"; }
+    public static String locating(boolean en){
+        return en?"Locating you…":"جارٍ تحديد موقعك…"; }
+    public static String noLocPermToast(boolean en){
+        return en?"No location permission; your current place will not change"
+                 :"لا إذن للموقع، لن يتغير موقعك الحالي"; }
+    public static String locFailTitle(boolean en){
+        return en?"Could not locate you":"تعذّر تحديد الموقع"; }
+    public static String locFailMsg(boolean en){
+        return en?"No location arrived within half a minute, and your current place "
+            +"will not change. Try in an open place under the sky, or enter your "
+            +"coordinates manually in Settings."
+            :"لم تصل لقطة موقع خلال نصف دقيقة، ولن يتغير موقعك الحالي. "
+            +"جرّب في مكان مفتوح تحت السماء، أو اكتب إحداثياتك يدويًا في الإعدادات."; }
+    public static String fixToast(boolean fallback,double lat,double lng,boolean en){
+        if(en) return (fallback?"Used your last known location. ":"Located you. ")
+            +"Your area's times are calculated: "
+            +String.format(Locale.US,"%.4f, %.4f",lat,lng);
+        return (fallback?"استعملت آخر موقع معروف. ":"حُدد موقعك. ")
+            +"حُسبت مواقيت منطقتك: "
+            +String.format(Locale.US,"%.4f، %.4f",lat,lng); }
+
+    // ---- الإشعارات والأذان ----
+    public static String adhanChannel(boolean en){
+        return en?"Adhan alert":"تنبيه الأذان"; }
+    public static String adhanChannelDesc(boolean en){
+        return en?"Alert when a prayer time begins":"تنبيه عند دخول وقت الصلاة"; }
+    public static String adhanSoundChannel(boolean en){
+        return en?"Adhan sound":"صوت الأذان"; }
+    public static String stopAdhan(boolean en){
+        return en?"Stop Adhan":"إيقاف الأذان"; }
+    public static String prayerTimeTitle(int idx,boolean en){
+        return en?"It is time for "+PrayerCalc.NAMES_EN[idx]+" prayer"
+                 :"حان وقت صلاة "+PrayerCalc.NAMES_AR[idx]; }
+    public static String defaultTitle(boolean en){
+        return en?"Prayer time":"حان وقت الصلاة"; }
+    public static String notifText(boolean en){
+        return en?AYAH+"\n"+ayahTranslation(true):AYAH; }
+
+    // ---- الأسماء والتواريخ والأوقات ----
+    public static String prayerName(int i,boolean en){
+        return en?PrayerCalc.NAMES_EN[i]:PrayerCalc.NAMES_AR[i]; }
+    /** الاسم الثاني في صف اللوحة: اللغة الأخرى جانب الأولى كما في ساعة المسجد */
+    public static String prayerNameOther(int i,boolean en){
+        return en?PrayerCalc.NAMES_AR[i]:PrayerCalc.NAMES_EN[i]; }
+    /** حرف الصباح/المساء يسار ساعة الودجت: ص/م عربيًا وAM/PM إنجليزيًا */
+    public static String amPm(int hourOfDay,boolean en){
+        int h=((hourOfDay%24)+24)%24;
+        return en?(h<12?"AM":"PM"):Themes.amPmMarker(h); }
+    /** وقت الصلاة: ١٢ ساعة بـAM/PM إنجليزيًا، وكما كان عربيًا */
+    public static String fmtTime(double hours,boolean en){
+        if(!en) return PrayerCalc.fmt(hours);
+        int total=(int)Math.round(hours*60);
+        total=((total%1440)+1440)%1440;
+        int h=total/60;
+        return String.format(Locale.US,"%d:%02d %s",
+            h%12==0?12:h%12,total%60,h<12?"AM":"PM"); }
+    public static String remaining(long ms,boolean en){
+        if(ms<0)ms=0;
+        long s=ms/1000, h=s/3600, m=(s%3600)/60, sec=s%60;
+        if(en){
+            if(h>0) return h+" h "+m+" min";
+            if(m>0) return m+" min "+sec+" s";
+            return sec+" s";
+        }
+        if(h>0) return h+" ساعة و"+m+" دقيقة";
+        if(m>0) return m+" دقيقة و"+sec+" ثانية";
+        return sec+" ثانية"; }
+    private static final String[] HIJRI_AR={"محرم","صفر","ربيع الأول","ربيع الآخر",
+        "جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"};
+    private static final String[] HIJRI_EN={"Muharram","Safar","Rabi' al-awwal",
+        "Rabi' al-akhir","Jumada al-ula","Jumada al-akhirah","Rajab","Sha'ban",
+        "Ramadan","Shawwal","Dhu al-Qa'dah","Dhu al-Hijjah"};
+    public static String hijri(Calendar cal,boolean en){
+        try{
+            java.time.LocalDate ld=java.time.LocalDate.of(cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH)+1,cal.get(Calendar.DAY_OF_MONTH));
+            java.time.chrono.HijrahDate hd=java.time.chrono.HijrahDate.from(ld);
+            int month=hd.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1;
+            return hd.get(java.time.temporal.ChronoField.DAY_OF_MONTH)+" "
+                 +(en?HIJRI_EN[month]:HIJRI_AR[month])+" "
+                 +hd.get(java.time.temporal.ChronoField.YEAR)+(en?" AH":" هـ");
+        }catch(Exception e){ return ""; } }
+    private static final String[] DAYS_AR={"الأحد","الاثنين","الثلاثاء","الأربعاء",
+        "الخميس","الجمعة","السبت"};
+    private static final String[] DAYS_EN={"Sunday","Monday","Tuesday","Wednesday",
+        "Thursday","Friday","Saturday"};
+    private static final String[] MONTHS_AR={"يناير","فبراير","مارس","أبريل","مايو",
+        "يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"};
+    private static final String[] MONTHS_EN={"January","February","March","April",
+        "May","June","July","August","September","October","November","December"};
+    public static String gregorian(Calendar cal,boolean en){
+        int dow=cal.get(Calendar.DAY_OF_WEEK)-1;
+        int mon=cal.get(Calendar.MONTH);
+        return (en?DAYS_EN[dow]+", ":"")+(!en?DAYS_AR[dow]+" ":"")
+            +cal.get(Calendar.DAY_OF_MONTH)+" "
+            +(en?MONTHS_EN[mon]:MONTHS_AR[mon])+" "+cal.get(Calendar.YEAR); }
+    /** اسم المدينة المحفوظ بلغة العرض: المعروف يُترجم، و«قرب كذا» و«موقعي»
+     *  تُترجم صيغتهما، واسم أدق من Geocoder لا نعرف مقابله يبقى كما هو */
+    public static String city(String stored,boolean en){
+        if(stored==null) return "";
+        if(!en) return stored;
+        String s=stored.trim();
+        boolean gps=s.endsWith("(GPS)");
+        String core=gps?s.substring(0,s.length()-5).trim():s;
+        String out;
+        if(core.equals("موقعي")) out="My location";
+        else if(core.startsWith("قرب ")){
+            String near=CityName.englishName(core.substring(4).trim());
+            out="Near "+(near!=null?near:core.substring(4).trim());
+        }else{
+            String tr=CityName.englishName(core);
+            out=tr!=null?tr:core;
+        }
+        return gps?out+" (GPS)":out; }
+}

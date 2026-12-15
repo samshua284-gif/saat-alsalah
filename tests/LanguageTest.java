@@ -1,0 +1,143 @@
+import com.saat.alsalah.*;
+import java.nio.file.*;
+import java.util.Calendar;
+import java.util.regex.*;
+public class LanguageTest {
+    static int pass=0, fail=0;
+    static void is(String name,boolean got,boolean want){
+        if(got==want){pass++;}else{fail++;System.out.println("FAIL "+name+" got="+got+" want="+want);}
+    }
+    static void eqs(String name,String got,String want){
+        if(want.equals(got)){pass++;}else{fail++;
+            System.out.println("FAIL "+name+" got="+got+" want="+want);}
+    }
+    static boolean hasArabic(String s){
+        for(char c:s.toCharArray()) if(c>='\u0600'&&c<='\u06FF') return true;
+        return false;
+    }
+    public static void main(String[] a) throws Exception {
+        String base=a.length>0?a[0]:".";
+        // الخيار محفوظ: عربي افتراضيًا وإنجليزي عند اختياره، وباطل يعود عربيًا
+        is("ar default",Lang.clamp(0)==Lang.AR&&!Lang.isEn(0),true);
+        is("en chosen",Lang.clamp(1)==Lang.EN&&Lang.isEn(1),true);
+        is("invalid arabic",Lang.clamp(9)==Lang.AR,true);
+        String prefs=Files.readString(Path.of(base+"/java/com/saat/alsalah/Prefs.java"));
+        is("prefs loads lang",prefs.contains("lang=Lang.clamp(sp.getInt(\"lang\",Lang.AR));"),true);
+        is("prefs saves lang",prefs.contains(".putInt(\"lang\",Lang.clamp(lang))"),true);
+
+        // AM/PM يقابل ص/م
+        eqs("am",Lang.amPm(5,true),"AM");
+        eqs("pm",Lang.amPm(17,true),"PM");
+        eqs("midnight am",Lang.amPm(0,true),"AM");
+        eqs("noon pm",Lang.amPm(12,true),"PM");
+        eqs("arabic marker",Lang.amPm(5,false),"ص");
+
+        // أسماء الصلوات وأوقاتها بالإنجليزية ١٢ ساعة
+        eqs("fajr en",Lang.prayerName(0,true),"Fajr");
+        eqs("sunrise en",Lang.prayerName(1,true),"Sunrise");
+        eqs("isha en",Lang.prayerName(5,true),"Isha");
+        eqs("fmt am",Lang.fmtTime(5+22/60.0,true),"5:22 AM");
+        eqs("fmt pm",Lang.fmtTime(15+12/60.0,true),"3:12 PM");
+        eqs("fmt noon",Lang.fmtTime(12+10/60.0,true),"12:10 PM");
+        eqs("fmt arabic unchanged",Lang.fmtTime(15+12/60.0,false),"15:12");
+
+        // التواريخ: هجري بأسماء منقولة وAH، وميلادي كامل بالإنجليزية
+        Calendar cal=Calendar.getInstance();
+        cal.set(2026,11,15,5,26,0);
+        String hijriEn=Lang.hijri(cal,true);
+        is("hijri en rajab ah",hijriEn.contains("Rajab")&&hijriEn.endsWith(" AH"),true);
+        is("hijri en no arabic",hasArabic(hijriEn),false);
+        is("hijri ar",Lang.hijri(cal,false).contains("رجب"),true);
+        eqs("gregorian en",Lang.gregorian(cal,true),"Tuesday, 15 December 2026");
+        is("gregorian ar",Lang.gregorian(cal,false).contains("ديسمبر"),true);
+
+        // المتبقي بالإنجليزية بلا عربي
+        eqs("remaining en",Lang.remaining((6*3600+43*60)*1000L,true),"6 h 43 min");
+        is("remaining en no arabic",
+            hasArabic(Lang.remaining(125000,true))||hasArabic(Lang.remaining(5000,true)),false);
+
+        // المدينة: المعروفة تُترجم، وقرب/موقعي بصيغتهما، والمجهولة تبقى كما هي
+        eqs("adam en",Lang.city("أدم",true),"Adam");
+        eqs("adam gps en",Lang.city("أدم (GPS)",true),"Adam (GPS)");
+        eqs("near en",Lang.city("قرب نزوى (GPS)",true),"Near Nizwa (GPS)");
+        eqs("my location en",Lang.city("موقعي (GPS)",true),"My location (GPS)");
+        eqs("manual en",Lang.city("موقعي",true),"My location");
+        eqs("unknown kept",Lang.city("قرية مجهولة (GPS)",true),"قرية مجهولة (GPS)");
+        eqs("arabic unchanged",Lang.city("أدم (GPS)",false),"أدم (GPS)");
+        is("all towns translated",CityName.TOWNS_EN.length==46
+            &&java.util.Arrays.stream(CityName.TOWNS_EN).noneMatch(LanguageTest::hasArabic),true);
+
+        // كل نص إنجليزي في Lang بلا حرف عربي (عدا الآية وترجمتها جانبها)
+        String[] enTexts={
+            Lang.appName(true),Lang.settingsBtn(true),Lang.adhanBtn(true,true),
+            Lang.adhanBtn(false,true),Lang.sampleBtn(true,true),Lang.sampleBtn(false,true),
+            Lang.sampleTitle(true),Lang.footer(true),
+            Lang.nextPrayer("Dhuhr","12:10 PM",true),
+            Lang.remainingLabel("6 h 43 min",true),
+            Lang.widgetNext("Dhuhr","12:10 PM",true),
+            Lang.widgetRemaining("6 h 43 min",true),
+            Lang.adhanOnToast(true),Lang.adhanOffToast(true),
+            Lang.settingsTitle(true),Lang.latHint(true),Lang.lngHint(true),
+            Lang.gpsBtn(true,true),Lang.gpsBtn(false,true),Lang.gpsNote(true),
+            Lang.autoLoc(true),Lang.autoLocNote(true),Lang.volumeLabel(80,true),
+            Lang.volumeNote(true),Lang.manualCoords(true),Lang.methodLabel(true),
+            Lang.asrLabel(true),Lang.asrOptions(true)[0],Lang.asrOptions(true)[1],
+            Lang.save(true),Lang.cancel(true),Lang.ok(true),Lang.checkCoords(true),
+            Lang.autoLocOffToast(true),Lang.bgTitle(true),Lang.bgMsg(true),
+            Lang.requestPerm(true),Lang.notNow(true),Lang.autoLocOnToast(true),
+            Lang.locPermDeniedTitle(true),Lang.autoLocDeniedMsg(true),
+            Lang.autoLocBgToast(true),Lang.autoLocFgToast(true),Lang.locDeniedMsg(true),
+            Lang.locOffTitle(true),Lang.locOffMsg(true),Lang.openLocSettings(true),
+            Lang.locating(true),Lang.noLocPermToast(true),Lang.locFailTitle(true),
+            Lang.locFailMsg(true),Lang.fixToast(false,22.3833,57.5333,true),
+            Lang.fixToast(true,22.3833,57.5333,true),
+            Lang.adhanChannel(true),Lang.adhanChannelDesc(true),
+            Lang.adhanSoundChannel(true),Lang.stopAdhan(true),
+            Lang.prayerTimeTitle(2,true),Lang.defaultTitle(true),
+            Lang.ayahTranslation(true)};
+        for(int i=0;i<enTexts.length;i++)
+            is("en text "+i+" no arabic",hasArabic(enTexts[i]),false);
+        for(int i=0;i<6;i++)
+            is("method "+i+" en no arabic",hasArabic(Lang.methodName(i,true)),false);
+        // والعربية باقية كما كانت في العربية
+        is("arabic kept",Lang.appName(false).equals("ساعة الصلاة")
+            &&Lang.settingsBtn(false).contains("الإعدادات"),true);
+
+        // لا نص عربي مكتوب مباشرة في الشاشات والودجت والإشعارات إلا الآية
+        // واسم «موقعي» المحفوظ قانونيًا (يُترجم عند العرض)
+        for(String f:new String[]{"MainActivity","PrayerWidget","AdhanService","AlarmReceiver"}){
+            String src=Files.readString(Path.of(
+                base+"/java/com/saat/alsalah/"+f+".java"));
+            Matcher m=Pattern.compile("\"([^\"]*)\"").matcher(src);
+            boolean clean=true;
+            while(m.find()){
+                String lit=m.group(1);
+                if(hasArabic(lit)&&!lit.contains("الصَّلَاة")&&!lit.equals("موقعي"))
+                    clean=false;
+            }
+            is(f+" no hardcoded arabic",clean,true);
+        }
+
+        // خيار اللغة في الإعدادات يطبق فورًا على التطبيق والودجت
+        String main=Files.readString(Path.of(base+"/java/com/saat/alsalah/MainActivity.java"));
+        is("language spinner",main.contains("Lang.languageOptions()")
+            &&main.contains("label(Lang.languageLabel())"),true);
+        is("language applies",main.contains("prefs.lang=Lang.clamp(pos); prefs.save();")
+            &&main.contains("PrayerWidget.updateAll(MainActivity.this);"),true);
+        is("ltr in english",main.contains("en?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL"),true);
+        is("ayah translation shown",main.contains("Lang.ayahTranslation(true)"),true);
+        String widget=Files.readString(Path.of(base+"/java/com/saat/alsalah/PrayerWidget.java"));
+        is("widget english",widget.contains("boolean en=Lang.isEn(p.lang);")
+            &&widget.contains("Lang.widgetNext(")&&widget.contains("Lang.amPm("),true);
+        is("widget direction",widget.contains("rv.setInt(R.id.wRoot,\"setLayoutDirection\",en?0:1);")
+            &&widget.contains("rv.setInt(R.id.wClockRow,\"setLayoutDirection\",en?0:1);"),true);
+        for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
+            String layout=Files.readString(Path.of(base+"/res/layout/"+name));
+            is(name+" clock row id",layout.contains("@+id/wClockRow"),true);
+        }
+        String enStrings=Files.readString(Path.of(base+"/res/values-en/strings.xml"));
+        is("english app name",enStrings.contains("Prayer Clock"),true);
+        System.out.println("LanguageTest pass="+pass+" fail="+fail);
+        if(fail>0) System.exit(1);
+    }
+}

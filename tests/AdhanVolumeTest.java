@@ -33,12 +33,12 @@ public class AdhanVolumeTest {
         // منزلق في الإعدادات يحفظ فورًا ويطبّق على الجاري
         String main=Files.readString(Path.of(base+"/java/com/saat/alsalah/MainActivity.java"));
         is("slider exists",main.contains("SeekBar volBar=new SeekBar(this);"),true);
-        is("slider label",main.contains("\"حجم صوت الأذان: \"+prefs.adhanVolume+\"٪\""),true);
+        is("slider label",main.contains("Lang.volumeLabel(prefs.adhanVolume,en)"),true);
         is("slider saves immediately",main.contains(
             "prefs.adhanVolume=AdhanVolume.clamp(progress);\n                prefs.save();"),true);
         is("slider applies live",main.contains("AdhanService.applyLiveVolume(MainActivity.this);"),true);
         is("sample same service",main.contains(
-            "else AdhanService.start(this,\"نموذج الأذان\");"),true);
+            "else AdhanService.start(this,Lang.sampleTitle(en));"),true);
         // الخدمة: ضبط قناة المنبّه على المحفوظ وإعادة السابق بعد الانتهاء
         String svc=Files.readString(Path.of(base+"/java/com/saat/alsalah/AdhanService.java"));
         is("service applies saved",svc.contains("applySavedVolume();\n            registerVolumeGuard();"),true);

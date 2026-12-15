@@ -56,11 +56,11 @@ public class WidgetClockColorTest {
         is("widget minute of day",widget.contains(
             "cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE)"),true);
         is("widget marker text",widget.contains(
-            "rv.setTextViewText(R.id.wAmPm,Themes.amPmMarker(cal.get(Calendar.HOUR_OF_DAY)));"),true);
+            "rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));"),true);
         is("widget marker color",widget.contains(
             "rv.setTextColor(R.id.wAmPm,clockColor);"),true);
         String main=Files.readString(Path.of(base+"/java/com/saat/alsalah/MainActivity.java"));
-        is("city no pin",main.contains("cityTv.setText(prefs.city);"),true);
+        is("city no pin",main.contains("cityTv.setText(Lang.city(prefs.city,en));"),true);
         is("city pin gone",main.contains("cityTv.setText(\"📍"),false);
         // التخطيطات الثلاثة: الساعة أولًا في صف RTL فيقع الحرف يسار التوقيت،
         // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي نحاسي

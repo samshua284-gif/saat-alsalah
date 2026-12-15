@@ -12,7 +12,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             Prefs p=new Prefs(ctx);
             if(p.adhan){
                 int idx=intent.getIntExtra("idx",0);
-                AdhanService.start(ctx,"حان وقت صلاة "+PrayerCalc.NAMES_AR[idx]);
+                AdhanService.start(ctx,Lang.prayerTimeTitle(idx,Lang.isEn(p.lang)));
             }
             scheduleAdhan(ctx);
         }

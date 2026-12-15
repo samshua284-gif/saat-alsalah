@@ -11,7 +11,7 @@ public class CityInAppTest {
         is("city prominent",main.contains("cityTv=text(\"\",24,\"#8A5A2B\",true)"),true);
         is("city not small muted",main.contains("cityTv=text(\"\",16,\"#7A4A16\""),false);
         is("city on board",main.contains("board.addView(cityTv)"),true);
-        is("city text no pin",main.contains("cityTv.setText(prefs.city)"),true);
+        is("city text no pin",main.contains("cityTv.setText(Lang.city(prefs.city,en))"),true);
         is("city pin removed",main.contains("cityTv.setText(\"📍"),false);
         // اللوحة تعيد قراءة المحفوظ كل نبضة فينعكس التحديث التلقائي وهي مفتوحة
         int r=main.indexOf("private void refresh(){");
@@ -21,7 +21,7 @@ public class CityInAppTest {
         is("geocoder refines city",main.contains("cur.city=city; cur.save();"),true);
         // الودجت يعرض الاسم مع الهجري كما كان
         String widget=Files.readString(Path.of(base+"/java/com/saat/alsalah/PrayerWidget.java"));
-        is("widget city",widget.contains("Prefs.hijri(cal)+\" · \"+p.city"),true);
+        is("widget city",widget.contains("Prefs.hijri(cal,en)+\" · \"+Lang.city(p.city,en)"),true);
         // التحديث التلقائي عند الانتقال يكتب الاسم الجديد ويحدّث الودجت
         String loc=Files.readString(Path.of(base+"/java/com/saat/alsalah/LocationReceiver.java"));
         is("auto sets city",loc.contains("prefs.city=CityName.nearest("),true);

@@ -9,6 +9,7 @@ public final class Prefs {
     public int method=0, asrFactor=1, theme=Themes.DESERT;
     public boolean adhan=false, autoLoc=false;
     public int adhanVolume=AdhanVolume.DEFAULT;
+    public int lang=Lang.AR;
     private final SharedPreferences sp;
     public Prefs(Context c){
         sp=c.getSharedPreferences("saat",Context.MODE_PRIVATE);
@@ -18,12 +19,14 @@ public final class Prefs {
         autoLoc=sp.getBoolean("autoLoc",false);
         theme=Themes.clamp(sp.getInt("theme",Themes.DESERT));
         adhanVolume=AdhanVolume.clamp(sp.getInt("adhanVolume",AdhanVolume.DEFAULT));
+        lang=Lang.clamp(sp.getInt("lang",Lang.AR));
     }
     public void save(){
         sp.edit().putString("city",city).putFloat("lat",(float)lat).putFloat("lng",(float)lng)
           .putInt("method",method).putInt("asr",asrFactor).putBoolean("adhan",adhan)
           .putBoolean("autoLoc",autoLoc).putInt("theme",Themes.clamp(theme))
-          .putInt("adhanVolume",AdhanVolume.clamp(adhanVolume)).apply();
+          .putInt("adhanVolume",AdhanVolume.clamp(adhanVolume))
+          .putInt("lang",Lang.clamp(lang)).apply();
     }
     public static double tzHours(Calendar cal){
         return TimeZone.getDefault().getOffset(cal.getTimeInMillis())/3600000.0;
@@ -51,23 +54,8 @@ public final class Prefs {
         c.set(Calendar.SECOND,0); c.set(Calendar.MILLISECOND,0);
         return c.getTimeInMillis();
     }
-    public static String hijri(Calendar cal){
-        try{
-            java.time.LocalDate ld=java.time.LocalDate.of(cal.get(Calendar.YEAR),
-                cal.get(Calendar.MONTH)+1,cal.get(Calendar.DAY_OF_MONTH));
-            java.time.chrono.HijrahDate hd=java.time.chrono.HijrahDate.from(ld);
-            String[] months={"محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة",
-                "رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"};
-            return hd.get(java.time.temporal.ChronoField.DAY_OF_MONTH)+" "
-                 +months[hd.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1]+" "
-                 +hd.get(java.time.temporal.ChronoField.YEAR)+" هـ";
-        }catch(Exception e){ return ""; }
-    }
-    public static String remaining(long ms){
-        if(ms<0)ms=0;
-        long s=ms/1000, h=s/3600, m=(s%3600)/60, sec=s%60;
-        if(h>0) return h+" ساعة و"+m+" دقيقة";
-        if(m>0) return m+" دقيقة و"+sec+" ثانية";
-        return sec+" ثانية";
-    }
+    public static String hijri(Calendar cal){ return Lang.hijri(cal,false); }
+    public static String hijri(Calendar cal,boolean en){ return Lang.hijri(cal,en); }
+    public static String remaining(long ms){ return Lang.remaining(ms,false); }
+    public static String remaining(long ms,boolean en){ return Lang.remaining(ms,en); }
 }

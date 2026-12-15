@@ -21,7 +21,7 @@
             </intent-filter>
         </activity>
         <receiver android:name=".PrayerWidget" android:exported="true"
-            android:label="ساعة الصلاة">
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>

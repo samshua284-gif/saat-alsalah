@@ -12,7 +12,8 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private Prefs prefs;
-    private TextView clockTv,hijriTv,nextTv,countTv,cityTv;
+    private TextView clockTv,hijriTv,dateTv,nextTv,countTv,cityTv;
+    private boolean en=false;
     private final TextView[] timeTvs=new TextView[6];
     private final LinearLayout[] rows=new LinearLayout[6];
     private Button adhanBtn,sampleBtn,gpsBtn;
@@ -31,7 +32,9 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         prefs=new Prefs(this);
-        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        en=Lang.isEn(prefs.lang);
+        getWindow().getDecorView().setLayoutDirection(
+            en?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL);
         ScrollView scroll=new ScrollView(this); scrollView=scroll;
         LinearLayout board=new LinearLayout(this); boardView=board;
         board.setOrientation(LinearLayout.VERTICAL);
@@ -54,10 +57,12 @@ public class MainActivity extends Activity {
         ayahRow.addView(ayah,new LinearLayout.LayoutParams(0,-2,1));
         ayahRow.addView(ayahLeft,new LinearLayout.LayoutParams(dp(28),-2));
         board.addView(ayahRow);
-        board.addView(text("ساعة الصلاة",30,"#8A5A2B",true));
+        if(en) board.addView(text(Lang.ayahTranslation(true),13,"#7A4A16",false));
+        board.addView(text(Lang.appName(en),30,"#8A5A2B",true));
         // اسم المدينة بارز في اللوحة كما في الودجت، لا صغيرًا خافتًا
         cityTv=text("",24,"#8A5A2B",true); board.addView(cityTv);
         hijriTv=led(24); board.addView(hijriTv);
+        dateTv=text("",16,"#8A5A2B",true); board.addView(dateTv);
         clockTv=led(58); board.addView(clockTv);
         nextTv=text("",21,"#5C3A10",true); board.addView(nextTv);
         countTv=text("",18,"#8A5A2B",true); board.addView(countTv);
@@ -68,20 +73,20 @@ public class MainActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(6),dp(5),dp(6),dp(5));
-            TextView ar=text(PrayerCalc.NAMES_AR[i],22,"#4A2E14",true);
+            TextView ar=text(Lang.prayerName(i,en),22,"#4A2E14",true);
             ar.setGravity(Gravity.CENTER);
             timeTvs[i]=led(30);
-            TextView en=text(PrayerCalc.NAMES_EN[i],16,"#7A4A16",false);
-            en.setGravity(Gravity.CENTER);
+            TextView other=text(Lang.prayerNameOther(i,en),16,"#7A4A16",false);
+            other.setGravity(Gravity.CENTER);
             row.addView(ar,new LinearLayout.LayoutParams(0,-2,1.1f));
             row.addView(timeTvs[i],new LinearLayout.LayoutParams(0,-2,1.3f));
-            row.addView(en,new LinearLayout.LayoutParams(0,-2,1.1f));
+            row.addView(other,new LinearLayout.LayoutParams(0,-2,1.1f));
             rows[i]=row; board.addView(row);
         }
         board.addView(spacer(14));
         LinearLayout btns=new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL);
-        Button settings=new Button(this); settings.setText("⚙ الإعدادات والموقع");
+        Button settings=new Button(this); settings.setText(Lang.settingsBtn(en));
         settings.setOnClickListener(v->showSettings());
         adhanBtn=new Button(this);
         adhanBtn.setOnClickListener(v->toggleAdhan());
@@ -91,12 +96,10 @@ public class MainActivity extends Activity {
         sampleBtn=new Button(this);
         sampleBtn.setOnClickListener(v->{
             if(AdhanService.playing) AdhanService.stop(this);
-            else AdhanService.start(this,"نموذج الأذان");
+            else AdhanService.start(this,Lang.sampleTitle(en));
         });
         board.addView(sampleBtn,new LinearLayout.LayoutParams(-1,-2));
-        board.addView(text("المواقيت محسوبة فلكيًا داخل هاتفك دون اتصال. "
-            +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «الأدوات» ثم «ساعة الصلاة».",
-            13,"#7A4A16",false));
+        board.addView(text(Lang.footer(en),13,"#7A4A16",false));
         registeringThemes=false;
         applyTheme();
         setContentView(scroll);
@@ -113,21 +116,23 @@ public class MainActivity extends Activity {
         // إعادة قراءة المحفوظ كل نبضة: التحديث التلقائي عند الانتقال يكتب
         // المدينة والإحداثيات من خارج التطبيق، فينعكس في اللوحة وهي مفتوحة
         prefs=new Prefs(this);
+        if(Lang.isEn(prefs.lang)!=en){ en=Lang.isEn(prefs.lang); recreate(); return; }
         Calendar cal=Calendar.getInstance();
         double[] t=prefs.timesFor(cal);
         long now=System.currentTimeMillis();
         long[] next=prefs.nextPrayer(now);
         int idx=(int)next[0];
-        cityTv.setText(prefs.city);
-        hijriTv.setText(Prefs.hijri(cal));
+        cityTv.setText(Lang.city(prefs.city,en));
+        hijriTv.setText(Prefs.hijri(cal,en));
+        dateTv.setText(Lang.gregorian(cal,en));
         clockTv.setText(String.format(Locale.US,"%02d:%02d:%02d",
             cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),cal.get(Calendar.SECOND)));
         Calendar nc=Calendar.getInstance(); nc.setTimeInMillis(next[1]);
         double nh=nc.get(Calendar.HOUR_OF_DAY)+nc.get(Calendar.MINUTE)/60.0;
-        nextTv.setText("الصلاة القادمة: "+PrayerCalc.NAMES_AR[idx]+"  "+PrayerCalc.fmt(nh));
-        countTv.setText("المتبقي لها: "+Prefs.remaining(next[1]-now));
+        nextTv.setText(Lang.nextPrayer(Lang.prayerName(idx,en),Lang.fmtTime(nh,en),en));
+        countTv.setText(Lang.remainingLabel(Prefs.remaining(next[1]-now,en),en));
         for(int i=0;i<6;i++){
-            timeTvs[i].setText(PrayerCalc.fmt(t[i]));
+            timeTvs[i].setText(Lang.fmtTime(t[i],en));
             GradientDrawable rowBg=new GradientDrawable();
             rowBg.setCornerRadius(dp(12));
             Themes th=Themes.of(prefs.theme);
@@ -136,8 +141,8 @@ public class MainActivity extends Activity {
             else rowBg.setColor(Color.TRANSPARENT);
             rows[i].setBackground(rowBg);
         }
-        adhanBtn.setText(prefs.adhan?"🔔 تنبيه الأذان: يعمل":"🔕 تنبيه الأذان: متوقف");
-        sampleBtn.setText(AdhanService.playing?"⏹ إيقاف الأذان":"▶ سماع نموذج الأذان");
+        adhanBtn.setText(Lang.adhanBtn(prefs.adhan,en));
+        sampleBtn.setText(Lang.sampleBtn(AdhanService.playing,en));
         // أزرار الصوت أثناء الأذان على قناة المنبّه لا الوسائط،
         // وحارس الخدمة يعيد الحجم المثبّت فورًا إن خُفّض
         setVolumeControlStream(AdhanService.playing
@@ -148,28 +153,27 @@ public class MainActivity extends Activity {
         if(prefs.adhan&&Build.VERSION.SDK_INT>=33)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},7);
         AlarmReceiver.scheduleAdhan(this);
-        Toast.makeText(this,prefs.adhan
-            ?"سيُرفع الأذان بصوته عند دخول وقت كل صلاة"
-            :"توقف تنبيه الأذان",Toast.LENGTH_SHORT).show();
+        Toast.makeText(this,prefs.adhan?Lang.adhanOnToast(en)
+            :Lang.adhanOffToast(en),Toast.LENGTH_SHORT).show();
         refresh();
     }
     private void showSettings(){
         LinearLayout form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(18),dp(8),dp(18),dp(8));
-        EditText latEt=new EditText(this); latEt.setHint("خط العرض"); latEt.setText(String.valueOf(prefs.lat));
-        EditText lngEt=new EditText(this); lngEt.setHint("خط الطول"); lngEt.setText(String.valueOf(prefs.lng));
+        EditText latEt=new EditText(this); latEt.setHint(Lang.latHint(en)); latEt.setText(String.valueOf(prefs.lat));
+        EditText lngEt=new EditText(this); lngEt.setHint(Lang.lngHint(en)); lngEt.setText(String.valueOf(prefs.lng));
         latEt.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
             |android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL|android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
         lngEt.setInputType(latEt.getInputType());
         Spinner methodSp=new Spinner(this);
         String[] mn=new String[PrayerCalc.METHODS.length];
-        for(int i=0;i<mn.length;i++)mn[i]=PrayerCalc.METHODS[i].name;
+        for(int i=0;i<mn.length;i++)mn[i]=Lang.methodName(i,en);
         methodSp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,mn));
         methodSp.setSelection(prefs.method);
         Spinner asrSp=new Spinner(this);
         asrSp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,
-            new String[]{"العصر: ظل مثل الشيء (الجمهور)","العصر: ظل مثليه (الحنفية)"}));
+            Lang.asrOptions(en)));
         asrSp.setSelection(prefs.asrFactor==2?1:0);
         latField=latEt; lngField=lngEt;
         // مربعات السمات الملوّنة بلا تسميات، كحُلّة الكتاب
@@ -190,24 +194,28 @@ public class MainActivity extends Activity {
             squares.addView(v);
         }
         paintSquares(sq);
+        // خيار اللغة: العربية جانب الإنجليزية، يطبق فورًا على التطبيق والودجت
+        form.addView(label(Lang.languageLabel()));
+        Spinner langSp=new Spinner(this);
+        langSp.setAdapter(new ArrayAdapter<>(this,
+            android.R.layout.simple_spinner_dropdown_item,Lang.languageOptions()));
+        langSp.setSelection(prefs.lang);
+        form.addView(langSp);
         form.addView(squares);
         gpsBtn=new Button(this);
-        gpsBtn.setText(locating?"جارٍ تحديد موقعك…":"📍 تحديد موقعي GPS");
+        gpsBtn.setText(Lang.gpsBtn(locating,en));
         gpsBtn.setEnabled(!locating);
         gpsBtn.setOnClickListener(v->startLocate());
         form.addView(gpsBtn);
-        form.addView(text("يلتقط إحداثياتك مرة واحدة ويحفظها، ثم يحسب مواقيت منطقتك دون اتصال. لا تتبع مستمر.",
-            13,"#7A4A16",false));
+        form.addView(text(Lang.gpsNote(en),13,"#7A4A16",false));
         CheckBox autoCb=new CheckBox(this);
-        autoCb.setText("تحديث تلقائي عند الانتقال");
+        autoCb.setText(Lang.autoLoc(en));
         autoCb.setTextSize(16); autoCb.setChecked(prefs.autoLoc);
         autoCb.setOnCheckedChangeListener((v,checked)->setAutoLoc(checked,autoCb));
         form.addView(autoCb);
-        form.addView(text("إذا انتقلت لمنطقة أخرى والموقع يعمل، يُحدَّث موقعك ومواقيتك وحدها "
-            +"بعد ابتعادك ٥ كم فأكثر، بمراقبة اقتصادية للبطارية (لقطة كل ربع ساعة على الأكثر).",
-            13,"#7A4A16",false));
+        form.addView(text(Lang.autoLocNote(en),13,"#7A4A16",false));
         // منزلق حجم صوت الأذان: يُضبط ويُثبَّت من التطبيق منفصلًا عن حجم صوت الهاتف
-        final TextView volLabel=label("حجم صوت الأذان: "+prefs.adhanVolume+"٪");
+        final TextView volLabel=label(Lang.volumeLabel(prefs.adhanVolume,en));
         form.addView(volLabel);
         SeekBar volBar=new SeekBar(this);
         volBar.setMax(AdhanVolume.MAX);
@@ -216,21 +224,20 @@ public class MainActivity extends Activity {
             @Override public void onProgressChanged(SeekBar bar,int progress,boolean fromUser){
                 prefs.adhanVolume=AdhanVolume.clamp(progress);
                 prefs.save();
-                volLabel.setText("حجم صوت الأذان: "+prefs.adhanVolume+"٪");
+                volLabel.setText(Lang.volumeLabel(prefs.adhanVolume,en));
                 AdhanService.applyLiveVolume(MainActivity.this);
             }
             @Override public void onStartTrackingTouch(SeekBar bar){}
             @Override public void onStopTrackingTouch(SeekBar bar){}
         });
         form.addView(volBar);
-        form.addView(text("يُحفظ هذا الحجم في التطبيق، ويُشغَّل به الأذان ونموذجه "
-            +"مهما كان حجم صوت الهاتف، ويعود حجم منبّه الهاتف كما كان بعد انتهائه.",
-            13,"#7A4A16",false));
-        form.addView(label("الإحداثيات يدويًا (لمن لا موقع عنده)")); form.addView(latEt); form.addView(lngEt);
-        form.addView(label("طريقة الحساب")); form.addView(methodSp);
-        form.addView(label("مذهب العصر")); form.addView(asrSp);
-        new AlertDialog.Builder(this).setTitle("الإعدادات والموقع").setView(form)
-            .setPositiveButton("حفظ",(d,w)->{
+        form.addView(text(Lang.volumeNote(en),13,"#7A4A16",false));
+        form.addView(label(Lang.manualCoords(en))); form.addView(latEt); form.addView(lngEt);
+        form.addView(label(Lang.methodLabel(en))); form.addView(methodSp);
+        form.addView(label(Lang.asrLabel(en))); form.addView(asrSp);
+        AlertDialog settingsDialog=new AlertDialog.Builder(this)
+            .setTitle(Lang.settingsTitle(en)).setView(form)
+            .setPositiveButton(Lang.save(en),(d,w)->{
                 try{
                     double la=Double.parseDouble(latEt.getText().toString().trim());
                     double ln=Double.parseDouble(lngEt.getText().toString().trim());
@@ -243,9 +250,20 @@ public class MainActivity extends Activity {
                     PrayerWidget.updateAll(this);
                     refresh();
                 }catch(Exception e){
-                    Toast.makeText(this,"تحقق من الإحداثيات",Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this,Lang.checkCoords(en),Toast.LENGTH_SHORT).show();
                 }
-            }).setNegativeButton("إلغاء",null).show();
+            }).setNegativeButton(Lang.cancel(en),null).create();
+        settingsDialog.show();
+        langSp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            @Override public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){
+                if(pos==prefs.lang) return;
+                prefs.lang=Lang.clamp(pos); prefs.save();
+                PrayerWidget.updateAll(MainActivity.this);
+                settingsDialog.dismiss();
+                recreate();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent){}
+        });
     }
     // ---- تحديد الموقع GPS: لقطة واحدة تُحفظ، لا تتبع مستمر ----
     private boolean hasLocPermission(){
@@ -270,7 +288,7 @@ public class MainActivity extends Activity {
         if(!on){
             prefs.autoLoc=false; prefs.save();
             LocationReceiver.unregister(this);
-            Toast.makeText(this,"توقف التحديث التلقائي عند الانتقال",Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,Lang.autoLocOffToast(en),Toast.LENGTH_SHORT).show();
             return;
         }
         if(!hasLocPermission()){
@@ -287,15 +305,13 @@ public class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=29&&checkSelfPermission(
                 "android.permission.ACCESS_BACKGROUND_LOCATION")
                 !=android.content.pm.PackageManager.PERMISSION_GRANTED){
-            new AlertDialog.Builder(this).setTitle("التحديث وأنت خارج التطبيق")
-                .setMessage("ليُحدَّث موقعك تلقائيًا عند انتقالك والتطبيق مغلق، يحتاج إذن الموقع "
-                    +"«السماح طوال الوقت». اضغط «طلب الإذن» ثم اختره في الشاشة التالية. "
-                    +"وبدونه يعمل التحديث أثناء استعمالك التطبيق فقط.")
-                .setPositiveButton("طلب الإذن",(d,w)->requestPermissions(
+            new AlertDialog.Builder(this).setTitle(Lang.bgTitle(en))
+                .setMessage(Lang.bgMsg(en))
+                .setPositiveButton(Lang.requestPerm(en),(d,w)->requestPermissions(
                     new String[]{"android.permission.ACCESS_BACKGROUND_LOCATION"},23))
-                .setNegativeButton("ليس الآن",null).show();
+                .setNegativeButton(Lang.notNow(en),null).show();
         }else Toast.makeText(this,
-            "سيُحدَّث موقعك تلقائيًا إذا انتقلت لمنطقة أخرى",Toast.LENGTH_LONG).show();
+            Lang.autoLocOnToast(en),Toast.LENGTH_LONG).show();
     }
     @Override public void onRequestPermissionsResult(int code,String[] perms,int[] res){
         super.onRequestPermissionsResult(code,perms,res);
@@ -303,10 +319,9 @@ public class MainActivity extends Activity {
             if(hasLocPermission()) enableAutoLoc();
             else{
                 if(autoCheck!=null) autoCheck.setChecked(false);
-                new AlertDialog.Builder(this).setTitle("إذن الموقع مرفوض")
-                    .setMessage("لن يعمل التحديث التلقائي عند الانتقال بلا إذن موقع، "
-                        +"ولن يتغير موقعك الحالي.")
-                    .setPositiveButton("حسنًا",null).show();
+                new AlertDialog.Builder(this).setTitle(Lang.locPermDeniedTitle(en))
+                    .setMessage(Lang.autoLocDeniedMsg(en))
+                    .setPositiveButton(Lang.ok(en),null).show();
             }
             return;
         }
@@ -314,18 +329,15 @@ public class MainActivity extends Activity {
             boolean bg=checkSelfPermission("android.permission.ACCESS_BACKGROUND_LOCATION")
                 ==android.content.pm.PackageManager.PERMISSION_GRANTED;
             LocationReceiver.register(this);
-            Toast.makeText(this,bg
-                ?"سيُحدَّث موقعك تلقائيًا عند انتقالك ولو كان التطبيق مغلقًا"
-                :"يعمل التحديث التلقائي أثناء استعمالك التطبيق فقط",
+            Toast.makeText(this,bg?Lang.autoLocBgToast(en):Lang.autoLocFgToast(en),
                 Toast.LENGTH_LONG).show();
             return;
         }
         if(code!=21) return;
         if(hasLocPermission()) beginLocate();
-        else new AlertDialog.Builder(this).setTitle("إذن الموقع مرفوض")
-            .setMessage("لن يتغير موقعك الحالي. إن أردت تحديد موقعك بـGPS فاسمح بإذن الموقع، "
-                +"أو اكتب إحداثياتك يدويًا في الإعدادات.")
-            .setPositiveButton("حسنًا",null).show();
+        else new AlertDialog.Builder(this).setTitle(Lang.locPermDeniedTitle(en))
+            .setMessage(Lang.locDeniedMsg(en))
+            .setPositiveButton(Lang.ok(en),null).show();
     }
     private void beginLocate(){
         locMgr=(LocationManager)getSystemService(LOCATION_SERVICE);
@@ -334,15 +346,13 @@ public class MainActivity extends Activity {
         try{ netOn=locMgr.isProviderEnabled(LocationManager.NETWORK_PROVIDER); }catch(Exception e){}
         int provider=GpsFix.chooseProvider(gpsOn,netOn);
         if(provider==GpsFix.NONE){
-            new AlertDialog.Builder(this).setTitle("الموقع مطفأ")
-                .setMessage("الموقع (GPS) مطفأ في هاتفك، فلا أستطيع تحديد منطقتك. "
-                    +"شغّله من الإعدادات السريعة ثم اضغط «تحديد موقعي GPS» مرة أخرى، "
-                    +"أو اكتب إحداثياتك يدويًا في الإعدادات.")
-                .setPositiveButton("فتح إعدادات الموقع",(d,w)->{
+            new AlertDialog.Builder(this).setTitle(Lang.locOffTitle(en))
+                .setMessage(Lang.locOffMsg(en))
+                .setPositiveButton(Lang.openLocSettings(en),(d,w)->{
                     try{ startActivity(new Intent(
                         android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
                     }catch(Exception e){}
-                }).setNegativeButton("إلغاء",null).show();
+                }).setNegativeButton(Lang.cancel(en),null).show();
             return;
         }
         Location last=bestLastKnown();
@@ -351,8 +361,8 @@ public class MainActivity extends Activity {
             applyFix(last,false); return;
         }
         locating=true;
-        if(gpsBtn!=null){ gpsBtn.setText("جارٍ تحديد موقعك…"); gpsBtn.setEnabled(false); }
-        Toast.makeText(this,"جارٍ تحديد موقعك…",Toast.LENGTH_SHORT).show();
+        if(gpsBtn!=null){ gpsBtn.setText(Lang.gpsBtn(true,en)); gpsBtn.setEnabled(false); }
+        Toast.makeText(this,Lang.locating(en),Toast.LENGTH_SHORT).show();
         locListener=new LocationListener(){
             @Override public void onLocationChanged(Location l){ finishLocate(l,false); }
             @Override public void onProviderDisabled(String p){}
@@ -367,7 +377,7 @@ public class MainActivity extends Activity {
             handler.postDelayed(locTimeout,GpsFix.TIMEOUT_MS);
         }catch(SecurityException e){
             finishLocate(null,false);
-            Toast.makeText(this,"لا إذن للموقع، لن يتغير موقعك الحالي",Toast.LENGTH_LONG).show();
+            Toast.makeText(this,Lang.noLocPermToast(en),Toast.LENGTH_LONG).show();
         }
     }
     private Location bestLastKnown(){
@@ -394,7 +404,7 @@ public class MainActivity extends Activity {
             try{ locMgr.removeUpdates(locListener); }catch(Exception e){}
         }
         locListener=null;
-        if(gpsBtn!=null){ gpsBtn.setText("📍 تحديد موقعي GPS"); gpsBtn.setEnabled(true); }
+        if(gpsBtn!=null){ gpsBtn.setText(Lang.gpsBtn(false,en)); gpsBtn.setEnabled(true); }
         if(loc!=null){ applyFix(loc,false); return; }
         if(!timedOut) return;
         Location last=bestLastKnown();
@@ -402,10 +412,9 @@ public class MainActivity extends Activity {
                 System.currentTimeMillis()-last.getTime(),last.getAccuracy())){
             applyFix(last,true); return;
         }
-        new AlertDialog.Builder(this).setTitle("تعذّر تحديد الموقع")
-            .setMessage("لم تصل لقطة موقع خلال نصف دقيقة، ولن يتغير موقعك الحالي. "
-                +"جرّب في مكان مفتوح تحت السماء، أو اكتب إحداثياتك يدويًا في الإعدادات.")
-            .setPositiveButton("حسنًا",null).show();
+        new AlertDialog.Builder(this).setTitle(Lang.locFailTitle(en))
+            .setMessage(Lang.locFailMsg(en))
+            .setPositiveButton(Lang.ok(en),null).show();
     }
     private void applyFix(Location l,boolean fallback){
         prefs.city=CityName.nearest(l.getLatitude(),l.getLongitude());
@@ -416,8 +425,7 @@ public class MainActivity extends Activity {
         AlarmReceiver.scheduleAdhan(this);
         PrayerWidget.updateAll(this);
         refresh();
-        Toast.makeText(this,(fallback?"استعملت آخر موقع معروف. ":"حُدد موقعك. ")
-            +"حُسبت مواقيت منطقتك: "+String.format(Locale.US,"%.4f، %.4f",prefs.lat,prefs.lng),
+        Toast.makeText(this,Lang.fixToast(fallback,prefs.lat,prefs.lng,en),
             Toast.LENGTH_LONG).show();
         refineCityName(prefs.lat,prefs.lng);
     }
@@ -427,7 +435,7 @@ public class MainActivity extends Activity {
         if(!Geocoder.isPresent()) return;
         new Thread(()->{
             try{
-                java.util.List<Address> list=new Geocoder(this,new Locale("ar"))
+                java.util.List<Address> list=new Geocoder(this,new Locale(en?"en":"ar"))
                     .getFromLocation(lat,lng,1);
                 if(list==null||list.isEmpty()) return;
                 Address a=list.get(0);
