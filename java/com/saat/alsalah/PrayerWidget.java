@@ -60,21 +60,21 @@ public class PrayerWidget extends AppWidgetProvider {
         // الودجت الفعلي حتى تظهر كل المعلومات بلا قص ولا إخفاء
         double fit=WidgetSize.fitScale(size,en,w,h);
         rv.setTextViewTextSize(R.id.wClock,TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.clockSp(size,en),fit));
+            WidgetSize.scaledSp(WidgetSize.clockSp(size,en),fit,en));
         rv.setTextViewTextSize(R.id.wAmPm,TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.amPmSp(size,en),fit));
+            WidgetSize.scaledSp(WidgetSize.amPmSp(size,en),fit,en));
         rv.setTextViewTextSize(R.id.wHijri,
             TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.HIJRI),fit));
+            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.HIJRI),fit,en));
         rv.setTextViewTextSize(R.id.wNext,TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.NEXT),fit));
+            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.NEXT),fit,en));
         rv.setTextViewTextSize(R.id.wCountdown,TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.COUNTDOWN),fit));
+            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.COUNTDOWN),fit,en));
         rv.setViewVisibility(R.id.wCountdown,
             WidgetSize.showCountdown(size,w,h)?View.VISIBLE:View.GONE);
         rv.setTextViewTextSize(R.id.wTimes,
             TypedValue.COMPLEX_UNIT_SP,
-            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.TIMES),fit));
+            WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.TIMES),fit,en));
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
         // 1.22: AM/PM ظاهرة يمين عدّاد الودجت بالإنجليزية
         // و«ص»/«م» يساره بالعربية

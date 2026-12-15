@@ -33,11 +33,19 @@ public final class WidgetSize {
     static int paddingDp(int size){ return size==SMALL?8:size==MEDIUM?12:24; }
     /** لا سطر يُخفى أبدًا (1.25 بطلب Hilal) */
     public static boolean showCountdown(int size,int w,int h){ return true; }
+    // 1.26: نجح التصغير في الإنجليزية ولم يظهر كاملًا في العربية
+    // (لقطة Hilal: «المتبقي» مقصوص وتواقيت اليوم غير ظاهرة) لأن
+    // ارتفاع سطر الخط العربي على هاتفه أكبر بكثير من اللاتيني:
+    // صعوده ونزوله واسعان ولو أُلغي حشو الخط، فمعامل 1.22 الذي
+    // ناسب الإنجليزية قلّل ارتفاع الأسطر العربية فلم تُصغَّر بما
+    // يكفي وقُصّ أسفلها. للعربية معامل متحفظ 1.62، وتقريب
+    // أحجامها لأسفل لا لأقرب عدد حتى لا يفيض مجموعها بعد التقريب.
+    static double lineFactor(boolean en){ return en?1.22:1.62; }
     /** أسطر تواقيت اليوم عند التفافها في العرض الفعلي */
     public static int timesLines(int size,boolean en,int w,double scale){
         double availW=Math.max(40,w-paddingDp(size));
-        double font=Math.max(5,lineSp(size,TIMES)*scale);
-        double textW=(en?95:82)*(en?0.54:0.52)*font;
+        double font=scaledSp(lineSp(size,TIMES),scale,en);
+        double textW=(en?95:93)*(en?0.54:0.48)*font;
         return Math.max(1,Math.min(6,(int)Math.ceil(textW/availW)));
     }
     private static double nominalSum(int size,boolean en,int w,double scale){
@@ -45,31 +53,45 @@ public final class WidgetSize {
             +lineSp(size,HIJRI)+lineSp(size,NEXT)+lineSp(size,COUNTDOWN)
             +timesLines(size,en,w,scale)*lineSp(size,TIMES);
     }
+    private static double roundedSum(int size,boolean en,int w,double scale){
+        return Math.max(scaledSp(clockSp(size,en),scale,en),
+                scaledSp(amPmSp(size,en),scale,en))
+            +scaledSp(lineSp(size,HIJRI),scale,en)
+            +scaledSp(lineSp(size,NEXT),scale,en)
+            +scaledSp(lineSp(size,COUNTDOWN),scale,en)
+            +timesLines(size,en,w,scale)*scaledSp(lineSp(size,TIMES),scale,en);
+    }
     /** نسبة تصغير الأسطر لتلائم الحجم الفعلي، ١ عند كفاية الحجم */
     public static double fitScale(int size,boolean en,int w,int h){
         double availH=Math.max(16,h-paddingDp(size)-2);
         double availW=Math.max(40,w-paddingDp(size));
         double scale=1.0;
         for(int i=0;i<6;i++)
-            scale=Math.min(scale,availH/(nominalSum(size,en,w,scale)*1.22));
+            scale=Math.min(scale,availH/(nominalSum(size,en,w,scale)*lineFactor(en)));
         double clockRowW=clockSp(size,en)*3.1+amPmSp(size,en)*1.4+6;
         scale=Math.min(scale,availW/clockRowW);
         scale=Math.min(scale,availW/(lineSp(size,NEXT)*11.0));
         scale=Math.min(scale,availW/(lineSp(size,HIJRI)*12.0));
-        return Math.max(0.18,Math.min(1.0,scale));
+        // بعد تقريب الأحجام لأعداد صحيحة قد يفيض المجموع،
+        // فنصغّر حتى يلائم المجموع المقرّب نفسه الارتفاع الفعلي
+        for(int i=0;i<10;i++){
+            double height=roundedSum(size,en,w,scale)*lineFactor(en);
+            if(height<=availH||scale<=0.12) break;
+            scale*=availH/height*0.98;
+        }
+        return Math.max(0.12,Math.min(1.0,scale));
     }
     public static int scaledSp(int nominal,double scale){
-        return Math.max(5,(int)Math.round(nominal*scale));
+        return scaledSp(nominal,scale,true);
+    }
+    public static int scaledSp(int nominal,double scale,boolean en){
+        if(en) return Math.max(5,(int)Math.round(nominal*scale));
+        return Math.max(3,(int)Math.floor(nominal*scale));
     }
     /** الارتفاع التقديري للمحتوى بعد التصغير، للاختبار */
     public static double contentHeightDp(int size,boolean en,int w,int h){
         double sc=fitScale(size,en,w,h);
-        double sum=Math.max(scaledSp(clockSp(size,en),sc),scaledSp(amPmSp(size,en),sc))
-            +scaledSp(lineSp(size,HIJRI),sc)
-            +scaledSp(lineSp(size,NEXT),sc)
-            +scaledSp(lineSp(size,COUNTDOWN),sc)
-            +timesLines(size,en,w,sc)*scaledSp(lineSp(size,TIMES),sc);
-        return sum*1.22+paddingDp(size);
+        return roundedSum(size,en,w,sc)*lineFactor(en)+paddingDp(size);
     }
     /** حرف ص/م أو AM/PM جانب العدّاد، يصغر معه في الإنجليزية بالنسبة نفسها */
     public static int amPmSp(int size,boolean en){

@@ -39,9 +39,25 @@ public class WidgetSizeTest {
         else {fail++;System.out.println("FAIL screenshot scale");}
         if(WidgetSize.scaledSp(15,WidgetSize.fitScale(WidgetSize.SMALL,false,320,85))<15) pass++;
         else {fail++;System.out.println("FAIL next shrinks");}
-        // الحجم الكافي لا تصغير فيه
-        if(WidgetSize.fitScale(WidgetSize.MEDIUM,false,320,140)==1.0) pass++;
-        else {fail++;System.out.println("FAIL medium full size");}
+        // 1.26: العربية خصوصًا — ارتفاع سطرها أكبر من اللاتيني
+        // فتُصغَّر أكثر، وكل أسطرها تلائم الارتفاع بلا قص عند
+        // حجم لقطة Hilal وأصغر منه
+        int[][] arDims={{320,85},{320,70},{320,60},{320,55},{250,60},
+            {250,55},{200,65},{200,60},{170,70},{160,70},{140,80},{120,90}};
+        for(int[] d:arDims){
+            int size=WidgetSize.layoutFor(d[0],d[1]);
+            double ch=WidgetSize.contentHeightDp(size,false,d[0],d[1]);
+            if(ch<=d[1]) pass++; else {fail++;
+                System.out.println("FAIL ar fits "+d[0]+"x"+d[1]+" content="+ch);}
+        }
+        // العربية تُصغَّر أكثر من الإنجليزية في الحجم نفسه
+        if(WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)
+            <WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)) pass++;
+        else {fail++;System.out.println("FAIL ar shrinks more");}
+        // الحجم الكافي لا تصغير فيه (الإنجليزية كما نجحت،
+        // والعربية في الكبير الكافي)
+        if(WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)==1.0) pass++;
+        else {fail++;System.out.println("FAIL medium en full size");}
         if(WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)==1.0) pass++;
         else {fail++;System.out.println("FAIL large full size");}
         // 1.25: لا سطر يُخفى أبدًا، وكل الأسطر لها حجم في كل تخطيط
