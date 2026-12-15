@@ -24,8 +24,8 @@ public class MainActivity extends Activity {
     static final int LED_RED=0xFFFF2A2A;
     /** أزرق فاتح أرقام الساعة العلوية (1.38: الأصفر غير متوافق) */
     static final int CLOCK_LIGHT_BLUE=0xFFADD8E6;
-    /** بني أرقام التاريخ الهجري أغمق قليلًا من البني الفاتح (1.38) */
-    static final int HIJRI_BROWN=0xFFB07D4F;
+    /** ذهبي أرقام التاريخ الهجري كاللون الظاهر في صورة Hilal (1.39) */
+    static final int HIJRI_GOLD=0xFFCD9C20;
     /** أصفر كتابة الإعدادات بدل البني الفاتح (1.16) */
     static final String SETTINGS_YELLOW="#FFD400";
     private Prefs prefs;
@@ -564,7 +564,7 @@ public class MainActivity extends Activity {
         }
         // 1.39: شاشة عرض التوقيت العلوي بالكحلي الغامق خلف أرقامه
         // الزرقاء الفاتحة المزاحة قليلًا لليسار، وشاشة عرض التاريخ
-        // الهجري بالأبيض الثلجي وأرقامها بالبني الأغمق قليلًا كما هما
+        // الهجري بالأبيض الثلجي كما هي وأرقامها بالذهبي CD9C20
         // في كل السمات الأربع
         if(clockTv!=null){
             GradientDrawable bg=new GradientDrawable();
@@ -576,7 +576,7 @@ public class MainActivity extends Activity {
             GradientDrawable bg=new GradientDrawable();
             bg.setColor(SNOW_WHITE); bg.setCornerRadius(dp(10));
             bg.setStroke(dp(1),th.ledStroke);
-            hijriTv.setBackground(bg); hijriTv.setTextColor(HIJRI_BROWN);
+            hijriTv.setBackground(bg); hijriTv.setTextColor(HIJRI_GOLD);
         }
     }
     private void paintSquares(View[] sq){

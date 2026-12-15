@@ -323,17 +323,18 @@ public class LanguageTest {
             &&!main.contains("CLOCK_LIGHT_BROWN"),true);
         is("hijri screen snow white",main.contains("bg.setColor(SNOW_WHITE)"),true);
         // 1.38/1.39: أرقام الساعة زرقاء فاتحة مزاحة قليلًا لليسار،
-        // وأرقام التاريخ بنية أغمق قليلًا من البني الفاتح، وخلفية
-        // التاريخ كما هي
+        // وأرقام التاريخ ذهبية CD9C20 كصورة Hilal، وخلفية التاريخ
+        // كما هي
         is("panel clock light blue centered",main.contains("CLOCK_LIGHT_BLUE=0xFFADD8E6")
             &&main.contains("clockTv.setBackground(bg); clockTv.setTextColor(CLOCK_LIGHT_BLUE);")
             &&main.contains("clockTv.setGravity(Gravity.CENTER);")
             &&main.contains("clockTv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);")
             &&main.contains("clockTv.setPadding(dp(8),dp(4),dp(40),dp(4));")
             &&!main.contains("CLOCK_YELLOW"),true);
-        is("hijri digits darker brown",main.contains("HIJRI_BROWN=0xFFB07D4F")
+        is("hijri digits gold cd9c20",main.contains("HIJRI_GOLD=0xFFCD9C20")
             &&main.contains(
-            "hijriTv.setBackground(bg); hijriTv.setTextColor(HIJRI_BROWN);"),true);
+            "hijriTv.setBackground(bg); hijriTv.setTextColor(HIJRI_GOLD);")
+            &&!main.contains("HIJRI_BROWN"),true);
         is("marker snow white on dark navy screen",
             main.indexOf("new ForegroundColorSpan(SNOW_WHITE),p[0].length()+1")
                 !=main.lastIndexOf(
