@@ -283,7 +283,10 @@ public class LanguageTest {
         is("panel clock parts used",main.contains("Lang.panelClockParts(")
             &&main.contains("clockTv.setText(panelClockText(cal));"),true);
         is("panel clock single line autosize",main.contains("clockTv.setSingleLine(true);")
-            &&main.contains("34,58,1,TypedValue.COMPLEX_UNIT_SP"),true);
+            &&main.contains("28,48,1,TypedValue.COMPLEX_UNIT_SP"),true);
+        // 1.35: شاشة التوقيت العلوي أصغر بعض الشيء (48 بدل 58) باللغتين
+        is("panel clock smaller",main.contains("clockTv=led(48);")
+            &&!main.contains("clockTv=led(58);"),true);
         // 1.18: اسم الصلاة سطر واحد بتصغير تلقائي فلا يلتف Maghrib
         is("prayer name single line",main.contains("ar.setSingleLine(true);")
             &&main.contains("14,22,1,TypedValue.COMPLEX_UNIT_SP"),true);

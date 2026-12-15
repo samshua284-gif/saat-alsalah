@@ -71,12 +71,14 @@ public class MainActivity extends Activity {
         cityTv=text("",24,"#8A5A2B",true); board.addView(cityTv);
         hijriTv=led(24); board.addView(hijriTv);
         dateTv=text("",16,"#8A5A2B",true); board.addView(dateTv);
-        clockTv=led(58);
+        // 1.35: شاشة التوقيت الحقيقي العلوي أصغر بعض الشيء بطلب Hilal
+        // (48 بدل 58) باللغتين، وحرف «ص»/«م» باقٍ جانبها أصغر منه
+        clockTv=led(48);
         // 1.20: سطر واحد بتصغير تلقائي حتى يظهر حرف «ص»/«م» العربي
         // كاملًا جانب التوقيت العلوي الكبير بلا قص ولا التفاف
         clockTv.setSingleLine(true);
         clockTv.setAutoSizeTextTypeUniformWithConfiguration(
-            34,58,1,TypedValue.COMPLEX_UNIT_SP);
+            28,48,1,TypedValue.COMPLEX_UNIT_SP);
         board.addView(clockTv);
         nextTv=text("",21,"#5C3A10",true); board.addView(nextTv);
         countTv=text("",18,"#8A5A2B",true); board.addView(countTv);
