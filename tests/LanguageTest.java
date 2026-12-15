@@ -76,6 +76,22 @@ public class LanguageTest {
         eqs("widget clock ar evening 12h",Lang.clockText(17,5,false),"٥:٠٥");
         is("widget clock en no arabic digits",
             hasArabic(Lang.clockText(23,59,true)),false);
+        // 1.20: التوقيت العلوي الكبير المباشر في اللوحة: إنجليزيًا
+        // ٢٤ ساعة بصفر بادئ وبلا حرف، وعربيًا ١٢ ساعة مع «ص»/«م»
+        eqs("panel clock en morning",Lang.panelClockParts(6,4,17,true)[0],"06:04:17");
+        eqs("panel clock en morning no marker",Lang.panelClockParts(6,4,17,true)[1],"");
+        eqs("panel clock en evening 24h",Lang.panelClockParts(17,5,9,true)[0],"17:05:09");
+        eqs("panel clock en evening no marker",Lang.panelClockParts(17,5,9,true)[1],"");
+        eqs("panel clock en midnight",Lang.panelClockParts(0,7,3,true)[0],"00:07:03");
+        eqs("panel clock en noon",Lang.panelClockParts(12,10,0,true)[0],"12:10:00");
+        eqs("panel clock ar morning",Lang.panelClockParts(6,4,17,false)[0],"06:04:17");
+        eqs("panel clock ar morning marker",Lang.panelClockParts(6,4,17,false)[1],"ص");
+        eqs("panel clock ar evening 12h",Lang.panelClockParts(17,5,9,false)[0],"05:05:09");
+        eqs("panel clock ar evening marker",Lang.panelClockParts(17,5,9,false)[1],"م");
+        eqs("panel clock ar midnight",Lang.panelClockParts(0,7,3,false)[0],"12:07:03");
+        eqs("panel clock ar midnight marker",Lang.panelClockParts(0,7,3,false)[1],"ص");
+        eqs("panel clock ar noon",Lang.panelClockParts(12,10,0,false)[0],"12:10:00");
+        eqs("panel clock ar noon marker",Lang.panelClockParts(12,10,0,false)[1],"م");
 
         // التواريخ: هجري بأسماء منقولة وAH، وميلادي كامل بالإنجليزية
         Calendar cal=Calendar.getInstance();
@@ -183,6 +199,12 @@ public class LanguageTest {
         is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
             &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
         is("panel time single line",main.contains("timeTvs[i].setSingleLine(true);"),true);
+        // 1.20: اللوحة تستعمل أجزاء التوقيت العلوي، سطرًا واحدًا
+        // بتصغير تلقائي فلا يُقصّ الحرف العربي
+        is("panel clock parts used",main.contains("Lang.panelClockParts(")
+            &&main.contains("clockTv.setText(panelClockText(cal));"),true);
+        is("panel clock single line autosize",main.contains("clockTv.setSingleLine(true);")
+            &&main.contains("34,58,1,TypedValue.COMPLEX_UNIT_SP"),true);
         // 1.18: اسم الصلاة سطر واحد بتصغير تلقائي فلا يلتف Maghrib
         is("prayer name single line",main.contains("ar.setSingleLine(true);")
             &&main.contains("14,22,1,TypedValue.COMPLEX_UNIT_SP"),true);

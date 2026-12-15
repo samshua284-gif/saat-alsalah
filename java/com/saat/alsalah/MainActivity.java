@@ -71,7 +71,13 @@ public class MainActivity extends Activity {
         cityTv=text("",24,"#8A5A2B",true); board.addView(cityTv);
         hijriTv=led(24); board.addView(hijriTv);
         dateTv=text("",16,"#8A5A2B",true); board.addView(dateTv);
-        clockTv=led(58); board.addView(clockTv);
+        clockTv=led(58);
+        // 1.20: سطر واحد بتصغير تلقائي حتى يظهر حرف «ص»/«م» العربي
+        // كاملًا جانب التوقيت العلوي الكبير بلا قص ولا التفاف
+        clockTv.setSingleLine(true);
+        clockTv.setAutoSizeTextTypeUniformWithConfiguration(
+            34,58,1,TypedValue.COMPLEX_UNIT_SP);
+        board.addView(clockTv);
         nextTv=text("",21,"#5C3A10",true); board.addView(nextTv);
         countTv=text("",18,"#8A5A2B",true); board.addView(countTv);
         board.addView(spacer(10));
@@ -149,8 +155,7 @@ public class MainActivity extends Activity {
         cityTv.setText(Lang.city(prefs.city,en));
         hijriTv.setText(Prefs.hijri(cal,en));
         dateTv.setText(Lang.gregorian(cal,en));
-        clockTv.setText(String.format(Locale.US,"%02d:%02d:%02d",
-            cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),cal.get(Calendar.SECOND)));
+        clockTv.setText(panelClockText(cal));
         Calendar nc=Calendar.getInstance(); nc.setTimeInMillis(next[1]);
         double nh=nc.get(Calendar.HOUR_OF_DAY)+nc.get(Calendar.MINUTE)/60.0;
         nextTv.setText(Lang.nextPrayer(Lang.prayerName(idx,en),Lang.fmtTime(nh,en),en));
@@ -177,6 +182,20 @@ public class MainActivity extends Activity {
      *  تحته ويعرض صف الصلاة، ثم قُصّ حرفاه فصغُر العدّاد نفسه) */
     private CharSequence timeText(double hours){
         String[] p=Lang.fmtTimeParts(hours,en);
+        if(p[1].isEmpty()) return p[0];
+        SpannableString s=new SpannableString(p[0]+" "+p[1]);
+        s.setSpan(new RelativeSizeSpan(0.55f),p[0].length()+1,s.length(),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        s.setSpan(new ForegroundColorSpan(SNOW_WHITE),p[0].length()+1,s.length(),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
+    }
+    /** التوقيت العلوي الكبير المباشر (1.20): إنجليزيًا ٢٤ ساعة بلا حرف،
+     *  وعربيًا ١٢ ساعة وحرف «ص»/«م» أصغر جانبه بالأبيض الثلجي
+     *  (يقع يسار التوقيت في الاتجاه العربي) */
+    private CharSequence panelClockText(Calendar cal){
+        String[] p=Lang.panelClockParts(cal.get(Calendar.HOUR_OF_DAY),
+            cal.get(Calendar.MINUTE),cal.get(Calendar.SECOND),en);
         if(p[1].isEmpty()) return p[0];
         SpannableString s=new SpannableString(p[0]+" "+p[1]);
         s.setSpan(new RelativeSizeSpan(0.55f),p[0].length()+1,s.length(),

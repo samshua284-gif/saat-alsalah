@@ -232,6 +232,17 @@ public final class Lang {
         for(char c:s.toCharArray())
             sb.append(c>='0'&&c<='9'?(char)('٠'+c-'0'):c);
         return sb.toString(); }
+    /** التوقيت العلوي الكبير المباشر في لوحة التطبيق (1.20 بطلب Hilal):
+     *  إنجليزيًا نظام ٢٤ ساعة بصفر بادئ وبلا حرف («17:05:09»)،
+     *  وعربيًا نظام ١٢ ساعة مع «ص»/«م» منفصلة لترسم أصغر جانبه
+     *  بالأبيض الثلجي، وفي نص عربي الاتجاه تقع يسار التوقيت.
+     *  بقية التواقيت (صفوف الصلوات والودجت) كما في 1.19. */
+    public static String[] panelClockParts(int hourOfDay,int minute,int second,boolean en){
+        int h=((hourOfDay%24)+24)%24;
+        int m=((minute%60)+60)%60, s=((second%60)+60)%60;
+        if(en) return new String[]{String.format(Locale.US,"%02d:%02d:%02d",h,m,s),""};
+        return new String[]{String.format(Locale.US,"%02d:%02d:%02d",
+            h%12==0?12:h%12,m,s),amPm(h,false)}; }
     public static String remaining(long ms,boolean en){
         if(ms<0)ms=0;
         long s=ms/1000, h=s/3600, m=(s%3600)/60, sec=s%60;
