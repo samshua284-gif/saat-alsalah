@@ -16,30 +16,32 @@ public class WidgetClockColorTest {
     }
     public static void main(String[] a) throws Exception {
         String base=a.length>0?a[0]:".";
-        int C=Themes.CLOCK_CRIMSON, Y=Themes.CLOCK_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
-        // القيم نفسها: قرمزي وأزرق فاتح قياسيان، والأصفر كما كان
-        eq("crimson value",C,0xFFDC143C);
-        eq("yellow value",Y,0xFFFFD400);
+        int C=Themes.CLOCK_COPPER, Y=Themes.CLOCK_CREAM_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
+        // القيم نفسها: نحاسي وأصفر كريمي قريبان من مربعات صورة Hilal، والأزرق الفاتح كما كان
+        eq("copper value",C,0xFFE7956F);
+        eq("cream yellow value",Y,0xFFDCC791);
         eq("light blue value",B,0xFFADD8E6);
-        // التناوب كل ربع ساعة: قرمزي ← أصفر ← أزرق فاتح ← قرمزي
-        eq("00:00 crimson",Themes.clockColorAtMinuteOfDay(0),C);
-        eq("00:14 crimson",Themes.clockColorAtMinuteOfDay(14),C);
-        eq("00:15 yellow",Themes.clockColorAtMinuteOfDay(15),Y);
-        eq("00:29 yellow",Themes.clockColorAtMinuteOfDay(29),Y);
+        // التناوب كل ربع ساعة: نحاسي ← أصفر كريمي ← أزرق فاتح ← نحاسي
+        eq("00:00 copper",Themes.clockColorAtMinuteOfDay(0),C);
+        eq("00:14 copper",Themes.clockColorAtMinuteOfDay(14),C);
+        eq("00:15 cream yellow",Themes.clockColorAtMinuteOfDay(15),Y);
+        eq("00:29 cream yellow",Themes.clockColorAtMinuteOfDay(29),Y);
         eq("00:30 light blue",Themes.clockColorAtMinuteOfDay(30),B);
         eq("00:44 light blue",Themes.clockColorAtMinuteOfDay(44),B);
-        eq("00:45 crimson again",Themes.clockColorAtMinuteOfDay(45),C);
-        eq("01:00 yellow",Themes.clockColorAtMinuteOfDay(60),Y);
+        eq("00:45 copper again",Themes.clockColorAtMinuteOfDay(45),C);
+        eq("01:00 cream yellow",Themes.clockColorAtMinuteOfDay(60),Y);
         eq("01:15 light blue",Themes.clockColorAtMinuteOfDay(75),B);
-        eq("01:30 crimson",Themes.clockColorAtMinuteOfDay(90),C);
+        eq("01:30 copper",Themes.clockColorAtMinuteOfDay(90),C);
         // آخر اليوم ثم منتصف الليل يستمر التناوب بلا قفزة
         eq("23:45 light blue",Themes.clockColorAtMinuteOfDay(23*60+45),B);
         eq("23:59 light blue",Themes.clockColorAtMinuteOfDay(1439),B);
-        eq("wrap 1440 crimson",Themes.clockColorAtMinuteOfDay(1440),C);
-        // الألوان الثلاثة متميزة فعلًا، ولا أحمر ولا أخضر فاتح قديمين في التناوب
+        eq("wrap 1440 copper",Themes.clockColorAtMinuteOfDay(1440),C);
+        // الألوان الثلاثة متميزة فعلًا، ولا قرمزي ولا أصفر ولا أحمر ولا أخضر فاتح قديمين في التناوب
         is("colors distinct",C!=Y&&Y!=B&&C!=B,true);
         is("no old red in rotation",C!=0xFFFF2A2A&&Y!=0xFFFF2A2A&&B!=0xFFFF2A2A,true);
         is("no old light green in rotation",C!=0xFF90EE90&&Y!=0xFF90EE90&&B!=0xFF90EE90,true);
+        is("no crimson in rotation",C!=0xFFDC143C&&Y!=0xFFDC143C&&B!=0xFFDC143C,true);
+        is("no old yellow in rotation",C!=0xFFFFD400&&Y!=0xFFFFD400&&B!=0xFFFFD400,true);
         // حرف الصباح/المساء: «ص» قبل الظهر و«م» من الظهر
         eqs("00 marker",Themes.amPmMarker(0),"ص");
         eqs("05 marker",Themes.amPmMarker(5),"ص");
@@ -61,7 +63,7 @@ public class WidgetClockColorTest {
         is("city no pin",main.contains("cityTv.setText(prefs.city);"),true);
         is("city pin gone",main.contains("cityTv.setText(\"📍"),false);
         // التخطيطات الثلاثة: الساعة أولًا في صف RTL فيقع الحرف يسار التوقيت،
-        // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي قرمزي
+        // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي نحاسي
         for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
             String layout=Files.readString(Path.of(base+"/res/layout/"+name));
             is(name+" marker left of clock",
@@ -74,7 +76,8 @@ public class WidgetClockColorTest {
             is(name+" 12h always",layout.contains("android:format24Hour=\"h:mm\"")
                 &&layout.contains("android:format12Hour=\"h:mm\""),true);
             is(name+" no 24h format",layout.contains("HH:mm"),false);
-            is(name+" crimson initial",layout.contains("android:textColor=\"#DC143C\""),true);
+            is(name+" copper initial",layout.contains("android:textColor=\"#E7956F\""),true);
+            is(name+" no crimson",layout.toUpperCase().contains("#DC143C"),false);
             is(name+" no old red",layout.contains("#FF2A2A"),false);
             is(name+" no light green",layout.toUpperCase().contains("#90EE90"),false);
         }
