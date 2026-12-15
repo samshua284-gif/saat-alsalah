@@ -25,40 +25,47 @@ public class LanguageTest {
         is("prefs loads lang",prefs.contains("lang=Lang.clamp(sp.getInt(\"lang\",Lang.AR));"),true);
         is("prefs saves lang",prefs.contains(".putInt(\"lang\",Lang.clamp(lang))"),true);
 
-        // AM/PM يقابل ص/م
-        eqs("am",Lang.amPm(5,true),"AM");
-        eqs("pm",Lang.amPm(17,true),"PM");
-        eqs("midnight am",Lang.amPm(0,true),"AM");
-        eqs("noon pm",Lang.amPm(12,true),"PM");
+        // 1.17: الإنجليزية ٢٤ ساعة بلا AM/PM، والعربية ص/م كما هي
+        eqs("en no am",Lang.amPm(5,true),"");
+        eqs("en no pm",Lang.amPm(17,true),"");
+        eqs("en midnight no marker",Lang.amPm(0,true),"");
+        eqs("en noon no marker",Lang.amPm(12,true),"");
         eqs("arabic marker",Lang.amPm(5,false),"ص");
+        eqs("arabic marker pm",Lang.amPm(17,false),"م");
 
-        // أسماء الصلوات وأوقاتها بالإنجليزية ١٢ ساعة
+        // أسماء الصلوات، وأوقاتها بالإنجليزية ٢٤ ساعة (1.17)
         eqs("fajr en",Lang.prayerName(0,true),"Fajr");
         eqs("sunrise en",Lang.prayerName(1,true),"Sunrise");
         eqs("isha en",Lang.prayerName(5,true),"Isha");
-        eqs("fmt am",Lang.fmtTime(5+22/60.0,true),"5:22 AM");
-        eqs("fmt pm",Lang.fmtTime(15+12/60.0,true),"3:12 PM");
-        eqs("fmt noon",Lang.fmtTime(12+10/60.0,true),"12:10 PM");
+        eqs("fmt en morning 24h",Lang.fmtTime(5+22/60.0,true),"5:22");
+        eqs("fmt en afternoon 24h",Lang.fmtTime(15+12/60.0,true),"15:12");
+        eqs("fmt en noon 24h",Lang.fmtTime(12+10/60.0,true),"12:10");
+        eqs("fmt en isha 24h",Lang.fmtTime(18+48/60.0,true),"18:48");
+        eqs("fmt en midnight 24h",Lang.fmtTime(0+7/60.0,true),"0:07");
+        is("fmt en no ampm",Lang.fmtTime(17+33/60.0,true).contains("AM")
+            ||Lang.fmtTime(17+33/60.0,true).contains("PM"),false);
         eqs("fmt arabic pm",Lang.fmtTime(15+12/60.0,false),"3:12 م");
         eqs("fmt arabic am",Lang.fmtTime(5+22/60.0,false),"5:22 ص");
         eqs("fmt arabic noon",Lang.fmtTime(12+10/60.0,false),"12:10 م");
         eqs("fmt arabic midnight",Lang.fmtTime(0+7/60.0,false),"12:07 ص");
         eqs("fmt arabic isha",Lang.fmtTime(18+48/60.0,false),"6:48 م");
 
-        // 1.14: AM/PM منفصل عن التوقيت ليرسم أصغر جانبه على سطر واحد
-        eqs("parts am time",Lang.fmtTimeParts(5+22/60.0,true)[0],"5:22");
-        eqs("parts am suffix",Lang.fmtTimeParts(5+22/60.0,true)[1],"AM");
-        eqs("parts pm time",Lang.fmtTimeParts(17+33/60.0,true)[0],"5:33");
-        eqs("parts pm suffix",Lang.fmtTimeParts(17+33/60.0,true)[1],"PM");
+        // 1.17: أجزاء التوقيت الإنجليزي ٢٤ ساعة وحرفه فارغ،
+        // والعربي حرفُه منفصل ليرسم أصغر جانبه على سطر واحد
+        eqs("parts en morning time",Lang.fmtTimeParts(5+22/60.0,true)[0],"5:22");
+        eqs("parts en morning suffix",Lang.fmtTimeParts(5+22/60.0,true)[1],"");
+        eqs("parts en evening time",Lang.fmtTimeParts(17+33/60.0,true)[0],"17:33");
+        eqs("parts en evening suffix",Lang.fmtTimeParts(17+33/60.0,true)[1],"");
         eqs("parts arabic time",Lang.fmtTimeParts(17+33/60.0,false)[0],"5:33");
         eqs("parts arabic suffix",Lang.fmtTimeParts(17+33/60.0,false)[1],"م");
         eqs("parts arabic am suffix",Lang.fmtTimeParts(6+42/60.0,false)[1],"ص");
         // 1.14: عدّاد ساعة الودجت بأرقام لغة العرض لا لغة الهاتف
         eqs("widget clock en",Lang.clockText(5,45,true),"5:45");
-        eqs("widget clock en pm",Lang.clockText(17,5,true),"5:05");
+        eqs("widget clock en evening 24h",Lang.clockText(17,5,true),"17:05");
         eqs("widget clock en noon",Lang.clockText(12,10,true),"12:10");
-        eqs("widget clock en midnight",Lang.clockText(0,7,true),"12:07");
+        eqs("widget clock en midnight 24h",Lang.clockText(0,7,true),"0:07");
         eqs("widget clock ar",Lang.clockText(5,45,false),"٥:٤٥");
+        eqs("widget clock ar evening 12h",Lang.clockText(17,5,false),"٥:٠٥");
         is("widget clock en no arabic digits",
             hasArabic(Lang.clockText(23,59,true)),false);
 
@@ -93,9 +100,9 @@ public class LanguageTest {
             Lang.appName(true),Lang.settingsBtn(true),Lang.adhanBtn(true,true),
             Lang.adhanBtn(false,true),Lang.sampleBtn(true,true),Lang.sampleBtn(false,true),
             Lang.sampleTitle(true),Lang.footer(true),
-            Lang.nextPrayer("Dhuhr","12:10 PM",true),
+            Lang.nextPrayer("Dhuhr","12:10",true),
             Lang.remainingLabel("6 h 43 min",true),
-            Lang.widgetNext("Dhuhr","12:10 PM",true),
+            Lang.widgetNext("Dhuhr","12:10",true),
             Lang.widgetRemaining("6 h 43 min",true),
             Lang.adhanOnToast(true),Lang.adhanOffToast(true),
             Lang.settingsTitle(true),Lang.latHint(true),Lang.lngHint(true),
@@ -160,7 +167,10 @@ public class LanguageTest {
         }
         is("widget clock written",widget.contains(
             "rv.setTextViewText(R.id.wClock,Lang.clockText("),true);
-        // 1.14: AM/PM أصغر جانب التوقيت على سطر واحد في اللوحة
+        // 1.17: حرف الودجت يختفي في الإنجليزية (٢٤ ساعة بلا AM/PM)
+        // ويظهر في العربية، ولوحة التوقيت ترسم الحرف العربي أصغر جانبه
+        is("widget marker hidden en",widget.contains(
+            "rv.setViewVisibility(R.id.wAmPm,en?View.GONE:View.VISIBLE);"),true);
         is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
             &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
         is("panel time single line",main.contains("timeTvs[i].setSingleLine(true);"),true);

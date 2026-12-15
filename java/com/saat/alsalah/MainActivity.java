@@ -15,7 +15,7 @@ import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    /** الأبيض الثلجي لحرفَي AM/PM و«ص»/«م» في لوحة التطبيق (1.15) */
+    /** الأبيض الثلجي لحرفَي «ص»/«م» في لوحة التطبيق (1.15؛ الإنجليزية ٢٤ ساعة بلا حرف في 1.17) */
     static final int SNOW_WHITE=0xFFFFFAFA;
     /** أصفر كتابة الإعدادات بدل البني الفاتح (1.16) */
     static final String SETTINGS_YELLOW="#FFD400";
@@ -84,8 +84,8 @@ public class MainActivity extends Activity {
             TextView ar=text(Lang.prayerName(i,en),22,"#4A2E14",true);
             ar.setGravity(Gravity.CENTER);
             // 1.15/1.16: عدّاد التوقيت أصغر (24 بدل 30) في اللغتين حتى
-            // يظهر حرف الصباح/المساء كاملًا جانبه لا مقصوصًا (AM/PM
-            // إنجليزيًا و«ص»/«م» عربيًا)، مع تصغير تلقائي عند الحاجة
+            // يظهر حرف الصباح/المساء العربي كاملًا جانبه لا مقصوصًا
+            // («ص»/«م»؛ والإنجليزية ٢٤ ساعة بلا حرف)، مع تصغير تلقائي
             // وحشو أضيق
             timeTvs[i]=led(24);
             timeTvs[i].setSingleLine(true);

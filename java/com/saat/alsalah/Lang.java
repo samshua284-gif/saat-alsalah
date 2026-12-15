@@ -201,31 +201,32 @@ public final class Lang {
     /** الاسم الثاني في صف اللوحة: اللغة الأخرى جانب الأولى كما في ساعة المسجد */
     public static String prayerNameOther(int i,boolean en){
         return en?PrayerCalc.NAMES_AR[i]:PrayerCalc.NAMES_EN[i]; }
-    /** حرف الصباح/المساء يسار ساعة الودجت: ص/م عربيًا وAM/PM إنجليزيًا */
+    /** حرف الصباح/المساء يسار ساعة الودجت عربيًا «ص»/«م»؛
+     *  والإنجليزية ٢٤ ساعة بلا حرف (1.17 بطلب Hilal) */
     public static String amPm(int hourOfDay,boolean en){
         int h=((hourOfDay%24)+24)%24;
-        return en?(h<12?"AM":"PM"):Themes.amPmMarker(h); }
-    /** وقت الصلاة ١٢ ساعة باللغتين: AM/PM إنجليزيًا و«ص»/«م» عربيًا
-     *  (1.16: التواقيت العربية توقيت عربي ١٢ ساعة لا ٢٤؛ وفي نص عربي
-     *  الاتجاه يقع الحرف يسار التوقيت كما في الودجت) */
+        return en?"":Themes.amPmMarker(h); }
+    /** وقت الصلاة: إنجليزيًا نظام ٢٤ ساعة بلا AM/PM (1.17: «15:12»)،
+     *  وعربيًا توقيت عربي ١٢ ساعة مع «ص»/«م» (1.16: «3:12 م»؛ وفي نص
+     *  عربي الاتجاه يقع الحرف يسار التوقيت كما في الودجت) */
     public static String fmtTime(double hours,boolean en){
         String[] p=fmtTimeParts(hours,en);
-        return p[0]+" "+p[1]; }
-    /** التوقيت وحرف الصباح/المساء منفصلين: اللوحة ترسم الحرف أصغر
-     *  جانب التوقيت على سطر واحد (1.14: كان بحجم التوقيت فيلتف تحته) */
+        return p[1].isEmpty()?p[0]:p[0]+" "+p[1]; }
+    /** التوقيت وحرف الصباح/المساء منفصلين: اللوحة ترسم الحرف العربي
+     *  أصغر جانب التوقيت على سطر واحد، والإنجليزية حرفها فارغ */
     public static String[] fmtTimeParts(double hours,boolean en){
         int total=(int)Math.round(hours*60);
         total=((total%1440)+1440)%1440;
         int h=total/60;
+        int shown=en?h:(h%12==0?12:h%12);
         return new String[]{String.format(Locale.US,"%d:%02d",
-            h%12==0?12:h%12,total%60),amPm(h,en)}; }
-    /** عدّاد ساعة الودجت ١٢ ساعة بأرقام لغة العرض: إنجليزية «5:45»
-     *  في English وعربية «٥:٤٥» في العربية (1.14: كان TextClock يأخذ
-     *  أرقام لغة الهاتف فبقي عربيًا في وضع English) */
+            shown,total%60),amPm(h,en)}; }
+    /** عدّاد ساعة الودجت بأرقام لغة العرض: إنجليزيًا ٢٤ ساعة «17:05»
+     *  في English (1.17)، وعربيًا ١٢ ساعة «٥:٤٥» في العربية */
     public static String clockText(int hourOfDay,int minute,boolean en){
         int h=((hourOfDay%24)+24)%24;
-        String s=String.format(Locale.US,"%d:%02d",h%12==0?12:h%12,
-            ((minute%60)+60)%60);
+        String s=String.format(Locale.US,"%d:%02d",
+            en?h:(h%12==0?12:h%12),((minute%60)+60)%60);
         if(en) return s;
         StringBuilder sb=new StringBuilder();
         for(char c:s.toCharArray())
