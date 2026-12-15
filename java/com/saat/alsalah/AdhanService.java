@@ -8,8 +8,10 @@ import android.os.*;
 /** تشغيل صوت الأذان الحقيقي (res/raw/adhan.mp3) في خدمة أمامية حتى لا يقتله النظام. */
 public class AdhanService extends Service {
     public static final String ACTION_STOP="com.saat.alsalah.ADHAN_STOP";
+    public static final String ACTION_VOLUME="com.saat.alsalah.ADHAN_VOLUME";
     public static volatile boolean playing=false;
     private MediaPlayer player;
+    private int prevAlarmVolume=-1, appliedAlarmVolume=-1;
 
     public static void start(Context ctx,String title){
         Intent in=new Intent(ctx,AdhanService.class).putExtra("title",title);
@@ -23,6 +25,37 @@ public class AdhanService extends Service {
     }
     public static void stop(Context ctx){
         ctx.startService(new Intent(ctx,AdhanService.class).setAction(ACTION_STOP));
+    }
+    /** تطبيق الحجم المحفوظ فورًا على أذان/نموذج يعمل الآن */
+    public static void applyLiveVolume(Context ctx){
+        if(!playing) return;
+        try{ ctx.startService(new Intent(ctx,AdhanService.class).setAction(ACTION_VOLUME)); }
+        catch(Exception ignored){}
+    }
+    /** ضبط قناة المنبّه على الحجم المحفوظ في التطبيق مهما كان حجم صوت الهاتف،
+     *  مع حفظ حجم المنبّه السابق لإعادته بعد انتهاء الأذان */
+    private void applySavedVolume(){
+        try{
+            AudioManager am=(AudioManager)getSystemService(AUDIO_SERVICE);
+            if(prevAlarmVolume<0)
+                prevAlarmVolume=am.getStreamVolume(AudioManager.STREAM_ALARM);
+            int idx=AdhanVolume.streamIndex(
+                am.getStreamMaxVolume(AudioManager.STREAM_ALARM),
+                new Prefs(this).adhanVolume);
+            am.setStreamVolume(AudioManager.STREAM_ALARM,idx,0);
+            appliedAlarmVolume=idx;
+        }catch(Exception ignored){}
+        if(player!=null) player.setVolume(1f,1f);
+    }
+    private void restoreAlarmVolume(){
+        if(prevAlarmVolume<0) return;
+        try{
+            AudioManager am=(AudioManager)getSystemService(AUDIO_SERVICE);
+            // لا نطغى على تغيير يدوي أثناء التشغيل: نعيد السابق فقط إن بقي الحجم كما ضبطناه
+            if(am.getStreamVolume(AudioManager.STREAM_ALARM)==appliedAlarmVolume)
+                am.setStreamVolume(AudioManager.STREAM_ALARM,prevAlarmVolume,0);
+        }catch(Exception ignored){}
+        prevAlarmVolume=-1; appliedAlarmVolume=-1;
     }
     private static void notifyWithSound(Context ctx,String title){
         NotificationManager nm=(NotificationManager)ctx.getSystemService(NOTIFICATION_SERVICE);
@@ -44,12 +77,31 @@ public class AdhanService extends Service {
         b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title)
          .setContentText("﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾")
          .setContentIntent(pi).setAutoCancel(true).setSound(sound);
+        // الحجم المحفوظ في التطبيق على قناة المنبّه، ويعود السابق بعد مدة المقطع
+        try{
+            final AudioManager am=(AudioManager)ctx.getSystemService(AUDIO_SERVICE);
+            final int prev=am.getStreamVolume(AudioManager.STREAM_ALARM);
+            final int idx=AdhanVolume.streamIndex(
+                am.getStreamMaxVolume(AudioManager.STREAM_ALARM),
+                new Prefs(ctx).adhanVolume);
+            am.setStreamVolume(AudioManager.STREAM_ALARM,idx,0);
+            new Handler(Looper.getMainLooper()).postDelayed(()->{
+                try{ if(am.getStreamVolume(AudioManager.STREAM_ALARM)==idx)
+                    am.setStreamVolume(AudioManager.STREAM_ALARM,prev,0);
+                }catch(Exception ignored){}
+            },35000);
+        }catch(Exception ignored){}
         nm.notify(200,b.build());
     }
 
     @Override public int onStartCommand(Intent intent,int flags,int startId){
         if(intent!=null&&ACTION_STOP.equals(intent.getAction())){
             stopSelf(); return START_NOT_STICKY;
+        }
+        if(intent!=null&&ACTION_VOLUME.equals(intent.getAction())){
+            if(player!=null) applySavedVolume();
+            else stopSelf();
+            return START_NOT_STICKY;
         }
         String title=intent!=null?intent.getStringExtra("title"):null;
         if(title==null) title="حان وقت الصلاة";
@@ -60,6 +112,7 @@ public class AdhanService extends Service {
         player.setAudioAttributes(new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+        applySavedVolume();
         player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
         player.setOnCompletionListener(mp->stopSelf());
         player.setOnErrorListener((mp,w,e)->{ stopSelf(); return true; });
@@ -92,6 +145,7 @@ public class AdhanService extends Service {
     }
     @Override public void onDestroy(){
         playing=false;
+        restoreAlarmVolume();
         if(player!=null){ try{player.stop();}catch(Exception ignored){} player.release(); player=null; }
         super.onDestroy();
     }

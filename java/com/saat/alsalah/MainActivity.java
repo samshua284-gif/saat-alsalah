@@ -201,6 +201,26 @@ public class MainActivity extends Activity {
         form.addView(text("إذا انتقلت لمنطقة أخرى والموقع يعمل، يُحدَّث موقعك ومواقيتك وحدها "
             +"بعد ابتعادك ٥ كم فأكثر، بمراقبة اقتصادية للبطارية (لقطة كل ربع ساعة على الأكثر).",
             13,"#7A4A16",false));
+        // منزلق حجم صوت الأذان: يُضبط ويُثبَّت من التطبيق منفصلًا عن حجم صوت الهاتف
+        final TextView volLabel=label("حجم صوت الأذان: "+prefs.adhanVolume+"٪");
+        form.addView(volLabel);
+        SeekBar volBar=new SeekBar(this);
+        volBar.setMax(AdhanVolume.MAX);
+        volBar.setProgress(AdhanVolume.clamp(prefs.adhanVolume));
+        volBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            @Override public void onProgressChanged(SeekBar bar,int progress,boolean fromUser){
+                prefs.adhanVolume=AdhanVolume.clamp(progress);
+                prefs.save();
+                volLabel.setText("حجم صوت الأذان: "+prefs.adhanVolume+"٪");
+                AdhanService.applyLiveVolume(MainActivity.this);
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar){}
+            @Override public void onStopTrackingTouch(SeekBar bar){}
+        });
+        form.addView(volBar);
+        form.addView(text("يُحفظ هذا الحجم في التطبيق، ويُشغَّل به الأذان ونموذجه "
+            +"مهما كان حجم صوت الهاتف، ويعود حجم منبّه الهاتف كما كان بعد انتهائه.",
+            13,"#7A4A16",false));
         form.addView(label("الإحداثيات يدويًا (لمن لا موقع عنده)")); form.addView(latEt); form.addView(lngEt);
         form.addView(label("طريقة الحساب")); form.addView(methodSp);
         form.addView(label("مذهب العصر")); form.addView(asrSp);
