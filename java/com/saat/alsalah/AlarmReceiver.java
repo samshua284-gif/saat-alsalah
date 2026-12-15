@@ -21,7 +21,17 @@ public class AlarmReceiver extends BroadcastReceiver {
     }
     public static void scheduleTick(Context ctx){
         AlarmManager am=(AlarmManager)ctx.getSystemService(Context.ALARM_SERVICE);
-        long next=(System.currentTimeMillis()/60000+1)*60000+500;
+        // 1.33: النبضة منبّه دقيق يوقظ الهاتف لحظة قصيرة كل
+        // دقيقة. كان إذن المنبّه الدقيق غير ممنوح افتراضيًا
+        // (SCHEDULE_EXACT_ALARM على أندرويد 13+) فسقطت النبضة
+        // إلى منبّه غير دقيق يؤجّله النظام ويجمّعه، فوقف
+        // عدّاد الودجت عند ١٢:٥٩ والهاتف ١:٠١ ولم يتحرك إلا
+        // بفتح التطبيق، وتأخر أذان الظهر دقيقتين للسبب نفسه.
+        // الآن USE_EXACT_ALARM في المانيفست — إذن تلقائي
+        // لتطبيقات الساعة والمنبّه، وهذا تطبيق ساعة صلاة
+        // وأذان — فيُمنح المنبّه الدقيق بلا طلب من المستخدم،
+        // وتعمل النبضة والأذان في وقتهما والتطبيق مغلق.
+        long next=TickSchedule.nextTickAt(System.currentTimeMillis());
         PendingIntent pi=PendingIntent.getBroadcast(ctx,9001,
             new Intent(ctx,AlarmReceiver.class).setAction(ACTION_TICK),
             PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);

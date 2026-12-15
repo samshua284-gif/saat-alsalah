@@ -15,6 +15,8 @@ public class PrayerWidget extends AppWidgetProvider {
     @Override public void onAppWidgetOptionsChanged(Context ctx,AppWidgetManager mgr,
             int id,android.os.Bundle options){
         mgr.updateAppWidget(id,buildViews(ctx,options));
+        // 1.33: تغيير حجم الودجت يعيد تأكيد سلسلة النبضة الدقيقة
+        AlarmReceiver.scheduleTick(ctx);
     }
     @Override public void onEnabled(Context ctx){
         AlarmReceiver.scheduleTick(ctx); AlarmReceiver.scheduleAdhan(ctx);
