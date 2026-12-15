@@ -77,6 +77,14 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setTextViewTextSize(R.id.wHijri,
             TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.HIJRI),fit,en));
+        // 1.43: فراغ سطر بعد عدّاد التوقيت الإنجليزي وحده
+        // كالظاهر في العربي، وبقية الأسطر كما هي: حشو علوي
+        // قبل سطر الهجري بالإنجليزية فقط، ومحسوب في ملاءمة
+        // WidgetSize فلا يُقصّ أي سطر في كل الأحجام
+        int clockGapPx=en?(int)Math.round(WidgetSize.EN_CLOCK_GAP
+            *WidgetSize.scaledSp(WidgetSize.clockSp(size,true),fit,true)
+            *fontScale*ctx.getResources().getDisplayMetrics().density):0;
+        rv.setViewPadding(R.id.wHijri,0,clockGapPx,0,0);
         rv.setTextViewTextSize(R.id.wNext,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.scaledSp(WidgetSize.lineSp(size,WidgetSize.NEXT),fit,en));
         rv.setTextViewTextSize(R.id.wCountdown,TypedValue.COMPLEX_UNIT_SP,

@@ -230,6 +230,11 @@ public class LanguageTest {
         is("widget english",widget.contains("boolean en=Lang.isEn(p.lang);")
             &&widget.contains("Lang.widgetNext(")&&widget.contains("Lang.amPm("),true);
         is("widget direction",widget.contains("rv.setInt(R.id.wRoot,\"setLayoutDirection\",en?0:1);"),true);
+        // 1.43: فراغ سطر بعد عدّاد التوقيت الإنجليزي وحده
+        // كالظاهر في العربي، وبقية الأسطر كما هي
+        is("english clock line gap 1.43",widget.contains(
+            "rv.setViewPadding(R.id.wHijri,0,clockGapPx,0,0);")
+            &&widget.contains("WidgetSize.EN_CLOCK_GAP"),true);
         // 1.22: صف العدّاد باتجاه لغة العرض فتقع AM/PM يمين
         // العدّاد الإنجليزي (LTR) و«ص»/«م» يسار العربي (RTL)،
         // والعدّاد قبل الحرف في التخطيطات الثلاثة

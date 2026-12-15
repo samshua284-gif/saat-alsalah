@@ -54,9 +54,13 @@ public class WidgetSizeTest {
         if(WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)
             <WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)) pass++;
         else {fail++;System.out.println("FAIL ar shrinks more");}
-        // الحجم الكافي لا تصغير فيه (الإنجليزية كما نجحت)
-        if(WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)==1.0) pass++;
-        else {fail++;System.out.println("FAIL medium en full size");}
+        // 1.43: فراغ سطر بعد العدّاد الإنجليزي وحده يدخل في
+        // الملاءمة فتصغر الخطوط قليلًا في المتوسط (0.95)
+        if(WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)>0.9
+            &&WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)<1.0) pass++;
+        else {fail++;System.out.println("FAIL medium en clock gap scale");}
+        if(WidgetSize.EN_CLOCK_GAP==0.45) pass++;
+        else {fail++;System.out.println("FAIL en clock gap");}
         // 1.29: الكبير الطويل تُكبَّر أسطره لتمتلئ بلا فراغ سفلي
         // زائد (لقطة Hilal: فراغ كبير أسفل الودجت الإنجليزي
         // والمغرب والعشاء مقصوصتين بحدّ سطرين في تخطيط الكبير)
@@ -65,7 +69,7 @@ public class WidgetSizeTest {
         // الارتفاع (فحص المحتوى أدناه) بلا قص لآخر سطر
         if(WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)>0.9) pass++;
         else {fail++;System.out.println("FAIL large ar fills");}
-        if(WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)>1.2) pass++;
+        if(WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)>1.15) pass++; // 1.43: مع فراغ العدّاد
         else {fail++;System.out.println("FAIL large en fills");}
         for(boolean en:new boolean[]{false,true}){
             double ch=WidgetSize.contentHeightDp(WidgetSize.LARGE,en,320,220);
@@ -100,13 +104,13 @@ public class WidgetSizeTest {
         eq("times ar screenshot one line 1.27",
             WidgetSize.timesLines(WidgetSize.SMALL,false,320,
             WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),1);
-        eq("times en screenshot 1.42",WidgetSize.timesSp(WidgetSize.SMALL,true,
-            WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),9);
+        eq("times en screenshot 1.43",WidgetSize.timesSp(WidgetSize.SMALL,true,
+            WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),8);
         // وفي الكبير الطويل يكبر آخر سطر مع بقية الأسطر (1.29)
         eq("times ar large full 1.42",WidgetSize.timesSp(WidgetSize.LARGE,false,
             WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),14);
-        eq("times en large full 1.29",WidgetSize.timesSp(WidgetSize.LARGE,true,
-            WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),17);
+        eq("times en large full 1.43",WidgetSize.timesSp(WidgetSize.LARGE,true,
+            WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),16);
         eq("times en medium full 1.27",WidgetSize.timesSp(WidgetSize.MEDIUM,true,
             WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)),12);
         // 1.32: لقطة Hilal عند الحجم المتوسط العريض — سطر المغرب
