@@ -247,9 +247,9 @@ public class LanguageTest {
             countdownBg.contains("#2EFFFFFF")
             &&countdownBg.contains("#59FFFFFF")
             &&countdownBg.contains("android:radius=\"3dp\""),true);
-        // 1.45: الرفع للأعلى قليلًا فقط في العربي حتى تظهر
-        // حروف آخر سطر كاملة، والإنجليزي كما هو
-        is("arabic content raised 1.45",widget.contains(
+        // 1.47: فراغا الودجت العربي في الأعلى والأسفل
+        // متساويان وآخر سطر كامل الحروف
+        is("arabic widget gaps equal 1.47",widget.contains(
             "WidgetSize.rootPaddingDp(size,en)")
             &&widget.contains("rv.setViewPadding(R.id.wRoot,"),true);
         // 1.22: صف العدّاد باتجاه لغة العرض فتقع AM/PM يمين
