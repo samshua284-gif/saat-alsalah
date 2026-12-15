@@ -83,6 +83,11 @@ public class MainActivity extends Activity {
             row.setPadding(dp(6),dp(5),dp(6),dp(5));
             TextView ar=text(Lang.prayerName(i,en),22,"#4A2E14",true);
             ar.setGravity(Gravity.CENTER);
+            // 1.18: اسم الصلاة سطر واحد بتصغير تلقائي فلا يلتف Maghrib
+            // على سطرين (Maghri/b) في اللوحة الإنجليزية
+            ar.setSingleLine(true);
+            ar.setAutoSizeTextTypeUniformWithConfiguration(
+                14,22,1,TypedValue.COMPLEX_UNIT_SP);
             // 1.15/1.16: عدّاد التوقيت أصغر (24 بدل 30) في اللغتين حتى
             // يظهر حرف الصباح/المساء العربي كاملًا جانبه لا مقصوصًا
             // («ص»/«م»؛ والإنجليزية ٢٤ ساعة بلا حرف)، مع تصغير تلقائي
@@ -94,6 +99,9 @@ public class MainActivity extends Activity {
                 14,24,1,TypedValue.COMPLEX_UNIT_SP);
             TextView other=text(Lang.prayerNameOther(i,en),16,"#7A4A16",false);
             other.setGravity(Gravity.CENTER);
+            other.setSingleLine(true);
+            other.setAutoSizeTextTypeUniformWithConfiguration(
+                12,16,1,TypedValue.COMPLEX_UNIT_SP);
             row.addView(ar,new LinearLayout.LayoutParams(0,-2,1.0f));
             row.addView(timeTvs[i],new LinearLayout.LayoutParams(0,-2,1.55f));
             row.addView(other,new LinearLayout.LayoutParams(0,-2,0.95f));

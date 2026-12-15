@@ -37,11 +37,13 @@ public class LanguageTest {
         eqs("fajr en",Lang.prayerName(0,true),"Fajr");
         eqs("sunrise en",Lang.prayerName(1,true),"Sunrise");
         eqs("isha en",Lang.prayerName(5,true),"Isha");
-        eqs("fmt en morning 24h",Lang.fmtTime(5+22/60.0,true),"5:22");
+        eqs("fmt en morning 24h",Lang.fmtTime(5+22/60.0,true),"05:22");
         eqs("fmt en afternoon 24h",Lang.fmtTime(15+12/60.0,true),"15:12");
         eqs("fmt en noon 24h",Lang.fmtTime(12+10/60.0,true),"12:10");
         eqs("fmt en isha 24h",Lang.fmtTime(18+48/60.0,true),"18:48");
-        eqs("fmt en midnight 24h",Lang.fmtTime(0+7/60.0,true),"0:07");
+        eqs("fmt en midnight 24h",Lang.fmtTime(0+7/60.0,true),"00:07");
+        eqs("fmt en sunrise leading zero",Lang.fmtTime(6+42/60.0,true),"06:42");
+        eqs("fmt en maghrib 24h",Lang.fmtTime(17+33/60.0,true),"17:33");
         is("fmt en no ampm",Lang.fmtTime(17+33/60.0,true).contains("AM")
             ||Lang.fmtTime(17+33/60.0,true).contains("PM"),false);
         eqs("fmt arabic pm",Lang.fmtTime(15+12/60.0,false),"3:12 م");
@@ -52,7 +54,7 @@ public class LanguageTest {
 
         // 1.17: أجزاء التوقيت الإنجليزي ٢٤ ساعة وحرفه فارغ،
         // والعربي حرفُه منفصل ليرسم أصغر جانبه على سطر واحد
-        eqs("parts en morning time",Lang.fmtTimeParts(5+22/60.0,true)[0],"5:22");
+        eqs("parts en morning time",Lang.fmtTimeParts(5+22/60.0,true)[0],"05:22");
         eqs("parts en morning suffix",Lang.fmtTimeParts(5+22/60.0,true)[1],"");
         eqs("parts en evening time",Lang.fmtTimeParts(17+33/60.0,true)[0],"17:33");
         eqs("parts en evening suffix",Lang.fmtTimeParts(17+33/60.0,true)[1],"");
@@ -60,10 +62,11 @@ public class LanguageTest {
         eqs("parts arabic suffix",Lang.fmtTimeParts(17+33/60.0,false)[1],"م");
         eqs("parts arabic am suffix",Lang.fmtTimeParts(6+42/60.0,false)[1],"ص");
         // 1.14: عدّاد ساعة الودجت بأرقام لغة العرض لا لغة الهاتف
-        eqs("widget clock en",Lang.clockText(5,45,true),"5:45");
+        eqs("widget clock en",Lang.clockText(5,45,true),"05:45");
+        eqs("widget clock en leading zero",Lang.clockText(6,4,true),"06:04");
         eqs("widget clock en evening 24h",Lang.clockText(17,5,true),"17:05");
         eqs("widget clock en noon",Lang.clockText(12,10,true),"12:10");
-        eqs("widget clock en midnight 24h",Lang.clockText(0,7,true),"0:07");
+        eqs("widget clock en midnight 24h",Lang.clockText(0,7,true),"00:07");
         eqs("widget clock ar",Lang.clockText(5,45,false),"٥:٤٥");
         eqs("widget clock ar evening 12h",Lang.clockText(17,5,false),"٥:٠٥");
         is("widget clock en no arabic digits",
@@ -174,6 +177,10 @@ public class LanguageTest {
         is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
             &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
         is("panel time single line",main.contains("timeTvs[i].setSingleLine(true);"),true);
+        // 1.18: اسم الصلاة سطر واحد بتصغير تلقائي فلا يلتف Maghrib
+        is("prayer name single line",main.contains("ar.setSingleLine(true);")
+            &&main.contains("14,22,1,TypedValue.COMPLEX_UNIT_SP"),true);
+        is("other name single line",main.contains("other.setSingleLine(true);"),true);
         // 1.15/1.16: عدّاد توقيت الصلوات أصغر في اللغتين وحرف
         // الصباح/المساء أبيض ثلجي كامل بلا قص: حجم 24 وتصغير تلقائي
         // وعمود أوسع، والصلاة القادمة بالتوقيت العربي نفسه

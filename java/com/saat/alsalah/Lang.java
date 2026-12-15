@@ -206,7 +206,8 @@ public final class Lang {
     public static String amPm(int hourOfDay,boolean en){
         int h=((hourOfDay%24)+24)%24;
         return en?"":Themes.amPmMarker(h); }
-    /** وقت الصلاة: إنجليزيًا نظام ٢٤ ساعة بلا AM/PM (1.17: «15:12»)،
+    /** وقت الصلاة: إنجليزيًا نظام ٢٤ ساعة بصفر بادئ واضح بلا AM/PM
+     *  (1.18: «05:22» و«15:12» حتى يظهر نظام ٢٤ ساعة)،
      *  وعربيًا توقيت عربي ١٢ ساعة مع «ص»/«م» (1.16: «3:12 م»؛ وفي نص
      *  عربي الاتجاه يقع الحرف يسار التوقيت كما في الودجت) */
     public static String fmtTime(double hours,boolean en){
@@ -219,13 +220,13 @@ public final class Lang {
         total=((total%1440)+1440)%1440;
         int h=total/60;
         int shown=en?h:(h%12==0?12:h%12);
-        return new String[]{String.format(Locale.US,"%d:%02d",
+        return new String[]{String.format(Locale.US,en?"%02d:%02d":"%d:%02d",
             shown,total%60),amPm(h,en)}; }
-    /** عدّاد ساعة الودجت بأرقام لغة العرض: إنجليزيًا ٢٤ ساعة «17:05»
-     *  في English (1.17)، وعربيًا ١٢ ساعة «٥:٤٥» في العربية */
+    /** عدّاد ساعة الودجت بأرقام لغة العرض: إنجليزيًا ٢٤ ساعة بصفر بادئ
+     *  «06:04» و«17:05» في English (1.18)، وعربيًا ١٢ ساعة «٥:٤٥» */
     public static String clockText(int hourOfDay,int minute,boolean en){
         int h=((hourOfDay%24)+24)%24;
-        String s=String.format(Locale.US,"%d:%02d",
+        String s=String.format(Locale.US,en?"%02d:%02d":"%d:%02d",
             en?h:(h%12==0?12:h%12),((minute%60)+60)%60);
         if(en) return s;
         StringBuilder sb=new StringBuilder();
