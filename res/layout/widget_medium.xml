@@ -4,10 +4,18 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_bg" android:padding="10dp"
     android:layoutDirection="rtl" android:gravity="center">
-    <TextClock android:id="@+id/wClock" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" android:format24Hour="HH:mm"
-        android:format12Hour="h:mm" android:textColor="#FF2A2A"
-        android:textSize="34sp" android:textStyle="bold" android:fontFamily="monospace"/>
+    <LinearLayout android:orientation="horizontal" android:layoutDirection="rtl"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/wAmPm" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="ص"
+            android:layout_marginEnd="6dp" android:textColor="#DC143C"
+            android:textSize="21sp" android:textStyle="bold"/>
+        <TextClock android:id="@+id/wClock" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:format24Hour="h:mm"
+            android:format12Hour="h:mm" android:textColor="#DC143C"
+            android:textSize="34sp" android:textStyle="bold" android:fontFamily="monospace"/>
+    </LinearLayout>
     <TextView android:id="@+id/wHijri" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:textColor="#E9C766"
         android:textSize="13sp" android:maxLines="1"/>
