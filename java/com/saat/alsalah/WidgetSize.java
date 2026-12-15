@@ -21,9 +21,11 @@ public final class WidgetSize {
      *  الصفر البادئ «06:13»)، ويُضبط صراحة في كل تحديث
      *  حتى يعود لحجمه العربي عند الرجوع للعربية */
     public static int clockSp(int size,boolean en){
-        if(size==SMALL) return en?20:26;
-        if(size==MEDIUM) return en?26:34;
-        return en?31:40;
+        // 1.31: نظام هاتف Hilal يسمح بحجمين فقط للودجت، فعادت
+        // الكتابة لوضعها الطبيعي الكبير لتملأ الفراغات بلا تصغير زائد
+        if(size==SMALL) return en?23:30;
+        if(size==MEDIUM) return en?29:38;
+        return en?35:46;
     }
     // 1.25: كل المعلومات في كل الأحجام — العدّاد والهجري والمدينة
     // والقادمة والمتبقي وتواقيت الصلوات كلها — بلا إخفاء أي سطر؛
@@ -35,9 +37,9 @@ public final class WidgetSize {
      *  (1.27: آخر سطر، تواقيت الصلوات، أكبر قليلًا باللغتين
      *  بطلب Hilal: 11←12 في الصغير والمتوسط و12←13 في الكبير) */
     public static int lineSp(int size,int line){
-        if(size==SMALL) return line==HIJRI?12:line==NEXT?15:line==COUNTDOWN?13:12;
-        if(size==MEDIUM) return line==HIJRI?13:line==NEXT?17:line==COUNTDOWN?14:12;
-        return line==HIJRI?14:line==NEXT?18:line==COUNTDOWN?15:13;
+        if(size==SMALL) return line==HIJRI?13:line==NEXT?17:line==COUNTDOWN?14:13;
+        if(size==MEDIUM) return line==HIJRI?15:line==NEXT?20:line==COUNTDOWN?16:14;
+        return line==HIJRI?16:line==NEXT?22:line==COUNTDOWN?18:15;
     }
     /** حجم آخر سطر بعد التصغير: العربية بتقريبها لأسفل كما في
      *  1.26 فتكسب درجة من الاسمي الأكبر (5←6 في حجم لقطة Hilal
@@ -51,7 +53,7 @@ public final class WidgetSize {
         if(en) return Math.max(3,(int)Math.ceil(nominal*scale));
         return scaledSp(nominal,scale,false);
     }
-    static int paddingDp(int size){ return size==SMALL?8:size==MEDIUM?12:24; }
+    static int paddingDp(int size){ return size==SMALL?8:size==MEDIUM?12:20; }
     /** لا سطر يُخفى أبدًا (1.25 بطلب Hilal) */
     public static boolean showCountdown(int size,int w,int h){ return true; }
     // 1.26: نجح التصغير في الإنجليزية ولم يظهر كاملًا في العربية
@@ -61,7 +63,14 @@ public final class WidgetSize {
     // ناسب الإنجليزية قلّل ارتفاع الأسطر العربية فلم تُصغَّر بما
     // يكفي وقُصّ أسفلها. للعربية معامل متحفظ 1.62، وتقريب
     // أحجامها لأسفل لا لأقرب عدد حتى لا يفيض مجموعها بعد التقريب.
-    static double lineFactor(boolean en){ return en?1.22:1.62; }
+    // 1.31: المعامل المتحفظ 1.62 للعربية منع القص عند التصغير
+    // الصغير لكنه صغّر الكبير أكثر من اللازم فبقي فراغ سفلي
+    // واسع (لقطة Hilal)؛ فصار بحسب الحجم: متحفظ في الصغير
+    // حيث وقع القص، وطبيعي في الكبير حتى تمتلئ الكتابة
+    static double lineFactor(int size,boolean en){
+        if(en) return size==SMALL?1.22:size==MEDIUM?1.18:1.14;
+        return size==SMALL?1.58:size==MEDIUM?1.42:1.30;
+    }
     /** أسطر تواقيت اليوم عند التفافها في العرض الفعلي:
      *  1.28 كل صلاة وحدة لا تنفصل، فيُحسب الالتفاف بتعبئة
      *  الوحدات الست لا بسيلان النص، حتى لا يزيد سطر غير محسوب
@@ -104,15 +113,15 @@ public final class WidgetSize {
         double availW=Math.max(40,w-paddingDp(size));
         double scale=1.0;
         for(int i=0;i<6;i++)
-            scale=Math.min(scale,availH/(nominalSum(size,en,w,scale)*lineFactor(en)));
+            scale=Math.min(scale,availH/(nominalSum(size,en,w,scale)*lineFactor(size,en)));
         double clockRowW=clockSp(size,en)*3.1+amPmSp(size,en)*1.4+6;
         scale=Math.min(scale,availW/clockRowW);
-        scale=Math.min(scale,availW/(lineSp(size,NEXT)*11.0));
-        scale=Math.min(scale,availW/(lineSp(size,HIJRI)*12.0));
+        scale=Math.min(scale,availW/(lineSp(size,NEXT)*10.0));
+        scale=Math.min(scale,availW/(lineSp(size,HIJRI)*11.0));
         // بعد تقريب الأحجام لأعداد صحيحة قد يفيض المجموع،
         // فنصغّر حتى يلائم المجموع المقرّب نفسه الارتفاع الفعلي
         for(int i=0;i<10;i++){
-            double height=roundedSum(size,en,w,scale)*lineFactor(en);
+            double height=roundedSum(size,en,w,scale)*lineFactor(size,en);
             if(height<=availH||scale<=0.12) break;
             scale*=availH/height*0.98;
         }
@@ -121,13 +130,13 @@ public final class WidgetSize {
         // نسبة تلائم الارتفاع والعرض معًا (بحث ثنائي، لأن عدد
         // أسطر التواقيت يقفز مع الحجم فلا تكفي نسبة واحدة)،
         // بهامش أمان صغير حتى لا يُقصّ شيء على الهاتف
-        double lo=1.0,hi=1.6;
+        double lo=1.0,hi=1.8;
         for(int i=0;i<24;i++){
             double mid=(lo+hi)/2;
-            boolean fits=roundedSum(size,en,w,mid)*lineFactor(en)<=availH*0.99
+            boolean fits=roundedSum(size,en,w,mid)*lineFactor(size,en)<=availH*0.99
                 &&clockRowW*mid<=availW
-                &&lineSp(size,NEXT)*11.0*mid<=availW
-                &&lineSp(size,HIJRI)*12.0*mid<=availW;
+                &&lineSp(size,NEXT)*10.0*mid<=availW
+                &&lineSp(size,HIJRI)*11.0*mid<=availW;
             if(fits) lo=mid; else hi=mid;
         }
         return lo;
@@ -142,12 +151,12 @@ public final class WidgetSize {
     /** الارتفاع التقديري للمحتوى بعد التصغير، للاختبار */
     public static double contentHeightDp(int size,boolean en,int w,int h){
         double sc=fitScale(size,en,w,h);
-        return roundedSum(size,en,w,sc)*lineFactor(en)+paddingDp(size);
+        return roundedSum(size,en,w,sc)*lineFactor(size,en)+paddingDp(size);
     }
     /** حرف ص/م أو AM/PM جانب العدّاد، يصغر معه في الإنجليزية بالنسبة نفسها */
     public static int amPmSp(int size,boolean en){
-        if(size==SMALL) return en?13:16;
-        if(size==MEDIUM) return en?16:21;
-        return en?18:24;
+        if(size==SMALL) return en?15:18;
+        if(size==MEDIUM) return en?18:24;
+        return en?21:28;
     }
 }

@@ -36,8 +36,8 @@ public class PrayerWidget extends AppWidgetProvider {
         // الحجم بدرجات أدق دون إيقاظ التطبيق، وكلها بكل الأسطر
         if(Build.VERSION.SDK_INT>=31){
             Map<SizeF,RemoteViews> views=new LinkedHashMap<>();
-            int[] widths={170,320};
-            int[] heights={50,75,100,130,165,210,280,380};
+            int[] widths={170,250,320};
+            int[] heights={50,70,85,110,140,175,220,280,380};
             for(int ww:widths) for(int hh:heights)
                 views.put(new SizeF(ww,hh),buildViewsFor(ctx,ww,hh));
             return new RemoteViews(views);
