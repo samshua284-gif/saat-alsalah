@@ -16,14 +16,14 @@ public class WidgetClockColorTest {
     }
     public static void main(String[] a) throws Exception {
         String base=a.length>0?a[0]:".";
-        int C=Themes.CLOCK_LIGHT_PEACH, Y=Themes.CLOCK_CREAM_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
-        // القيم نفسها: الخوخي الفاتح FFC9A3 (1.49 بديلًا عن البني الفاتح)، والأصفر الكريمي والأزرق الفاتح كما كانا
-        eq("light peach value",C,0xFFFFC9A3);
+        int C=Themes.CLOCK_PICTURE_MIDDLE, Y=Themes.CLOCK_CREAM_YELLOW, B=Themes.CLOCK_LIGHT_BLUE;
+        // القيم نفسها: لون صورة Hilal الأوسط D0B09A (1.51 بديلًا عن الخوخي الفاتح)، والأصفر الكريمي والأزرق الفاتح كما كانا
+        eq("picture middle value",C,0xFFD0B09A);
         eq("cream yellow value",Y,0xFFDCC791);
         eq("light blue value",B,0xFFADD8E6);
         // 1.50: علامة العدّاد وحدها بيضاء باللغتين
         eq("clock marker white value",Themes.CLOCK_MARKER_WHITE,0xFFFFFFFF);
-        // التناوب كل ربع ساعة: خوخي فاتح ← أصفر كريمي ← أزرق فاتح ← خوخي فاتح
+        // التناوب كل ربع ساعة: لون الصورة الأوسط ← أصفر كريمي ← أزرق فاتح ← لون الصورة الأوسط
         eq("00:00 light peach",Themes.clockColorAtMinuteOfDay(0),C);
         eq("00:14 light peach",Themes.clockColorAtMinuteOfDay(14),C);
         eq("00:15 cream yellow",Themes.clockColorAtMinuteOfDay(15),Y);
@@ -68,7 +68,7 @@ public class WidgetClockColorTest {
         is("city no pin",main.contains("cityTv.setText(Lang.city(prefs.city,en));"),true);
         is("city pin gone",main.contains("cityTv.setText(\"📍"),false);
         // التخطيطات الثلاثة: الساعة أولًا في صف RTL فيقع الحرف يسار التوقيت،
-        // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي خوخي فاتح
+        // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي لون الصورة الأوسط
         // وعلامتها الابتدائية بيضاء وحدها (1.50)
         for(String name:new String[]{"widget.xml","widget_medium.xml","widget_small.xml"}){
             String layout=Files.readString(Path.of(base+"/res/layout/"+name));
@@ -84,7 +84,7 @@ public class WidgetClockColorTest {
             is(name+" 12h always",!layout.contains("TextClock")
                 &&!layout.contains("format12Hour"),true);
             is(name+" no 24h format",layout.contains("HH:mm"),false);
-            is(name+" light peach initial",layout.contains("android:textColor=\"#FFC9A3\""),true);
+            is(name+" picture middle initial",layout.contains("android:textColor=\"#D0B09A\""),true);
             is(name+" marker white initial",layout.contains(
                 "android:layout_marginStart=\"6dp\" android:textColor=\"#FFFFFF\""),true);
             is(name+" no light brown",layout.toUpperCase().contains("#D2A679"),false);

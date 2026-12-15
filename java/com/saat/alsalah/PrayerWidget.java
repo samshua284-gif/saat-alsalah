@@ -55,7 +55,7 @@ public class PrayerWidget extends AppWidgetProvider {
             Math.round(rootPad[0]*density),Math.round(rootPad[1]*density),
             Math.round(rootPad[2]*density),Math.round(rootPad[3]*density));
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
-        // لون الساعة يتناوب كل ١٥ دقيقة: خوخي فاتح ← أصفر كريمي
+        // لون الساعة يتناوب كل ١٥ دقيقة: لون الصورة الأوسط ← أصفر كريمي
         // ← أزرق فاتح، وعلامة العدّاد وحدها بيضاء (1.50)
         int minuteOfDay=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
         int clockColor=Themes.clockColorAtMinuteOfDay(minuteOfDay);
