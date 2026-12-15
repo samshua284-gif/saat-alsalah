@@ -314,6 +314,14 @@ public class LanguageTest {
             ||settings.contains("#4A2E14"),false);
         is("ampm snow white",main.contains("SNOW_WHITE=0xFFFFFAFA")
             &&main.contains("new ForegroundColorSpan(SNOW_WHITE)"),true);
+        // 1.36: التوقيت العلوي بالبني الفاتح والهجري بالأبيض الثلجي في
+        // كل السمات (تجاوز بعد حلقة ألوان السمة)، وحرف «ص»/«م» مرفوع
+        // قليلًا ليوازي التوقيت
+        is("panel clock light brown",main.contains("CLOCK_LIGHT_BROWN=0xFFD2A679")
+            &&main.contains("clockTv.setTextColor(CLOCK_LIGHT_BROWN)"),true);
+        is("hijri snow white",main.contains("hijriTv.setTextColor(SNOW_WHITE)"),true);
+        is("marker raised",main.contains("new RaiseSpan()")
+            &&main.contains("p.baselineShift-=(int)(p.getTextSize()*0.22f)"),true);
         // 1.15: عدّاد ساعة الودجت يُضبط حجمه صراحة كل تحديث، أصغر إنجليزيًا
         is("widget clock size set",widget.contains(
             "rv.setTextViewTextSize(R.id.wClock,TypedValue.COMPLEX_UNIT_SP,")

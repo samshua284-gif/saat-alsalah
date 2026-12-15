@@ -9,6 +9,7 @@ import android.os.*;
 import android.util.TypedValue;
 import android.text.*;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.MetricAffectingSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.*;
 import android.widget.*;
@@ -17,6 +18,8 @@ import java.util.*;
 public class MainActivity extends Activity {
     /** الأبيض الثلجي لحرفَي «ص»/«م» في لوحة التطبيق (1.15؛ الإنجليزية ٢٤ ساعة بلا حرف في 1.17) */
     static final int SNOW_WHITE=0xFFFFFAFA;
+    /** البني الفاتح لشاشة عرض التوقيت الحقيقي العلوي في كل السمات (1.36) */
+    static final int CLOCK_LIGHT_BROWN=0xFFD2A679;
     /** أصفر كتابة الإعدادات بدل البني الفاتح (1.16) */
     static final String SETTINGS_YELLOW="#FFD400";
     private Prefs prefs;
@@ -204,7 +207,18 @@ public class MainActivity extends Activity {
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(SNOW_WHITE),p[0].length()+1,s.length(),
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        // 1.36: حرف «ص»/«م» مرتفع قليلًا ليوازي التوقيت لا أسفله
+        s.setSpan(new RaiseSpan(),p[0].length()+1,s.length(),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return s;
+    }
+    /** يرفع الحرف قليلًا عن خط الأساس ليوازي أرقام التوقيت (1.36) */
+    private static final class RaiseSpan extends MetricAffectingSpan {
+        @Override public void updateMeasureState(TextPaint p){ shift(p); }
+        @Override public void updateDrawState(TextPaint p){ shift(p); }
+        private void shift(TextPaint p){
+            p.baselineShift-=(int)(p.getTextSize()*0.22f);
+        }
     }
     private void toggleAdhan(){
         prefs.adhan=!prefs.adhan; prefs.save();
@@ -537,6 +551,10 @@ public class MainActivity extends Activity {
             bg.setStroke(dp(1),th.ledStroke);
             t.setBackground(bg);
         }
+        // 1.36: شاشة التوقيت العلوي بالبني الفاتح وشاشة التاريخ الهجري
+        // بالأبيض الثلجي في كل السمات الأربع، فوق لون السمة العام
+        if(clockTv!=null) clockTv.setTextColor(CLOCK_LIGHT_BROWN);
+        if(hijriTv!=null) hijriTv.setTextColor(SNOW_WHITE);
     }
     private void paintSquares(View[] sq){
         for(int i=0;i<sq.length;i++){
