@@ -54,12 +54,24 @@ public final class WidgetSize {
     // يكفي وقُصّ أسفلها. للعربية معامل متحفظ 1.62، وتقريب
     // أحجامها لأسفل لا لأقرب عدد حتى لا يفيض مجموعها بعد التقريب.
     static double lineFactor(boolean en){ return en?1.22:1.62; }
-    /** أسطر تواقيت اليوم عند التفافها في العرض الفعلي */
+    /** أسطر تواقيت اليوم عند التفافها في العرض الفعلي:
+     *  1.28 كل صلاة وحدة لا تنفصل، فيُحسب الالتفاف بتعبئة
+     *  الوحدات الست لا بسيلان النص، حتى لا يزيد سطر غير محسوب
+     *  فيُقصّ أسفل الودجت عند التصغير */
     public static int timesLines(int size,boolean en,int w,double scale){
         double availW=Math.max(40,w-paddingDp(size));
         double font=timesSp(size,en,scale);
-        double textW=(en?95:93)*(en?0.54:0.48)*font;
-        return Math.max(1,Math.min(6,(int)Math.ceil(textW/availW)));
+        double charW=(en?0.54:0.48)*font;
+        int[] units=en?new int[]{13,16,14,12,16,13}
+                       :new int[]{13,14,13,13,14,14};
+        int lines=1; double lineW=0;
+        for(int u:units){
+            double unitW=u*charW;
+            double sep=lineW>0?1.5*charW:0;
+            if(lineW>0&&lineW+sep+unitW>availW){ lines++; lineW=unitW; }
+            else lineW+=sep+unitW;
+        }
+        return Math.max(1,Math.min(6,lines));
     }
     private static double nominalSum(int size,boolean en,int w,double scale){
         return Math.max(clockSp(size,en),amPmSp(size,en))

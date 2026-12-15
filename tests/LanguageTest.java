@@ -305,6 +305,24 @@ public class LanguageTest {
             &&WidgetSize.clockSp(WidgetSize.SMALL,true)<WidgetSize.clockSp(WidgetSize.SMALL,false),true);
         String enStrings=Files.readString(Path.of(base+"/res/values-en/strings.xml"));
         is("english app name",enStrings.contains("Prayer Clock"),true);
+        // 1.28: سطر تواقيت الودجت وحدات لا تنفصل باللغتين:
+        // لا مسافة عادية داخل وحدة الصلاة، والكسر بين الوحدات فقط،
+        // فلا ينزل حرف «م» بجانب العصر سطرًا وحده (لقطة Hilal)
+        double[] day={5.37,6.7,12.17,15.2,17.55,18.8};
+        String arLine=Lang.timesLine(day,false);
+        String enLine=Lang.timesLine(day,true);
+        is("times line ar asr unit",arLine.contains(
+            "العصر\u00A0٣:١٢\u00A0م"),true);
+        is("times line en asr unit",enLine.contains(
+            "Asr\u00A015:12\u00A0PM"),true);
+        is("times line six units both",
+            arLine.split("   ").length==6&&enLine.split("   ").length==6,true);
+        boolean noBreakInside=true;
+        for(String u:arLine.split("   ")) if(u.contains(" ")) noBreakInside=false;
+        for(String u:enLine.split("   ")) if(u.contains(" ")) noBreakInside=false;
+        is("times line no break inside unit",noBreakInside,true);
+        is("widget uses times line",widget.contains(
+            "rv.setTextViewText(R.id.wTimes,Lang.timesLine(t,en));"),true);
         System.out.println("LanguageTest pass="+pass+" fail="+fail);
         if(fail>0) System.exit(1);
     }

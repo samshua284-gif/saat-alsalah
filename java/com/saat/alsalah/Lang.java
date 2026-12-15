@@ -226,6 +226,19 @@ public final class Lang {
     /** التوقيت وحرف الصباح/المساء منفصلين: اللوحة ترسم الحرف
      *  أصغر جانب التوقيت على سطر واحد بالأبيض الثلجي باللغتين،
      *  يمينًا في الإنجليزية ويسارًا في العربية باتجاه العرض */
+    /** سطر تواقيت اليوم في الودجت (1.28): كل صلاة وتوقيتها
+     *  وحرفها وحدة لا تنفصل عند الالتفاف — مسافات غير قابلة
+     *  للكسر داخل الوحدة، والكسر بين الوحدات فقط؛ كان حرف «م»
+     *  بجانب العصر ينفصل وينزل سطرًا وحده في لقطة Hilal */
+    public static String timesLine(double[] t,boolean en){
+        StringBuilder sb=new StringBuilder();
+        for(int i=0;i<6;i++){
+            if(i>0)sb.append("   ");
+            String[] p=fmtTimeParts(t[i],en);
+            sb.append(prayerName(i,en)).append('\u00A0').append(p[0]);
+            if(!p[1].isEmpty())sb.append('\u00A0').append(p[1]);
+        }
+        return sb.toString(); }
     public static String[] fmtTimeParts(double hours,boolean en){
         int total=(int)Math.round(hours*60);
         total=((total%1440)+1440)%1440;

@@ -90,12 +90,9 @@ public class PrayerWidget extends AppWidgetProvider {
             Lang.prayerName(idx,en),Lang.fmtTime(hourOf(next[1]),en),en));
         rv.setTextViewText(R.id.wCountdown,
             Lang.widgetRemaining(Prefs.remaining(next[1]-now,en),en));
-        StringBuilder sb=new StringBuilder();
-        for(int i=0;i<6;i++){
-            if(i>0)sb.append("   ");
-            sb.append(Lang.prayerName(i,en)).append(" ").append(Lang.fmtTime(t[i],en));
-        }
-        rv.setTextViewText(R.id.wTimes,sb.toString());
+        // 1.28: كل صلاة وتوقيتها وحرفها وحدة لا تنفصل عند
+        // الالتفاف، فلا ينزل حرف «م» بجانب العصر سطرًا وحده
+        rv.setTextViewText(R.id.wTimes,Lang.timesLine(t,en));
         Intent open=new Intent(ctx,MainActivity.class);
         rv.setOnClickPendingIntent(R.id.wRoot,PendingIntent.getActivity(ctx,0,open,
             PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
