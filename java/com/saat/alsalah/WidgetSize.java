@@ -45,6 +45,22 @@ public final class WidgetSize {
         return scaledSp(nominal,scale,false);
     }
     static int paddingDp(int size){ return size==SMALL?8:size==MEDIUM?12:24; }
+    // 1.45: في حجم لقطة Hilal الكبير حروف آخر سطر عربي
+    // لا تظهر كاملة عند الحافة السفلية، وحلّه الرفع للأعلى
+    // قليلًا فقط في العربي. يُنقل جزء من الحشو العلوي إلى
+    // السفلي فيرتفع المحتوى العربي وحده (الكبير 6dp
+    // والمتوسط 3 والصغير 2) مع بقاء مجموع الحشو كما هو،
+    // فلا تتغير ملاءمة الخطوط ولا الإنجليزية أبدًا
+    public static int[] rootPaddingDp(int size,boolean en){
+        int side=size==SMALL?4:size==MEDIUM?6:12;
+        int top=size==SMALL?2:size==MEDIUM?4:8;
+        int bottom=size==SMALL?6:size==MEDIUM?8:16;
+        if(!en){
+            int raise=size==SMALL?2:size==MEDIUM?3:6;
+            top-=raise; bottom+=raise;
+        }
+        return new int[]{side,top,side,bottom};
+    }
     /** لا سطر يُخفى أبدًا (1.25 بطلب Hilal) */
     public static boolean showCountdown(int size,int w,int h){ return true; }
     // 1.26: نجح التصغير في الإنجليزية ولم يظهر كاملًا في العربية

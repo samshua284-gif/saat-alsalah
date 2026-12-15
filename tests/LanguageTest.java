@@ -247,6 +247,11 @@ public class LanguageTest {
             countdownBg.contains("#2EFFFFFF")
             &&countdownBg.contains("#59FFFFFF")
             &&countdownBg.contains("android:radius=\"3dp\""),true);
+        // 1.45: الرفع للأعلى قليلًا فقط في العربي حتى تظهر
+        // حروف آخر سطر كاملة، والإنجليزي كما هو
+        is("arabic content raised 1.45",widget.contains(
+            "WidgetSize.rootPaddingDp(size,en)")
+            &&widget.contains("rv.setViewPadding(R.id.wRoot,"),true);
         // 1.22: صف العدّاد باتجاه لغة العرض فتقع AM/PM يمين
         // العدّاد الإنجليزي (LTR) و«ص»/«م» يسار العربي (RTL)،
         // والعدّاد قبل الحرف في التخطيطات الثلاثة

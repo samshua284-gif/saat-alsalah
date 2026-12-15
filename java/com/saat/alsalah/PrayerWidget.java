@@ -47,6 +47,13 @@ public class PrayerWidget extends AppWidgetProvider {
         // فتقع «ص»/«م» يسار العدّاد كما هي
         rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
+        // 1.45: الرفع للأعلى قليلًا فقط في العربي حتى تظهر
+        // حروف آخر سطر كاملة، والإنجليزي كما هو (WidgetSize)
+        int[] rootPad=WidgetSize.rootPaddingDp(size,en);
+        float density=ctx.getResources().getDisplayMetrics().density;
+        rv.setViewPadding(R.id.wRoot,
+            Math.round(rootPad[0]*density),Math.round(rootPad[1]*density),
+            Math.round(rootPad[2]*density),Math.round(rootPad[3]*density));
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
         // لون الساعة يتناوب كل ١٥ دقيقة: ذهبي ← أصفر كريمي ← أزرق فاتح،
         // وحرف الصباح/المساء جانب التوقيت بلون الساعة نفسه

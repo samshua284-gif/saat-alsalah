@@ -156,6 +156,24 @@ public class WidgetSizeTest {
                     System.out.println("FAIL 1.44 rect width "+w+"x"+h
                         +" en="+en+" rect="+rectW+" avail="+availW);}
             }
+        // 1.45: الرفع للأعلى قليلًا فقط في العربي حتى تظهر
+        // حروف آخر سطر كاملة: الحشو العلوي العربي أصغر
+        // والسفلي أكبر بمقدار الرفع، والمجموع ثابت فلا
+        // تتغير الملاءمة، والإنجليزي على حشو التخطيطات
+        int[][] arPad={{4,0,4,8},{6,1,6,11},{12,2,12,22}};
+        int[][] enPad={{4,2,4,6},{6,4,6,8},{12,8,12,16}};
+        for(int size=0;size<3;size++){
+            if(java.util.Arrays.equals(
+                WidgetSize.rootPaddingDp(size,false),arPad[size])) pass++;
+            else {fail++;System.out.println("FAIL 1.45 ar root padding size="+size);}
+            if(java.util.Arrays.equals(
+                WidgetSize.rootPaddingDp(size,true),enPad[size])) pass++;
+            else {fail++;System.out.println("FAIL 1.45 en root padding size="+size);}
+            int[] ap=WidgetSize.rootPaddingDp(size,false);
+            int[] ep=WidgetSize.rootPaddingDp(size,true);
+            if(ap[1]+ap[3]==ep[1]+ep[3]&&ap[0]==ep[0]&&ap[2]==ep[2]) pass++;
+            else {fail++;System.out.println("FAIL 1.45 padding total size="+size);}
+        }
         // مسح أحجام كثيرة باللغتين، ومع حجم خط نظام أكبر
         // (fontScale 1.15 و1.3: الملاءمة على الأبعاد الفعّالة
         // كما في PrayerWidget، والمحتوى المرسوم لا يفيض)
