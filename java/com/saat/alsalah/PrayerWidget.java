@@ -48,7 +48,7 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
-        // لون الساعة يتناوب كل ١٥ دقيقة: نحاسي ← أصفر كريمي ← أزرق فاتح،
+        // لون الساعة يتناوب كل ١٥ دقيقة: ذهبي ← أصفر كريمي ← أزرق فاتح،
         // وحرف الصباح/المساء جانب التوقيت بلون الساعة نفسه
         int minuteOfDay=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
         int clockColor=Themes.clockColorAtMinuteOfDay(minuteOfDay);
