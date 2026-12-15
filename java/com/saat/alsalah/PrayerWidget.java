@@ -40,14 +40,14 @@ public class PrayerWidget extends AppWidgetProvider {
         // السمة المختارة تنعكس في الودجت: خلفيته وألوان نصوصه
         Themes th=Themes.of(p.theme);
         boolean en=Lang.isEn(p.lang);
-        // اتجاه الودجت بلغة العرض، وصفّ العدّاد RTL دائمًا فيقع
-        // الحرف يسار الساعة باللغتين: «ص»/«م» عربيًا وAM/PM
-        // إنجليزيًا يسار العدّاد (1.21 بطلب Hilal)
+        // اتجاه الودجت وصفّ عدّاده بلغة العرض: إنجليزيًا LTR
+        // فتقع AM/PM يمين العدّاد (1.22 بطلب Hilal)، وعربيًا RTL
+        // فتقع «ص»/«م» يسار العدّاد كما هي
         rv.setInt(R.id.wRoot,"setLayoutDirection",en?0:1);
-        rv.setInt(R.id.wClockRow,"setLayoutDirection",1);
+        rv.setInt(R.id.wClockRow,"setLayoutDirection",en?0:1);
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
         // لون الساعة يتناوب كل ١٥ دقيقة: نحاسي ← أصفر كريمي ← أزرق فاتح،
-        // وحرف «ص» صباحًا أو «م» مساءً يمين التوقيت بلون الساعة نفسه
+        // وحرف الصباح/المساء جانب التوقيت بلون الساعة نفسه
         int minuteOfDay=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
         int clockColor=Themes.clockColorAtMinuteOfDay(minuteOfDay);
         // العدّاد نص يُكتب كل دقيقة بأرقام لغة العرض، لا TextClock
@@ -61,7 +61,8 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setTextViewTextSize(R.id.wAmPm,TypedValue.COMPLEX_UNIT_SP,
             WidgetSize.amPmSp(size,en));
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
-        // 1.19: AM/PM ظاهرة في الودجت بالإنجليزية و«ص»/«م» بالعربية
+        // 1.22: AM/PM ظاهرة يمين عدّاد الودجت بالإنجليزية
+        // و«ص»/«م» يساره بالعربية
         rv.setViewVisibility(R.id.wAmPm,View.VISIBLE);
         rv.setTextColor(R.id.wAmPm,clockColor);
         rv.setTextColor(R.id.wHijri,th.wHijri);
