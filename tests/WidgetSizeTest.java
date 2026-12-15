@@ -93,18 +93,18 @@ public class WidgetSizeTest {
         eq("times nominal medium 1.27",WidgetSize.lineSp(WidgetSize.MEDIUM,WidgetSize.TIMES),12);
         eq("times nominal large 1.27",WidgetSize.lineSp(WidgetSize.LARGE,WidgetSize.TIMES),13);
         // في حجم لقطة Hilal المصغّر: العربية على سطر واحد،
-        // و1.32 بهامش الأمان صار آخر سطر عربيًا 5 وإنجليزيًا 8
-        // حتى لا يُقصّ شيء عند الحجم المتوسط العريض
-        eq("times ar screenshot 1.32",WidgetSize.timesSp(WidgetSize.SMALL,false,
-            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),5);
+        // و1.42 بمعايرة المعامل المقاس صار آخر سطر عربيًا 6
+        // وإنجليزيًا 9 بلا قص عند الحجم المتوسط العريض
+        eq("times ar screenshot 1.42",WidgetSize.timesSp(WidgetSize.SMALL,false,
+            WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),6);
         eq("times ar screenshot one line 1.27",
             WidgetSize.timesLines(WidgetSize.SMALL,false,320,
             WidgetSize.fitScale(WidgetSize.SMALL,false,320,85)),1);
-        eq("times en screenshot 1.32",WidgetSize.timesSp(WidgetSize.SMALL,true,
-            WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),8);
+        eq("times en screenshot 1.42",WidgetSize.timesSp(WidgetSize.SMALL,true,
+            WidgetSize.fitScale(WidgetSize.SMALL,true,320,85)),9);
         // وفي الكبير الطويل يكبر آخر سطر مع بقية الأسطر (1.29)
-        eq("times ar large full 1.32",WidgetSize.timesSp(WidgetSize.LARGE,false,
-            WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),12);
+        eq("times ar large full 1.42",WidgetSize.timesSp(WidgetSize.LARGE,false,
+            WidgetSize.fitScale(WidgetSize.LARGE,false,320,220)),14);
         eq("times en large full 1.29",WidgetSize.timesSp(WidgetSize.LARGE,true,
             WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),17);
         eq("times en medium full 1.27",WidgetSize.timesSp(WidgetSize.MEDIUM,true,
@@ -118,6 +118,23 @@ public class WidgetSizeTest {
             if(ch<=d[1]-6) pass++; else {fail++;
                 System.out.println("FAIL 1.32 headroom "+d[0]+"x"+d[1]+" en="+en+" content="+ch);}
         }
+        // 1.42: في مستوى حجم لقطة Hilal الكبير (~220x210)
+        // فراغ واسع حول كلمات صغيرة؛ بمعايرة معامل ارتفاع
+        // السطر وعرض الحرف العربي على المقاس في اللقطة تكبر
+        // الكلمات والأرقام لتملأ الفراغ باللغتين بلا قص:
+        // المحتوى يملأ أكثر من 85% من الارتفاع ولا يتجاوزه،
+        // والعدّاد العربي 39 بدل نحو 32 قبل المعايرة
+        for(boolean en:new boolean[]{false,true}){
+            double ch=WidgetSize.contentHeightDp(WidgetSize.LARGE,en,220,210);
+            if(ch<=210&&ch>=178) pass++; else {fail++;
+                System.out.println("FAIL 1.42 screenshot fills en="+en+" content="+ch);}
+        }
+        eq("clock ar screenshot 1.42",WidgetSize.scaledSp(
+            WidgetSize.clockSp(WidgetSize.LARGE,false),
+            WidgetSize.fitScale(WidgetSize.LARGE,false,220,210),false),39);
+        eq("times ar screenshot lines 1.42",WidgetSize.timesLines(
+            WidgetSize.LARGE,false,220,
+            WidgetSize.fitScale(WidgetSize.LARGE,false,220,210)),2);
         // مسح أحجام كثيرة باللغتين، ومع حجم خط نظام أكبر
         // (fontScale 1.15 و1.3: الملاءمة على الأبعاد الفعّالة
         // كما في PrayerWidget، والمحتوى المرسوم لا يفيض)
