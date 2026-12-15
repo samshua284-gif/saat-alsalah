@@ -105,6 +105,26 @@ public class WidgetSizeTest {
             WidgetSize.fitScale(WidgetSize.LARGE,true,320,220)),17);
         eq("times en medium full 1.27",WidgetSize.timesSp(WidgetSize.MEDIUM,true,
             WidgetSize.fitScale(WidgetSize.MEDIUM,true,320,140)),12);
+        // 1.30: مدى الحجم أوسع (40×40 إلى 600×600) وكل الأسطر
+        // تلائم أي حجم بينهما بلا قص: مسح ارتفاعات وعروض كثيرة
+        eq("min resize w 1.30",WidgetSize.MIN_RESIZE_W,40);
+        eq("min resize h 1.30",WidgetSize.MIN_RESIZE_H,40);
+        eq("max resize w 1.30",WidgetSize.MAX_RESIZE_W,600);
+        eq("max resize h 1.30",WidgetSize.MAX_RESIZE_H,600);
+        for(int w:new int[]{120,170,250,320,400})
+          for(int h=50;h<=400;h+=25) for(boolean en:new boolean[]{false,true}){
+            int size=WidgetSize.layoutFor(w,h);
+            double ch=WidgetSize.contentHeightDp(size,en,w,h);
+            if(ch<=h+2) pass++; else {fail++;
+                System.out.println("FAIL sweep "+w+"x"+h+" en="+en+" content="+ch);}
+          }
+        // ولا فراغ سفلي زائد في الأحجام الطويلة باللغتين
+        for(int h:new int[]{210,280,380}) for(boolean en:new boolean[]{false,true}){
+            int size=WidgetSize.layoutFor(320,h);
+            double ch=WidgetSize.contentHeightDp(size,en,320,h);
+            if(ch>=h*0.82) pass++; else {fail++;
+                System.out.println("FAIL sweep fills 320x"+h+" en="+en+" content="+ch);}
+        }
         System.out.println("WidgetSizeTest PASS="+pass+" FAIL="+fail);
         if(fail>0) System.exit(1);
     }

@@ -2,10 +2,14 @@ package com.saat.alsalah;
 import android.app.PendingIntent;
 import android.appwidget.*;
 import android.content.*;
+import android.os.Build;
+import android.util.SizeF;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class PrayerWidget extends AppWidgetProvider {
     @Override public void onUpdate(Context ctx,AppWidgetManager mgr,int[] ids){
@@ -25,14 +29,28 @@ public class PrayerWidget extends AppWidgetProvider {
         for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
     }
     static RemoteViews buildViews(Context ctx,android.os.Bundle options){
+        int w=options!=null?options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250):250;
+        int h=options!=null?options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150):150;
+        // 1.30: على أندرويد 12+ تُسلَّم تخطيطات دقيقة لأحجام
+        // كثيرة بين أصغر حد وأكبره، فيبدّلها المشغّل أثناء سحب
+        // الحجم بدرجات أدق دون إيقاظ التطبيق، وكلها بكل الأسطر
+        if(Build.VERSION.SDK_INT>=31){
+            Map<SizeF,RemoteViews> views=new LinkedHashMap<>();
+            int[] widths={170,320};
+            int[] heights={50,75,100,130,165,210,280,380};
+            for(int ww:widths) for(int hh:heights)
+                views.put(new SizeF(ww,hh),buildViewsFor(ctx,ww,hh));
+            return new RemoteViews(views);
+        }
+        return buildViewsFor(ctx,w,h);
+    }
+    static RemoteViews buildViewsFor(Context ctx,int w,int h){
         Prefs p=new Prefs(ctx);
         long now=System.currentTimeMillis();
         Calendar cal=Calendar.getInstance();
         double[] t=p.timesFor(cal);
         long[] next=p.nextPrayer(now);
         int idx=(int)next[0];
-        int w=options!=null?options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250):250;
-        int h=options!=null?options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150):150;
         int size=WidgetSize.layoutFor(w,h);
         int layout=size==WidgetSize.SMALL?R.layout.widget_small
             :size==WidgetSize.MEDIUM?R.layout.widget_medium:R.layout.widget;

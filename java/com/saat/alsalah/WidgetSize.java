@@ -3,6 +3,13 @@ package com.saat.alsalah;
 /** اختيار تخطيط الودجت بحسب حجمه الفعلي على الشاشة الرئيسية. */
 public final class WidgetSize {
     public static final int SMALL=0, MEDIUM=1, LARGE=2;
+    // 1.30: مدى تغيير حجم الودجت أوسع بطلب Hilal (كان لا يجد
+    // إلا حجمان الصغير والكبير): أصغر حد 40×40 وأكبر حد
+    // 600×600 في widget_info، وكل الأسطر تلائم أي حجم بينهما
+    // بلا قص ولا فراغ؛ درجات السحب نفسها يفرضها مشغّل
+    // الشاشة الرئيسية بشبكته فلا يملك التطبيق تصغيرها
+    public static final int MIN_RESIZE_W=40,MIN_RESIZE_H=40;
+    public static final int MAX_RESIZE_W=600,MAX_RESIZE_H=600;
     private WidgetSize(){}
     public static int layoutFor(int minWidthDp,int minHeightDp){
         if(minHeightDp<100||minWidthDp<170) return SMALL;
@@ -41,7 +48,7 @@ public final class WidgetSize {
         int nominal=lineSp(size,TIMES);
         // 1.29: عند تكبير الخطوط لملء ودجت طويل يكبر آخر سطر
         // معها أيضًا، لا يبقى على الاسمي فيبقى الفراغ أسفله
-        if(en) return Math.max(5,(int)Math.ceil(nominal*scale));
+        if(en) return Math.max(3,(int)Math.ceil(nominal*scale));
         return scaledSp(nominal,scale,false);
     }
     static int paddingDp(int size){ return size==SMALL?8:size==MEDIUM?12:24; }
@@ -129,7 +136,7 @@ public final class WidgetSize {
         return scaledSp(nominal,scale,true);
     }
     public static int scaledSp(int nominal,double scale,boolean en){
-        if(en) return Math.max(5,(int)Math.round(nominal*scale));
+        if(en) return Math.max(3,(int)Math.round(nominal*scale));
         return Math.max(3,(int)Math.floor(nominal*scale));
     }
     /** الارتفاع التقديري للمحتوى بعد التصغير، للاختبار */
