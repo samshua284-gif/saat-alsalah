@@ -250,7 +250,8 @@ public class LanguageTest {
         // بالعربية، ولوحة التوقيت ترسم الحرف أصغر جانبه بالأبيض الثلجي
         is("widget marker visible",widget.contains(
             "rv.setViewVisibility(R.id.wAmPm,View.VISIBLE);"),true);
-        is("widget marker not gone",widget.contains("View.GONE"),false);
+        // 1.24: GONE لسطر المتبقي وحده في أصغر الأحجام، لا لحرف AM/PM
+        is("widget marker not gone",widget.contains("R.id.wAmPm,View.GONE"),false);
         is("panel small ampm",main.contains("new RelativeSizeSpan(0.55f)")
             &&main.contains("Lang.fmtTimeParts(hours,en)"),true);
         is("panel time single line",main.contains("timeTvs[i].setSingleLine(true);"),true);
