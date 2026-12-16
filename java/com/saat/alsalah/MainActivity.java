@@ -13,6 +13,8 @@ import android.text.style.MetricAffectingSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.*;
 import android.widget.*;
+import java.io.*;
+import java.net.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
@@ -153,6 +155,13 @@ public class MainActivity extends Activity {
         AlarmReceiver.scheduleAdhan(this);
         PrayerWidget.updateAll(this);
         LocationReceiver.register(this);
+        // 1.55: اسم عام محفوظ («موقعي») لإحداثيات بلد آخر أُدخلت قبل هذه
+        // النسخة: محاولة ترميز عكسي واحدة عند الفتح فيظهر اسم الموقع
+        // دون إعادة إدخال، وإن فشلت بقي الاسم العام بلا اختراع
+        if(ReverseName.isGeneric(prefs.city)
+                &&ReverseName.isGeneric(CityName.manualName(prefs.lat,prefs.lng)))
+            refineCityName(prefs.lat,prefs.lng,
+                prefs.city!=null&&prefs.city.endsWith("(GPS)"));
     }
     @Override protected void onResume(){ super.onResume(); prefs=new Prefs(this); handler.post(ticker); }
     @Override protected void onPause(){ super.onPause(); handler.removeCallbacks(ticker);
@@ -363,8 +372,9 @@ public class MainActivity extends Activity {
                     // الإحداثيات تُحفظ float فتُقارن بها: مقارنة double الدقيقة
                     // كانت تمسح اسم المدينة إلى «موقعي» عند كل حفظ بعد تحديد
                     // الموقع. وإن تغيّرت يدويًا سُمّيت أقرب مدينة معروفة.
-                    if((float)la!=(float)prefs.lat||(float)ln!=(float)prefs.lng)
-                        prefs.city=CityName.manualName(la,ln);
+                    boolean changed=(float)la!=(float)prefs.lat
+                        ||(float)ln!=(float)prefs.lng;
+                    if(changed) prefs.city=CityName.manualName(la,ln);
                     prefs.lat=la; prefs.lng=ln;
                     prefs.method=methodSp.getSelectedItemPosition();
                     prefs.asrFactor=asrSp.getSelectedItemPosition()==1?2:1;
@@ -372,6 +382,12 @@ public class MainActivity extends Activity {
                     AlarmReceiver.scheduleAdhan(this);
                     PrayerWidget.updateAll(this);
                     refresh();
+                    // 1.55: إحداثيات يدوية لبلد آخر كانت تبقى «موقعي» لأن
+                    // التسمية من قائمة مدن عُمان وحدها؛ الترميز العكسي
+                    // أونلاين عند الإدخال يسمّي الموقع ويحفظه للوحة
+                    // والودجت دون اتصال بعدها، وبلا اختراع إن فشل
+                    if(changed||ReverseName.isGeneric(prefs.city))
+                        refineCityName(la,ln,false);
                 }catch(Exception e){
                     Toast.makeText(this,Lang.checkCoords(en),Toast.LENGTH_SHORT).show();
                 }
@@ -556,31 +572,67 @@ public class MainActivity extends Activity {
             Toast.LENGTH_LONG).show();
         refineCityName(prefs.lat,prefs.lng);
     }
-    /** اسم أدق من Geocoder الهاتف إن توفر (قد يحتاج شبكة)؛ يحدّث الاسم وحده
-     *  إن بقيت الإحداثيات كما هي، وإلا بقي اسم أقرب مدينة دون اتصال */
     private void refineCityName(final double lat,final double lng){
-        if(!Geocoder.isPresent()) return;
+        refineCityName(lat,lng,true);
+    }
+    /** اسم الموقع بالترميز العكسي أونلاين (1.55): Nominatim بلغة التطبيق
+     *  أولًا، وGeocoder الهاتف احتياطًا؛ يحدّث الاسم وحده إن بقيت
+     *  الإحداثيات كما هي ويحفظه فيعمل بعدها دون اتصال في اللوحة
+     *  والودجت. لاحقة (GPS) للقطة الموقع وحدها، لا للإدخال اليدوي.
+     *  إن فشل الكل بقي الاسم الحالي («موقعي» أو أقرب مدينة) بلا اختراع. */
+    private void refineCityName(final double lat,final double lng,
+            final boolean gpsSuffix){
+        final boolean enNow=en;
         new Thread(()->{
-            try{
-                java.util.List<Address> list=new Geocoder(this,new Locale(en?"en":"ar"))
-                    .getFromLocation(lat,lng,1);
-                if(list==null||list.isEmpty()) return;
-                Address a=list.get(0);
-                String name=a.getLocality();
-                if(name==null||name.trim().isEmpty()) name=a.getSubAdminArea();
-                if(name==null||name.trim().isEmpty()) return;
-                final String city=name.trim()+" (GPS)";
-                handler.post(()->{
-                    Prefs cur=new Prefs(this);
-                    // المحفوظ float والمقاس double: المقارنة الدقيقة كانت
-                    // تمنع اسم Geocoder الأدق من الوصول أبدًا
-                    if((float)cur.lat==(float)lat&&(float)cur.lng==(float)lng){
-                        cur.city=city; cur.save(); prefs=cur;
-                        PrayerWidget.updateAll(this); refresh();
+            String name=fetchReverseName(lat,lng,enNow);
+            if(name==null&&Geocoder.isPresent()){
+                try{
+                    java.util.List<Address> list=
+                        new Geocoder(this,new Locale(enNow?"en":"ar"))
+                            .getFromLocation(lat,lng,1);
+                    if(list!=null&&!list.isEmpty()){
+                        Address a=list.get(0);
+                        String place=a.getLocality();
+                        if(place==null||place.trim().isEmpty())
+                            place=a.getSubAdminArea();
+                        if(place==null||place.trim().isEmpty())
+                            place=a.getAdminArea();
+                        name=ReverseName.compose(place,a.getCountryName(),enNow);
                     }
-                });
-            }catch(Exception e){}
+                }catch(Exception e){}
+            }
+            if(name==null||name.trim().isEmpty()) return;
+            final String city=name.trim()+(gpsSuffix?" (GPS)":"");
+            handler.post(()->{
+                Prefs cur=new Prefs(this);
+                // المحفوظ float والمقاس double: المقارنة الدقيقة كانت
+                // تمنع اسم Geocoder الأدق من الوصول أبدًا
+                if((float)cur.lat==(float)lat&&(float)cur.lng==(float)lng){
+                    cur.city=city; cur.save(); prefs=cur;
+                    PrayerWidget.updateAll(this); refresh();
+                }
+            });
         }).start();
+    }
+    /** جلب اسم الموقع من Nominatim؛ null عند أي فشل */
+    private String fetchReverseName(double lat,double lng,boolean enNow){
+        HttpURLConnection c=null;
+        try{
+            c=(HttpURLConnection)new URL(
+                ReverseName.url(lat,lng,enNow)).openConnection();
+            c.setConnectTimeout(8000); c.setReadTimeout(8000);
+            c.setRequestProperty("User-Agent",
+                "SaatAlsalah/1.55 (free offline prayer clock)");
+            if(c.getResponseCode()!=200) return null;
+            StringBuilder sb=new StringBuilder();
+            try(BufferedReader r=new BufferedReader(new InputStreamReader(
+                    c.getInputStream(),"UTF-8"))){
+                String line;
+                while((line=r.readLine())!=null) sb.append(line);
+            }
+            return ReverseName.parse(sb.toString(),enNow);
+        }catch(Exception e){ return null; }
+        finally{ if(c!=null) c.disconnect(); }
     }
     /** السمة المختارة في لوحة التطبيق كلها */
     private void applyTheme(){
