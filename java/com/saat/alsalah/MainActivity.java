@@ -240,6 +240,24 @@ public class MainActivity extends Activity {
             :Lang.adhanOffToast(en),Toast.LENGTH_SHORT).show();
         refresh();
     }
+    /** مصفاة لصق الإحداثيات (1.54): الكتابة حرفًا حرفًا تمر كما هي،
+     *  أما النص الملصق دفعة واحدة فيُنظَّف: رقمان يوزَّعان على الحقلين
+     *  (الأول لخط العرض والثاني لخط الطول أيًّا كان الحقل الملصق فيه)،
+     *  ورقم واحد يدخل نظيفًا. */
+    private InputFilter pasteFilter(EditText self,EditText other,boolean selfIsLat){
+        return (source,start,end,dest,dstart,dend)->{
+            if(end-start<=1) return null;
+            String text=source.subSequence(start,end).toString();
+            String[] pair=CoordInput.pair(text);
+            if(pair!=null){
+                String otherText=selfIsLat?pair[1]:pair[0];
+                self.post(()->other.setText(otherText));
+                return selfIsLat?pair[0]:pair[1];
+            }
+            String single=CoordInput.single(text);
+            return single!=null?single:"";
+        };
+    }
     private void showSettings(){
         LinearLayout form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
@@ -249,6 +267,13 @@ public class MainActivity extends Activity {
         latEt.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
             |android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL|android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
         lngEt.setInputType(latEt.getInputType());
+        // 1.54: اللصق يعمل في الحقلين — لصق «خط العرض، خط الطول»
+        // في أي حقل يوزّع الرقمين على الحقلين، ولصق رقم واحد ينظّفه
+        // (أرقام عربية مشرقية وفواصل) بدل أن تحذفه مصفاة الأرقام.
+        latEt.setLongClickable(true); lngEt.setLongClickable(true);
+        latEt.setSelectAllOnFocus(true); lngEt.setSelectAllOnFocus(true);
+        latEt.setFilters(new InputFilter[]{pasteFilter(latEt,lngEt,true)});
+        lngEt.setFilters(new InputFilter[]{pasteFilter(lngEt,latEt,false)});
         Spinner methodSp=new Spinner(this);
         String[] mn=new String[PrayerCalc.METHODS.length];
         for(int i=0;i<mn.length;i++)mn[i]=Lang.methodName(i,en);
@@ -318,8 +343,19 @@ public class MainActivity extends Activity {
         form.addView(label(Lang.manualCoords(en))); form.addView(latEt); form.addView(lngEt);
         form.addView(label(Lang.methodLabel(en))); form.addView(methodSp);
         form.addView(label(Lang.asrLabel(en))); form.addView(asrSp);
+        // 1.54: نموذج الإعدادات في تمرير، فلا يختفي موضع الإحداثيات
+        // خلف الكيبورد الرقمي؛ وعند لمس حقل يُمرَّر إليه فوق الكيبورد.
+        ScrollView settingsScroll=new ScrollView(this);
+        settingsScroll.setFillViewport(true);
+        settingsScroll.addView(form);
+        for(EditText field:new EditText[]{latEt,lngEt})
+            field.setOnFocusChangeListener((v,has)->{
+                if(has) settingsScroll.postDelayed(()->
+                    settingsScroll.smoothScrollTo(0,
+                        Math.max(0,field.getTop()-dp(70))),350);
+            });
         AlertDialog settingsDialog=new AlertDialog.Builder(this)
-            .setTitle(Lang.settingsTitle(en)).setView(form)
+            .setTitle(Lang.settingsTitle(en)).setView(settingsScroll)
             .setPositiveButton(Lang.save(en),(d,w)->{
                 try{
                     double la=Double.parseDouble(latEt.getText().toString().trim());
@@ -340,6 +376,10 @@ public class MainActivity extends Activity {
                     Toast.makeText(this,Lang.checkCoords(en),Toast.LENGTH_SHORT).show();
                 }
             }).setNegativeButton(Lang.cancel(en),null).create();
+        // النافذة تنكمش مع الكيبورد بدل أن يغطيها (1.54)
+        if(settingsDialog.getWindow()!=null)
+            settingsDialog.getWindow().setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         settingsDialog.show();
         langSp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             @Override public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){
