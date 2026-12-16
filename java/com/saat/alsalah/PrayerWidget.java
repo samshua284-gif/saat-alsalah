@@ -56,7 +56,7 @@ public class PrayerWidget extends AppWidgetProvider {
             Math.round(rootPad[2]*density),Math.round(rootPad[3]*density));
         rv.setInt(R.id.wRoot,"setBackgroundResource",bgFor(p.theme));
         // لون الساعة يتناوب كل ١٥ دقيقة: لون الصورة الأوسط ← أصفر كريمي
-        // ← أزرق فاتح، وعلامة العدّاد وحدها بيضاء (1.50)
+        // ← أزرق فاتح، وعلامة العدّاد وحدها أبيض شفاف (1.53)
         int minuteOfDay=cal.get(Calendar.HOUR_OF_DAY)*60+cal.get(Calendar.MINUTE);
         int clockColor=Themes.clockColorAtMinuteOfDay(minuteOfDay);
         // العدّاد نص يُكتب كل دقيقة بأرقام لغة العرض، لا TextClock
@@ -116,10 +116,10 @@ public class PrayerWidget extends AppWidgetProvider {
             WidgetSize.timesSp(size,en,fit));
         rv.setTextViewText(R.id.wAmPm,Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en));
         // 1.22: AM/PM ظاهرة يمين عدّاد الودجت بالإنجليزية
-        // و«ص»/«م» يساره بالعربية؛ 1.50: العلامة وحدها بيضاء
-        // باللغتين ولون العدّاد المتناوب كما هو
+        // و«ص»/«م» يساره بالعربية؛ 1.53: العلامة وحدها أبيض
+        // شفاف باللغتين وبحجمها الحالي، ولون العدّاد كما هو
         rv.setViewVisibility(R.id.wAmPm,View.VISIBLE);
-        rv.setTextColor(R.id.wAmPm,Themes.CLOCK_MARKER_WHITE);
+        rv.setTextColor(R.id.wAmPm,Themes.CLOCK_MARKER_WHITE_TRANSPARENT);
         rv.setTextColor(R.id.wHijri,th.wHijri);
         rv.setTextColor(R.id.wNext,th.wNext);
         rv.setTextColor(R.id.wCountdown,th.wCountdown);
