@@ -217,8 +217,8 @@ public class ReverseNameTest {
         ok("nearest url around",ReverseName.nearestUrl(20.5,44.88)
             .contains("overpass-api.de"));
         ok("old stored name refetched once",
-            main.contains("prefs.nameVer<75")
-            &&main.contains("cur.nameVer=75"));
+            main.contains("prefs.nameVer<76")
+            &&main.contains("cur.nameVer=76"));
         ok("geocoder wide admin dropped",
             !main.contains("a.getSubAdminArea()"));
         // 1.74: بلاغ Hilal — مكان لم يظهر اسمه وبقي «موقعي»؛
@@ -267,7 +267,7 @@ public class ReverseNameTest {
             main.contains("win.compareAndSet(null,json)")
             &&main.contains("done.await(10"));
         ok("short timeouts no thirty second wait",
-            main.contains("fetchJson(url,5000,9000)")
+            main.contains("fetchJson(url,5000,9000,gen)")
             &&!main.contains("Thread.sleep(4000)")
             &&!main.contains("setReadTimeout(15000)")
             &&java.net.URLDecoder.decode(
@@ -275,6 +275,18 @@ public class ReverseNameTest {
                 .contains("[timeout:8]"));
         ok("partial save keeps other language",
             main.contains("cityEn.isEmpty()&&!cur.cityEn.isEmpty()"));
+        // 1.76: تشخيص Hilal — الحفظ الأول يتأخر والحفظ الثاني
+        // يُخرج الموقع تلقائيًا؛ حارس الجلب الواحد كان يُسقط
+        // طلب الحفظ الأول إن كان جلب سابق جاريًا. صار الطلب
+        // الجديد يبدأ فورًا ويُلغي الجيل السابق
+        ok("first save not dropped by running fetch",
+            !main.contains("if(refiningName) return;")
+            &&main.contains("gen=nameGen.incrementAndGet()")
+            &&main.contains("if(key.equals(refiningKey)) return;"));
+        ok("superseded fetch cancelled and not saved",
+            main.contains("e.getKey().disconnect()")
+            &&main.contains("if(gen!=nameGen.get()) return;")
+            &&main.contains("activeConns.put(c,gen)"));
         String manifest=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/AndroidManifest.xml")),"UTF-8");
