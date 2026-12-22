@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:paddingLeft="6dp" android:paddingRight="6dp"
+    android:paddingTop="4dp" android:paddingBottom="8dp"
+    android:layoutDirection="rtl" android:gravity="center">
+    <LinearLayout android:id="@+id/wClockRow" android:orientation="horizontal"
+        android:layoutDirection="rtl"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView android:includeFontPadding="false" android:id="@+id/wClock" android:text="@string/preview_clock_ar" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:maxLines="1" android:textColor="#D0B09A"
+            android:textSize="34sp" android:textStyle="bold" android:fontFamily="monospace"/>
+        <TextView android:includeFontPadding="false" android:id="@+id/wAmPm" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/preview_ampm_ar"
+            android:layout_marginStart="6dp" android:textColor="#99FFFFFF"
+            android:textSize="21sp" android:textStyle="bold"/>
+</LinearLayout>
+    <TextView android:includeFontPadding="false" android:id="@+id/wHijri" android:text="@string/preview_hijri_ar" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:textColor="#E9C766"
+        android:textSize="13sp" android:maxLines="1"/>
+    <TextView android:includeFontPadding="false" android:id="@+id/wNext" android:text="@string/preview_next_ar" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:textColor="#FFFFFF"
+        android:textSize="17sp" android:textStyle="bold" android:maxLines="1"/>
+    <TextView android:includeFontPadding="false" android:id="@+id/wCountdown" android:text="@string/preview_countdown_ar" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:background="@drawable/widget_countdown_bg" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp"
+        android:gravity="center" android:textColor="#D9FFD9A0"
+        android:textSize="14sp" android:maxLines="1"/>
+    <TextView android:includeFontPadding="false" android:id="@+id/wTimes" android:text="@string/preview_times_ar" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center"
+        android:textColor="#F3E5C3" android:textSize="11sp" android:maxLines="6"/>
+</LinearLayout>

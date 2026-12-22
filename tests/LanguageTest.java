@@ -292,7 +292,7 @@ public class LanguageTest {
         is("footer mini apps ar",Lang.footer(false).contains("«التطبيقات المصغرة»")
             &&!Lang.footer(false).contains("الأدوات"),true);
         is("footer widgets en",Lang.footer(true).contains("“Widgets”")
-            &&Lang.footer(true).contains("ساعة الصلاه"),true);
+            &&Lang.footer(true).contains("Prayer Clock"),true);
         // 1.32: ملاءمة الودجت تحسب حجم خط نظام الهاتف
         is("widget fontscale fit",widget.contains("fontScale")
             &&widget.contains("Math.round(w/fontScale)"),true);
@@ -383,7 +383,8 @@ public class LanguageTest {
             &&WidgetSize.clockSp(WidgetSize.MEDIUM,true)<WidgetSize.clockSp(WidgetSize.MEDIUM,false)
             &&WidgetSize.clockSp(WidgetSize.SMALL,true)<WidgetSize.clockSp(WidgetSize.SMALL,false),true);
         String enStrings=Files.readString(Path.of(base+"/res/values-en/strings.xml"));
-        is("launcher label both languages",enStrings.contains(">ساعة الصلاه<")
+        // 1.58: الاسم تحت الأيقونة بلغة التطبيق
+        is("launcher label follows app language",enStrings.contains(">Prayer Clock<")
             &&Files.readString(Path.of(base+"/res/values/strings.xml"))
                 .contains(">ساعة الصلاه<"),true);
         // 1.28: سطر تواقيت الودجت وحدات لا تنفصل باللغتين:

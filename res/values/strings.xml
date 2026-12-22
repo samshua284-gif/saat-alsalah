@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 1.57: الاسم تحت الأيقونة كما كتبه Hilal: ساعة الصلاه بلا نقطتين على الهاء -->
+    <!-- 1.58: الاسم تحت الأيقونة بلغة التطبيق: عربيًا ساعة الصلاه بلا نقطتين على الهاء كما كتبها Hilal، وإنجليزيًا Prayer Clock (values-en) -->
     <string name="app_name">ساعة الصلاه</string>
     <string name="widget_desc">الوقت والصلاة القادمة والمتبقي لها ومواقيت اليوم</string>
     <!-- 1.56: نصوص معاينة نافذة إضافة الودجت: النافذة ترسم التخطيط
@@ -12,4 +12,22 @@
     <string name="preview_next">القادمة: المغرب  ٥:٣٣ م</string>
     <string name="preview_countdown">المتبقي: ٣٣ دقيقة</string>
     <string name="preview_times">الفجر ٥:٢٢ ص   الشروق ٦:٤٢ ص   الظهر ١٢:١٠ م   العصر ٣:٢٥ م   المغرب ٥:٣٣ م   العشاء ٦:٥٣ م</string>
+    <!-- 1.58: نصوص معاينة ثابتة اللغة لكل مدخل ودجت: نافذة الإضافة عند
+         سامسونج لم تتبع لغة التطبيق (لقطة Hilal: التطبيق عربي والمعاينة
+         إنجليزية)، فلكل لغة مدخلها بمعاينتها، ويُفعَّل حسب لغة التطبيق.
+         بلا نسخة في values-en حتى لا تتبدل بلغة الهاتف -->
+    <string name="widget_desc_ar">الوقت والصلاة القادمة والمتبقي لها ومواقيت اليوم</string>
+    <string name="widget_desc_en">Time, next prayer, time remaining and today\'s prayer times</string>
+    <string name="preview_clock_ar">٥:٠٠</string>
+    <string name="preview_ampm_ar">م</string>
+    <string name="preview_hijri_ar">٢ رجب ١٤٤٧ هـ · مدينتك</string>
+    <string name="preview_next_ar">القادمة: المغرب  ٥:٣٣ م</string>
+    <string name="preview_countdown_ar">المتبقي: ٣٣ دقيقة</string>
+    <string name="preview_times_ar">الفجر ٥:٢٢ ص   الشروق ٦:٤٢ ص   الظهر ١٢:١٠ م   العصر ٣:٢٥ م   المغرب ٥:٣٣ م   العشاء ٦:٥٣ م</string>
+    <string name="preview_clock_en">17:00</string>
+    <string name="preview_ampm_en">PM</string>
+    <string name="preview_hijri_en">2 Rajab 1447 AH · Your city</string>
+    <string name="preview_next_en">Next: Maghrib  17:33 PM</string>
+    <string name="preview_countdown_en">Remaining: 33 min</string>
+    <string name="preview_times_en">Fajr 05:22 AM   Sunrise 06:42 AM   Dhuhr 12:10 PM   Asr 15:25 PM   Maghrib 17:33 PM   Isha 18:53 PM</string>
 </resources>

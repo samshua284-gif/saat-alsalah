@@ -24,8 +24,10 @@ public class PrayerWidget extends AppWidgetProvider {
     public static void updateAll(Context ctx){
         AppLocale.sync(ctx,new Prefs(ctx).lang);
         AppWidgetManager mgr=AppWidgetManager.getInstance(ctx);
-        int[] ids=mgr.getAppWidgetIds(new ComponentName(ctx,PrayerWidget.class));
-        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
+        for(Class<?> provider:new Class<?>[]{PrayerWidget.class,PrayerWidgetEn.class}){
+            int[] ids=mgr.getAppWidgetIds(new ComponentName(ctx,provider));
+            for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
+        }
     }
     static RemoteViews buildViews(Context ctx,android.os.Bundle options){
         Prefs p=new Prefs(ctx);

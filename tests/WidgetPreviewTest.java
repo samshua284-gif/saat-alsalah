@@ -24,7 +24,7 @@ public class WidgetPreviewTest {
             ok(l+" no bare ampm",!s.contains("android:text=\"ص\""));
         }
         String info=Files.readString(src.resolve("res/xml/widget_info.xml"));
-        ok("previewLayout set",info.contains("android:previewLayout=\"@layout/widget_medium\""));
+        ok("previewLayout set",info.contains("android:previewLayout=\"@layout/widget_medium_ar\""));
         ok("initialLayout set",info.contains("android:initialLayout=\"@layout/widget_medium\""));
         for(String v:new String[]{"res/values/strings.xml","res/values-en/strings.xml"}){
             String s=Files.readString(src.resolve(v));
@@ -40,9 +40,10 @@ public class WidgetPreviewTest {
         for(String[] id:ids)
             ok("runtime overwrites "+id[0],
                 w.contains("setTextViewText(R.id."+id[0]));
-        // 1.57: المعاينة بلغة التطبيق لا لغة الهاتف: مزامنة لغة التطبيق
-        // مع نظام أندرويد 13+ (LocaleManager) + locales_config،
-        // والاسم تحت الأيقونة «ساعة الصلاه» باللغتين
+        // 1.58: المعاينة والاسم بلغة التطبيق لا لغة الهاتف: لكل لغة
+        // مدخلها (alias + ودجت) باسمها ومعاينتها ثابتة اللغة، يُفعَّل
+        // حسب لغة التطبيق؛ مزامنة LocaleManager باقية معها.
+        // لقطة Hilal: التطبيق عربي والمعاينة إنجليزية رغم 1.57
         String manifest=Files.readString(src.resolve("AndroidManifest.xml"));
         ok("localeConfig declared",manifest.contains(
             "android:localeConfig=\"@xml/locales_config\""));
@@ -54,16 +55,49 @@ public class WidgetPreviewTest {
         ok("locale manager sync",appLocale.contains("LocaleManager")
             &&appLocale.contains("setApplicationLocales")
             &&appLocale.contains("Build.VERSION_CODES.TIRAMISU"));
+        ok("component toggling",appLocale.contains("setComponentEnabledSetting")
+            &&appLocale.contains("DONT_KILL_APP")
+            &&appLocale.contains(".MainAr")&&appLocale.contains(".MainEn")
+            &&appLocale.contains("PrayerWidgetEn.class"));
+        ok("placed widget guard",appLocale.contains("hasPlacedWidgets")
+            &&appLocale.contains("getAppWidgetIds"));
         for(String f:new String[]{"MainActivity","PrayerWidget","BootReceiver"}){
-            String s=Files.readString(src.resolve(
+            String t=Files.readString(src.resolve(
                 "java/com/saat/alsalah/"+f+".java"));
-            ok(f+" syncs app locale",s.contains("AppLocale.sync("));
+            ok(f+" syncs app locale",t.contains("AppLocale.sync("));
         }
-        for(String v:new String[]{"res/values/strings.xml","res/values-en/strings.xml"}){
-            String s=Files.readString(src.resolve(v));
-            ok(v+" label saat alsalah",s.contains(
-                "<string name=\"app_name\">ساعة الصلاه</string>"));
+        // مدخلا الأيقونة والودجت بالاسمين، العربي مفعّل افتراضيًا
+        ok("alias ar label",manifest.contains(".MainAr")
+            &&manifest.contains("android:label=\"ساعة الصلاه\""));
+        ok("alias en label",manifest.contains(".MainEn")
+            &&manifest.contains("android:label=\"Prayer Clock\""));
+        ok("widget en provider",manifest.contains(".PrayerWidgetEn")
+            &&manifest.contains("@xml/widget_info_en"));
+        String infoEn=Files.readString(src.resolve("res/xml/widget_info_en.xml"));
+        ok("previewLayout en",infoEn.contains(
+            "android:previewLayout=\"@layout/widget_medium_en\""));
+        // المعاينتان ثابتتا اللغة: نصوصهما في values وحدها بلا values-en
+        String defStrings=Files.readString(src.resolve("res/values/strings.xml"));
+        String enStrings=Files.readString(src.resolve("res/values-en/strings.xml"));
+        for(String lang:new String[]{"ar","en"}){
+            String layout=Files.readString(src.resolve(
+                "res/layout/widget_medium_"+lang+".xml"));
+            for(String[] id:ids)
+                ok("preview "+lang+" "+id[0],layout.contains(
+                    "android:text=\"@string/"+id[1]+"_"+lang+"\""));
+            ok("preview strings "+lang+" fixed",defStrings.contains(
+                "name=\"preview_next_"+lang+"\"")
+                &&!enStrings.contains("preview_next_"+lang));
         }
+        ok("preview ar arabic",defStrings.contains("القادمة: المغرب"));
+        ok("preview en english",defStrings.contains("Next: Maghrib"));
+        // الاسم بلغة التطبيق في الموارد أيضًا
+        ok("label ar",defStrings.contains(
+            "<string name=\"app_name\">ساعة الصلاه</string>"));
+        ok("label en",enStrings.contains(
+            "<string name=\"app_name\">Prayer Clock</string>"));
+        // تحديث الودجت يشمل المدخلين
+        ok("updateAll both providers",w.contains("PrayerWidgetEn.class"));
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);
         if(fail>0) System.exit(1);
     }

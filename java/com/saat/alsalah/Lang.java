@@ -40,7 +40,7 @@ public final class Lang {
     public static String footer(boolean en){
         return en?"Prayer times are calculated astronomically on your phone, "
             +"offline. Add the widget from the home screen: long-press an empty "
-            +"space, then “Widgets”, then “ساعة الصلاه”."
+            +"space, then “Widgets”, then “Prayer Clock”."
             :"المواقيت محسوبة فلكيًا داخل هاتفك دون اتصال. "
             +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «التطبيقات المصغرة» ثم «ساعة الصلاه»."; }
     public static String nextPrayer(String name,String time,boolean en){
