@@ -2,4 +2,13 @@
 <resources>
     <string name="app_name">ساعة الصلاة</string>
     <string name="widget_desc">الوقت والصلاة القادمة والمتبقي لها ومواقيت اليوم</string>
+    <!-- 1.56: نصوص معاينة نافذة إضافة الودجت: النافذة ترسم التخطيط
+         وحده بلا تشغيل المزوّد، فبدونها ظهرت فارغة إلا «ص».
+         قيم عامة للعرض، ويكتب الودجت الحقيقي فوقها كلها عند أول تحديث -->
+    <string name="preview_clock">٥:٠٠</string>
+    <string name="preview_ampm">م</string>
+    <string name="preview_hijri">٢ رجب ١٤٤٧ هـ · مدينتك</string>
+    <string name="preview_next">القادمة: المغرب  ٥:٣٣ م</string>
+    <string name="preview_countdown">المتبقي: ٣٣ دقيقة</string>
+    <string name="preview_times">الفجر ٥:٢٢ ص   الشروق ٦:٤٢ ص   الظهر ١٢:١٠ م   العصر ٣:٢٥ م   المغرب ٥:٣٣ م   العشاء ٦:٥٣ م</string>
 </resources>

@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name">Prayer Clock</string>
     <string name="widget_desc">Time, next prayer, time remaining and today\'s prayer times</string>
+    <string name="preview_clock">17:00</string>
+    <string name="preview_ampm">PM</string>
+    <string name="preview_hijri">2 Rajab 1447 AH · Your city</string>
+    <string name="preview_next">Next: Maghrib  17:33 PM</string>
+    <string name="preview_countdown">Remaining: 33 min</string>
+    <string name="preview_times">Fajr 05:22 AM   Sunrise 06:42 AM   Dhuhr 12:10 PM   Asr 15:25 PM   Maghrib 17:33 PM   Isha 18:53 PM</string>
 </resources>
