@@ -118,8 +118,12 @@ public final class ReverseName {
         // المكان. إن لا مكان قريب فالمنطقة/الولاية الأوسع بصدق،
         // لا المحافظة التي تحمل اسم مدينة بعيدة
         String place=null;
-        String[] keys={"city","town","village","municipality","hamlet",
-            "suburb","neighbourhood","quarter","city_district","district"};
+        // 1.73: municipality/city_district/district حدود إدارية
+        // واسعة قد تحمل اسم بلدة بعيدة عن الإحداثية (بلاغ Hilal:
+        // ظهر اسم بعيد والأقرب بلدة أخرى)، فلا تُؤخذ مكانًا؛
+        // المستوطنة المسماة وحدها، وإلا المنطقة الأوسع بصدق
+        String[] keys={"city","town","village","hamlet",
+            "suburb","neighbourhood","quarter","isolated_dwelling"};
         for(String k:keys){
             place=value(json,k);
             // 1.72: المحافظة الواسعة قد تأتي في أي حقل (مدينة أو
@@ -134,7 +138,7 @@ public final class ReverseName {
             boolean locality=type!=null&&(
                 type.equals("city")||type.equals("town")
                 ||type.equals("village")||type.equals("hamlet")
-                ||type.equals("municipality")||type.equals("suburb")
+                ||type.equals("suburb")
                 ||type.equals("neighbourhood")||type.equals("quarter"));
             if(locality) place=value(json,"name");
             if(place!=null&&isCountyOnly(place)) place=null;
@@ -149,6 +153,58 @@ public final class ReverseName {
             }
         }
         return compose(place,value(json,"country"),en);
+    }
+
+
+    /** 1.73: أقرب مكان مسمّى فعلًا حول الإحداثية من OpenStreetMap
+     *  (Overpass): الترميز العكسي وحده يرجع بالحد الإداري المحتوي
+     *  ولو كان اسم بلدة بعيدة، لا بأقرب بلدة/قرية/هجرة. يُجلب عند
+     *  الإدخال/الشفاء وحده ويُحفظ، فيعمل بعدها دون اتصال. */
+    public static String nearestUrl(double lat,double lng){
+        String q="[out:json][timeout:15];(node[\"place\"~"
+            +"\"^(city|town|village|hamlet|suburb|neighbourhood"
+            +"|quarter|isolated_dwelling)$\"](around:60000,"
+            +lat+","+lng+"););out body;";
+        try{
+            return "https://overpass-api.de/api/interpreter?data="
+                +java.net.URLEncoder.encode(q,"UTF-8");
+        }catch(Exception e){ return null; }
+    }
+    /** أقرب اسم من رد Overpass بلغة التطبيق، أو null إن لا مكان
+     *  مسمى داخل ستين كيلومترًا فلا يُخترع اسم */
+    public static String parseNearest(String json,double lat,double lng,
+            boolean en){
+        if(json==null||json.trim().isEmpty()) return null;
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+            "\"lat\"\\s*:\\s*(-?[0-9.]+)\\s*,\\s*\"lon\"\\s*:\\s*(-?[0-9.]+)")
+            .matcher(json);
+        String best=null; double bestKm=60.0;
+        while(m.find()){
+            double la,ln;
+            try{ la=Double.parseDouble(m.group(1));
+                 ln=Double.parseDouble(m.group(2)); }
+            catch(Exception e){ continue; }
+            int end=Math.min(json.length(),m.end()+2500);
+            String seg=json.substring(m.end(),end);
+            int next=seg.indexOf("\"lat\"");
+            if(next>0) seg=seg.substring(0,next);
+            String name=en?value(seg,"name:en"):value(seg,"name:ar");
+            if(name==null||name.trim().isEmpty()) name=value(seg,"name");
+            if(name==null||name.trim().isEmpty()||isCountyOnly(name))
+                continue;
+            if(en&&hasArabic(name)&&value(seg,"name:en")==null) continue;
+            double dLat=Math.toRadians(la-lat), dLng=Math.toRadians(ln-lng);
+            double h=Math.sin(dLat/2)*Math.sin(dLat/2)
+                +Math.cos(Math.toRadians(lat))*Math.cos(Math.toRadians(la))
+                *Math.sin(dLng/2)*Math.sin(dLng/2);
+            double km=6371.0*2*Math.asin(Math.min(1,Math.sqrt(h)));
+            if(km<bestKm){ bestKm=km; best=name.trim(); }
+        }
+        return best;
+    }
+    /** البلد من رد Nominatim لتركيبه مع أقرب مكان مسمى */
+    public static String country(String json){
+        return json==null?null:value(json,"country");
     }
 
     /** قيمة نصية لمفتاح في JSON بسيط، مع فك هروب اليونيكود وغيره */

@@ -64,7 +64,7 @@ public class ReverseNameTest {
         ok("manual triggers reverse",main.contains("refineCityName(la,ln,false)"));
         ok("open heals generic",main.contains("ReverseName.isGeneric(prefs.city)"));
         ok("name saved widget panel",main.contains(
-                "cur.city=city; cur.cityEn=cityEn; cur.save()")
+                "cur.city=city; cur.cityEn=cityEn;")
             &&main.contains("PrayerWidget.updateAll(this); refresh();"));
         // 1.68: إحداثية بلد آخر نجحت وبقي اسم مكانها عربيًا في
         // اللوحة والودجت الإنجليزيين (لقطتا Hilal) لأنه حُفظ بلغة
@@ -91,8 +91,8 @@ public class ReverseNameTest {
         ok("display english no arabic",
             !ReverseName.hasArabic(ReverseName.display(
                 "الشحانية، قطر","Al Shahaniya, Qatar",true)));
-        ok("fetch both languages",main.contains("fetchReverseName(lat,lng,false)")
-            &&main.contains("fetchReverseName(lat,lng,true)"));
+        ok("fetch both languages",main.contains("fetchPlaceName(lat,lng,false,nearestJson)")
+            &&main.contains("fetchPlaceName(lat,lng,true,nearestJson)"));
         ok("heal on open and language switch",
             main.split(java.util.regex.Pattern.quote(
                 "ReverseName.needsName(prefs.city,prefs.cityEn,en)")).length-1>=3);
@@ -189,6 +189,38 @@ public class ReverseNameTest {
         ok("geocoder all fields county filtered",
             main.contains("a.getSubLocality()")
             &&main.contains("a.getAdminArea()"));
+
+        // 1.73: بلاغ Hilal — ظهر حد إداري واسع باسم بعيد والأقرب
+        // بلدة أخرى؛ الحقول الإدارية الواسعة لا تُؤخذ مكانًا،
+        // وأقرب مكان مسمى حول الإحداثية يقدَّم على الحد المحتوي
+        eq("municipality wide skipped",ReverseName.parse(
+            "{\"address\":{\"municipality\":\"بلدة بعيدة\","
+            +"\"state\":\"منطقة قريبة\",\"country\":\"السعودية\"}}",false),
+            "منطقة قريبة، السعودية");
+        eq("district wide skipped",ReverseName.parse(
+            "{\"address\":{\"district\":\"Far Town\","
+            +"\"state\":\"Near Region\",\"country\":\"Saudi Arabia\"}}",true),
+            "Near Region, Saudi Arabia");
+        String near="{\"elements\":["
+            +"{\"type\":\"node\",\"lat\":20.60,\"lon\":44.90,\"tags\":"
+            +"{\"place\":\"town\",\"name\":\"بلدة بعيدة\","
+            +"\"name:ar\":\"بلدة بعيدة\",\"name:en\":\"Far Town\"}},"
+            +"{\"type\":\"node\",\"lat\":20.51,\"lon\":44.89,\"tags\":"
+            +"{\"place\":\"village\",\"name\":\"قرية قريبة\","
+            +"\"name:ar\":\"قرية قريبة\",\"name:en\":\"Near Village\"}}]}";
+        eq("nearest named ar",ReverseName.parseNearest(near,20.50,44.88,false),
+            "قرية قريبة");
+        eq("nearest named en",ReverseName.parseNearest(near,20.50,44.88,true),
+            "Near Village");
+        eq("nearest none far",ReverseName.parseNearest(near,10.0,40.0,false),null);
+        eq("nearest empty null",ReverseName.parseNearest("",20.5,44.88,false),null);
+        ok("nearest url around",ReverseName.nearestUrl(20.5,44.88)
+            .contains("overpass-api.de"));
+        ok("old stored name refetched once",
+            main.contains("prefs.nameVer<73")
+            &&main.contains("cur.nameVer=73"));
+        ok("geocoder wide admin dropped",
+            !main.contains("a.getSubAdminArea()"));
         String manifest=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/AndroidManifest.xml")),"UTF-8");

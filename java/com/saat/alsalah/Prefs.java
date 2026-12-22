@@ -14,6 +14,9 @@ public final class Prefs {
     public boolean adhan=false, autoLoc=false;
     public int adhanVolume=AdhanVolume.DEFAULT;
     public int lang=Lang.AR;
+    /** 1.73: نسخة تسمية المكان؛ الأقدم يُعاد جلبه مرة بأقرب مكان
+     *  مسمى لأن المحفوظ قد يكون حدًا إداريًا واسعًا باسم بعيد */
+    public int nameVer=0;
     private final SharedPreferences sp;
     public Prefs(Context c){
         sp=c.getSharedPreferences("saat",Context.MODE_PRIVATE);
@@ -25,6 +28,7 @@ public final class Prefs {
         theme=Themes.clamp(sp.getInt("theme",Themes.DESERT));
         adhanVolume=AdhanVolume.clamp(sp.getInt("adhanVolume",AdhanVolume.DEFAULT));
         lang=Lang.clamp(sp.getInt("lang",Lang.AR));
+        nameVer=sp.getInt("nameVer",0);
         // اسم عام محفوظ مع إحداثيات قرب مدينة معروفة: يظهر اسمها فورًا
         // في اللوحة والودجت دون انتظار إعادة تحديد الموقع
         String healed=CityName.heal(city,lat,lng);
@@ -45,7 +49,8 @@ public final class Prefs {
           .putInt("method",method).putInt("asr",asrFactor).putBoolean("adhan",adhan)
           .putBoolean("autoLoc",autoLoc).putInt("theme",Themes.clamp(theme))
           .putInt("adhanVolume",AdhanVolume.clamp(adhanVolume))
-          .putInt("lang",Lang.clamp(lang)).apply();
+          .putInt("lang",Lang.clamp(lang))
+          .putInt("nameVer",nameVer).apply();
     }
     public static double tzHours(Calendar cal){
         return TimeZone.getDefault().getOffset(cal.getTimeInMillis())/3600000.0;
