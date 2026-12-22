@@ -28,11 +28,35 @@ public final class ReverseName {
         return !hasArabic(Lang.city(stored,false).replace("،",""));
     }
     /** اسم العرض: الإنجليزي المحفوظ في الإنجليزية، وإلا ترجمة
-     *  المحفوظ عند العرض كما كانت */
+     *  المحفوظ عند العرض كما كانت.
+     *  1.72: اسم محفوظ محافظةً واسعة وحدها (بلاغ Hilal: بقيت
+     *  المحافظة البعيدة معروضة بعد 1.71 لأن شفاء الفتح يعتمد
+     *  نجاح الجلب) لا يُعرض كأنه المكان أبدًا، ولو فشل الجلب أو
+     *  لا اتصال: يُعرض البلد وحده بصدق حتى يصل الاسم الأقرب،
+     *  في اللوحة والودجت وكل الأماكن. */
     public static String display(String stored,String cityEn,boolean en){
-        if(en&&cityEn!=null&&!cityEn.trim().isEmpty())
-            return Lang.city(cityEn,true);
-        return Lang.city(stored,en);
+        String raw=en&&cityEn!=null&&!cityEn.trim().isEmpty()
+            ?cityEn:stored;
+        if(isCountyOnly(raw)){
+            String country=countryPart(raw);
+            if(country!=null) return Lang.city(country,en);
+            // المحفوظ بلغة أخرى: بلده من الاسم الآخر إن وُجد
+            String other=raw==stored?cityEn:stored;
+            country=countryPart(other);
+            if(country!=null) return Lang.city(country,en);
+            return en?"My location":"موقعي";
+        }
+        return Lang.city(raw,en);
+    }
+    /** البلد وحده من «مكان، بلد» أو null إن لا فاصلة */
+    static String countryPart(String s){
+        if(s==null) return null;
+        String t=s.trim();
+        if(t.endsWith("(GPS)")) t=t.substring(0,t.length()-5).trim();
+        int i=Math.max(t.lastIndexOf('،'),t.lastIndexOf(','));
+        if(i<0||i==t.length()-1) return null;
+        String c=t.substring(i+1).trim();
+        return c.isEmpty()?null:c;
     }
 
     /** الاسم العام الذي لا يسمّي مكانًا بعينه */
@@ -57,8 +81,17 @@ public final class ReverseName {
     public static boolean isCountyOnly(String stored){
         if(stored==null) return false;
         String s=stored.trim();
-        return s.startsWith("محافظة ")||s.contains(" Governorate")
-            ||s.contains(" County");
+        if(s.endsWith("(GPS)")) s=s.substring(0,s.length()-5).trim();
+        // المقطع الأول وحده هو المكان المدّعى؛ «ولاية كذا، محافظة
+        // كذا» مكانها الولاية القريبة فلا تُعد محافظةً وحدها
+        int i=s.length();
+        int a=s.indexOf('،'); if(a>=0) i=Math.min(i,a);
+        int b=s.indexOf(','); if(b>=0) i=Math.min(i,b);
+        String first=s.substring(0,i).trim();
+        String low=first.toLowerCase(java.util.Locale.US);
+        return first.startsWith("محافظة ")
+            ||low.endsWith(" governorate")||low.endsWith(" county")
+            ||low.startsWith("county of ");
     }
     public static boolean needsRefine(String stored,String cityEn){
         return isCountyOnly(stored)||isCountyOnly(cityEn);
@@ -89,7 +122,10 @@ public final class ReverseName {
             "suburb","neighbourhood","quarter","city_district","district"};
         for(String k:keys){
             place=value(json,k);
-            if(place!=null&&!place.trim().isEmpty()) break;
+            // 1.72: المحافظة الواسعة قد تأتي في أي حقل (مدينة أو
+            // حي أو مقاطعة) لا في county وحده، فتُتخطى أينما جاءت
+            if(place!=null&&!place.trim().isEmpty()
+                    &&!isCountyOnly(place)) break;
             place=null;
         }
         if(place==null){
@@ -101,12 +137,14 @@ public final class ReverseName {
                 ||type.equals("municipality")||type.equals("suburb")
                 ||type.equals("neighbourhood")||type.equals("quarter"));
             if(locality) place=value(json,"name");
+            if(place!=null&&isCountyOnly(place)) place=null;
         }
         if(place==null||place.trim().isEmpty()){
             String[] wide={"state","region","state_district"};
             for(String k:wide){
                 place=value(json,k);
-                if(place!=null&&!place.trim().isEmpty()) break;
+                if(place!=null&&!place.trim().isEmpty()
+                        &&!isCountyOnly(place)) break;
                 place=null;
             }
         }

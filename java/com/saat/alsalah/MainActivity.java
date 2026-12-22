@@ -199,7 +199,13 @@ public class MainActivity extends Activity {
         // مزامنة الاسم والمعاينة المؤجلة، فلا يخرج التطبيق عند التغيير
         if(!isChangingConfigurations())
             AppLocale.foregroundStopped(this,new Prefs(this).lang); }
-    @Override protected void onResume(){ super.onResume(); prefs=new Prefs(this); handler.post(ticker); }
+    @Override protected void onResume(){ super.onResume(); prefs=new Prefs(this); handler.post(ticker);
+        // 1.72: اسم محافظة واسعة محفوظ يُعاد جلبه عند كل عودة
+        // للتطبيق لا عند إنشائه وحده، فعودة من الخلفية بعد فشل
+        // جلب سابق تشفيه دون إعادة إدخال الإحداثيات
+        if(ReverseName.needsRefine(prefs.city,prefs.cityEn))
+            refineCityName(prefs.lat,prefs.lng,
+                prefs.city!=null&&prefs.city.endsWith("(GPS)")); }
     @Override protected void onPause(){ super.onPause(); handler.removeCallbacks(ticker);
         if(locating) finishLocate(null,false); }
 
@@ -446,7 +452,8 @@ public class MainActivity extends Activity {
                     // أونلاين عند الإدخال يسمّي الموقع ويحفظه للوحة
                     // والودجت دون اتصال بعدها، وبلا اختراع إن فشل
                     if(changed||ReverseName.isGeneric(prefs.city)
-                            ||ReverseName.needsName(prefs.city,prefs.cityEn,en))
+                            ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
+                            ||ReverseName.needsRefine(prefs.city,prefs.cityEn))
                         refineCityName(la,ln,false);
                 }catch(Exception e){
                     Toast.makeText(this,Lang.checkCoords(en),Toast.LENGTH_SHORT).show();
@@ -526,7 +533,8 @@ public class MainActivity extends Activity {
                 // 1.68: اسم مكان بلد آخر محفوظ بلغة واحدة: تبديل
                 // اللغة يجلب اسم اللغة الجديدة فيظهر في اللوحة
                 // والودجت بها، لا يبقى بلغة إدخاله
-                if(ReverseName.needsName(prefs.city,prefs.cityEn,en))
+                if(ReverseName.needsName(prefs.city,prefs.cityEn,en)
+                        ||ReverseName.needsRefine(prefs.city,prefs.cityEn))
                     refineCityName(prefs.lat,prefs.lng,
                         prefs.city!=null&&prefs.city.endsWith("(GPS)"));
             }
@@ -717,6 +725,21 @@ public class MainActivity extends Activity {
             try{ Thread.sleep(1100); }catch(Exception e){}
             String nameEn=fetchReverseName(lat,lng,true);
             if(nameEn==null) nameEn=fetchGeocoderName(lat,lng,true);
+            // 1.72: جلب فاشل كله (بلا اتصال لحظتها) يُعاد مرة بعد
+            // مهلة، فلا يبقى الاسم القديم حتى فتح تالٍ؛ والعرض
+            // أثناءها لا يُظهر المحافظة البعيدة أصلًا
+            if((nameAr==null||nameAr.trim().isEmpty())
+                    &&(nameEn==null||nameEn.trim().isEmpty())){
+                try{ Thread.sleep(4000); }catch(Exception e){}
+                nameAr=fetchReverseName(lat,lng,false);
+                if(nameAr==null) nameAr=fetchGeocoderName(lat,lng,false);
+                try{ Thread.sleep(1100); }catch(Exception e){}
+                nameEn=fetchReverseName(lat,lng,true);
+                if(nameEn==null) nameEn=fetchGeocoderName(lat,lng,true);
+            }
+            // اسم محافظة واسعة وحدها لا يُحفظ مكانًا مهما كان مصدره
+            if(ReverseName.isCountyOnly(nameAr)) nameAr=null;
+            if(ReverseName.isCountyOnly(nameEn)) nameEn=null;
             if((nameAr==null||nameAr.trim().isEmpty())
                     &&(nameEn==null||nameEn.trim().isEmpty())) return;
             final String suffix=gpsSuffix?" (GPS)":"";
@@ -744,14 +767,16 @@ public class MainActivity extends Activity {
                     .getFromLocation(lat,lng,1);
             if(list!=null&&!list.isEmpty()){
                 Address a=list.get(0);
-                String place=a.getLocality();
-                if(place==null||place.trim().isEmpty()){
-                    place=a.getSubAdminArea();
-                    // 1.71: محافظة واسعة وحدها ليست المكان القريب
-                    if(ReverseName.isCountyOnly(place)) place=null;
+                // 1.72: المحافظة الواسعة قد تأتي اسمًا محليًا أو
+                // إداريًا لا في حقل واحد، فتُتخطى في كل الحقول
+                // ويُؤخذ الأقرب المسمى ثم المنطقة الأوسع بصدق
+                String[] fields={a.getLocality(),a.getSubLocality(),
+                    a.getSubAdminArea(),a.getAdminArea()};
+                String place=null;
+                for(String f:fields){
+                    if(f!=null&&!f.trim().isEmpty()
+                            &&!ReverseName.isCountyOnly(f)){ place=f; break; }
                 }
-                if(place==null||place.trim().isEmpty())
-                    place=a.getAdminArea();
                 return ReverseName.compose(place,a.getCountryName(),enNow);
             }
         }catch(Exception e){}
@@ -765,7 +790,7 @@ public class MainActivity extends Activity {
                 ReverseName.url(lat,lng,enNow)).openConnection();
             c.setConnectTimeout(8000); c.setReadTimeout(8000);
             c.setRequestProperty("User-Agent",
-                "SaatAlsalah/1.71 (free offline prayer clock)");
+                "SaatAlsalah/1.72 (free offline prayer clock)");
             if(c.getResponseCode()!=200) return null;
             StringBuilder sb=new StringBuilder();
             try(BufferedReader r=new BufferedReader(new InputStreamReader(

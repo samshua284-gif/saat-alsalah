@@ -141,7 +141,54 @@ public class ReverseNameTest {
         ok("open heals county name",
             main.contains("ReverseName.needsRefine(prefs.city,prefs.cityEn)"));
         ok("geocoder skips county",main.contains(
-            "ReverseName.isCountyOnly(place)"));
+            "ReverseName.isCountyOnly(f)"));
+        // 1.72: بلاغ Hilal — الاسم نفسه بقي بعد 1.71؛ المحافظة
+        // البعيدة لا تُعرض أبدًا ولو فشل الجلب، في أي لغة أو مكان
+        eq("county stored display country only",
+            ReverseName.display("محافظة بعيدة، السعودية","",false),
+            "السعودية");
+        eq("county stored display country only en",
+            ReverseName.display("محافظة بعيدة، السعودية",
+                "Far Governorate, Saudi Arabia",true),
+            "Saudi Arabia");
+        eq("county no country display generic",
+            ReverseName.display("محافظة بعيدة","",false),"موقعي");
+        eq("county no country display generic en",
+            ReverseName.display("Far Governorate","Far Governorate",true),
+            "My location");
+        eq("wilaya gov display kept",
+            ReverseName.display("ولاية أدم، محافظة الداخلية (GPS)","",false),
+            "ولاية أدم، محافظة الداخلية (GPS)");
+        ok("wilaya gov no refine",
+            !ReverseName.needsRefine("ولاية أدم، محافظة الداخلية (GPS)",
+                "Wilayat Adam, Al Dakhiliyah Governorate (GPS)"));
+        // المحافظة في أي حقل عنوان تُتخطى للمنطقة الأوسع
+        eq("county in city field skipped",ReverseName.parse(
+            "{\"address\":{\"city\":\"محافظة بعيدة\","
+            +"\"state\":\"المنطقة الشرقية\",\"country\":\"السعودية\"}}",false),
+            "المنطقة الشرقية، السعودية");
+        eq("county in district field skipped",ReverseName.parse(
+            "{\"address\":{\"district\":\"Far Governorate\","
+            +"\"state\":\"Eastern Province\",\"country\":\"Saudi Arabia\"}}",true),
+            "Eastern Province, Saudi Arabia");
+        eq("county in state district skipped",ReverseName.parse(
+            "{\"address\":{\"state_district\":\"محافظة بعيدة\","
+            +"\"country\":\"السعودية\"}}",false),"السعودية");
+        eq("near place still wins",ReverseName.parse(
+            "{\"address\":{\"city\":\"محافظة بعيدة\",\"town\":\"بلدة قريبة\","
+            +"\"state\":\"المنطقة الشرقية\",\"country\":\"السعودية\"}}",false),
+            "بلدة قريبة، السعودية");
+        // إعادة الجلب عند العودة والحفظ وتبديل اللغة، وحارس الحفظ
+        ok("refine on resume settings language",
+            main.split(java.util.regex.Pattern.quote(
+                "ReverseName.needsRefine(prefs.city,prefs.cityEn)"))
+                .length-1>=4);
+        ok("fetched county never saved",
+            main.contains("ReverseName.isCountyOnly(nameAr)")
+            &&main.contains("ReverseName.isCountyOnly(nameEn)"));
+        ok("geocoder all fields county filtered",
+            main.contains("a.getSubLocality()")
+            &&main.contains("a.getAdminArea()"));
         String manifest=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/AndroidManifest.xml")),"UTF-8");
