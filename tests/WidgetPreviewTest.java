@@ -125,6 +125,14 @@ public class WidgetPreviewTest {
         ok("task guard",appLocale.contains("getAppTasks()")
             &&appLocale.contains("baseIntent")
             &&appLocale.contains("hasTaskFrom(ctx,otherMain)"));
+        // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها باللغة الجديدة
+        // مع قيم النموذج غير المحفوظة، لا يخرج لواجهة التطبيق
+        ok("stay in settings on language change",
+            mainAct.contains("reopenSettings=true;")
+            &&mainAct.contains("handler.post(this::showSettings)")
+            &&mainAct.contains("out.putBoolean(\"reopenSettings\",reopenSettings)")
+            &&mainAct.contains("pendingLat=latEt.getText().toString()")
+            &&mainAct.indexOf("reopenSettings=true;")<mainAct.indexOf("settingsDialog.dismiss();"));
         // تحديث الودجت يشمل المدخلين
         ok("updateAll both providers",w.contains("PrayerWidgetEn.class"));
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);

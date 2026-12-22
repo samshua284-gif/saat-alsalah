@@ -42,6 +42,10 @@ public class MainActivity extends Activity {
     private EditText latField,lngField;
     private LocationManager locMgr; private LocationListener locListener;
     private boolean locating=false, registeringThemes=true;
+    // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها لا يخرج لواجهة التطبيق
+    private boolean reopenSettings=false;
+    private String pendingLat,pendingLng;
+    private int pendingMethod=-1,pendingAsr=-1;
     private final Runnable locTimeout=()->finishLocate(null,true);
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable ticker=new Runnable(){
@@ -55,6 +59,13 @@ public class MainActivity extends Activity {
         AppLocale.foregroundStarted();
         AppLocale.sync(this,prefs.lang);
         en=Lang.isEn(prefs.lang);
+        if(b!=null&&b.getBoolean("reopenSettings",false)){
+            reopenSettings=true;
+            pendingLat=b.getString("pendingLat");
+            pendingLng=b.getString("pendingLng");
+            pendingMethod=b.getInt("pendingMethod",-1);
+            pendingAsr=b.getInt("pendingAsr",-1);
+        }
         getWindow().getDecorView().setLayoutDirection(
             en?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL);
         ScrollView scroll=new ScrollView(this); scrollView=scroll;
@@ -154,6 +165,7 @@ public class MainActivity extends Activity {
         registeringThemes=false;
         applyTheme();
         setContentView(scroll);
+        if(reopenSettings) handler.post(this::showSettings);
         AlarmReceiver.scheduleTick(this);
         AlarmReceiver.scheduleAdhan(this);
         PrayerWidget.updateAll(this);
@@ -165,6 +177,14 @@ public class MainActivity extends Activity {
                 &&ReverseName.isGeneric(CityName.manualName(prefs.lat,prefs.lng)))
             refineCityName(prefs.lat,prefs.lng,
                 prefs.city!=null&&prefs.city.endsWith("(GPS)"));
+    }
+    @Override protected void onSaveInstanceState(Bundle out){
+        super.onSaveInstanceState(out);
+        out.putBoolean("reopenSettings",reopenSettings);
+        out.putString("pendingLat",pendingLat);
+        out.putString("pendingLng",pendingLng);
+        out.putInt("pendingMethod",pendingMethod);
+        out.putInt("pendingAsr",pendingAsr);
     }
     @Override protected void onStart(){ super.onStart();
         AppLocale.foregroundStarted(); }
@@ -281,8 +301,8 @@ public class MainActivity extends Activity {
         LinearLayout form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(18),dp(8),dp(18),dp(8));
-        EditText latEt=new EditText(this); latEt.setHint(Lang.latHint(en)); latEt.setText(String.valueOf(prefs.lat));
-        EditText lngEt=new EditText(this); lngEt.setHint(Lang.lngHint(en)); lngEt.setText(String.valueOf(prefs.lng));
+        EditText latEt=new EditText(this); latEt.setHint(Lang.latHint(en)); latEt.setText(pendingLat!=null?pendingLat:String.valueOf(prefs.lat));
+        EditText lngEt=new EditText(this); lngEt.setHint(Lang.lngHint(en)); lngEt.setText(pendingLng!=null?pendingLng:String.valueOf(prefs.lng));
         latEt.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
             |android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL|android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
         lngEt.setInputType(latEt.getInputType());
@@ -297,11 +317,11 @@ public class MainActivity extends Activity {
         String[] mn=new String[PrayerCalc.METHODS.length];
         for(int i=0;i<mn.length;i++)mn[i]=Lang.methodName(i,en);
         methodSp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,mn));
-        methodSp.setSelection(prefs.method);
+        methodSp.setSelection(pendingMethod>=0?pendingMethod:prefs.method);
         Spinner asrSp=new Spinner(this);
         asrSp.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,
             Lang.asrOptions(en)));
-        asrSp.setSelection(prefs.asrFactor==2?1:0);
+        asrSp.setSelection(pendingAsr>=0?pendingAsr:(prefs.asrFactor==2?1:0));
         latField=latEt; lngField=lngEt;
         // مربعات السمات الملوّنة بلا تسميات، كحُلّة الكتاب
         LinearLayout squares=new LinearLayout(this);
@@ -407,12 +427,22 @@ public class MainActivity extends Activity {
             settingsDialog.getWindow().setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         settingsDialog.show();
+        reopenSettings=false; pendingLat=null; pendingLng=null;
+        pendingMethod=-1; pendingAsr=-1;
         langSp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             @Override public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){
                 if(pos==prefs.lang) return;
                 prefs.lang=Lang.clamp(pos); prefs.save();
+                en=Lang.isEn(prefs.lang);
                 AppLocale.sync(MainActivity.this,prefs.lang);
                 PrayerWidget.updateAll(MainActivity.this);
+                // 1.61: ابقَ في الإعدادات باللغة الجديدة، مع قيم
+                // النموذج غير المحفوظة كما كتبها المستخدم
+                reopenSettings=true;
+                pendingLat=latEt.getText().toString();
+                pendingLng=lngEt.getText().toString();
+                pendingMethod=methodSp.getSelectedItemPosition();
+                pendingAsr=asrSp.getSelectedItemPosition();
                 settingsDialog.dismiss();
                 recreate();
             }
