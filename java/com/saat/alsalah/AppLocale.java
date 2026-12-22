@@ -1,4 +1,5 @@
 package com.saat.alsalah;
+import android.app.ActivityManager;
 import android.app.LocaleManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -30,10 +31,15 @@ import android.os.LocaleList;
  *  الخلفية؛ يُفعَّل مدخل اللغة الجديدة ويبقى القديم حتى تُغلق المهمة
  *  من الخلفية، فتعطّله أول مزامنة بعدها (نبضة الودجت كل دقيقة).
  *  1.62: بلاغ Hilal «عند تغيير اللغة يتم إنشاء تطبيق ثاني» — بقاء
- *  المدخلين مفعّلين معًا ظهر أيقونتين. فحُذف مدخلا الأيقونة أصلًا:
- *  أيقونة واحدة MainActivity اسمها @string/app_name يتبع لغة التطبيق
- *  عبر LocaleManager وحده، ولا تعطيل لمدخل أيقونة فلا خروج ولا
- *  اختفاء من الخلفية. مدخلا الودجت باقيان لمعاينة ثابتة اللغة. */
+ *  المدخلين مفعّلين معًا ظهر أيقونتين، فحُذفا وبقيت أيقونة واحدة
+ *  اسمها يتبع LocaleManager. 1.66: بلاغه أن الاسم لا يتبع لغة
+ *  التطبيق رغم ذلك — مشغّل سامسونج يقرأ اسم الأيقونة بلغة الهاتف
+ *  لا بلغة التطبيق لكل تطبيق. فعاد مدخلا الأيقونة باسمين ثابتين،
+ *  لكن التبديل بينهما مؤجل كله ما دامت مهمة مفتوحة من المدخل
+ *  القديم (واجهة أو خلفية): لا يُفعَّل الجديد قبل تعطيل القديم
+ *  فلا أيقونتان، ولا يُعطَّل القديم ومهمته حية فلا خروج ولا
+ *  اختفاء. يُطبَّق بعد إغلاق المهمة من الخلفية عند أول مزامنة
+ *  (نبضة الودجت كل دقيقة). مدخلا الودجت باقيان للمعاينة. */
 public final class AppLocale {
     private AppLocale(){}
     /** التطبيق في الواجهة الآن: لا تعطيل لمدخله حتى يغادرها (1.59) */
@@ -66,7 +72,7 @@ public final class AppLocale {
     private static void syncComponents(Context ctx,boolean en){
         try{
             PackageManager pm=ctx.getPackageManager();
-            String pkg=ctx.getPackageName();
+            syncLauncher(ctx,pm,en);
             ComponentName widgetAr=new ComponentName(ctx,PrayerWidget.class);
             ComponentName widgetEn=new ComponentName(ctx,PrayerWidgetEn.class);
             // التفعيل قبل التعطيل حتى لا يبقى الهاتف لحظة بلا مدخل
@@ -75,6 +81,42 @@ public final class AppLocale {
             if(!hasPlacedWidgets(ctx,otherWidget))
                 setEnabled(pm,otherWidget,false,en);
         }catch(Exception ignored){}
+    }
+    /** 1.66: مدخل أيقونة واحد مفعّل أبدًا باسم لغة التطبيق الثابت.
+     *  إن كانت مهمة مفتوحة من المدخل الآخر (أو من MainActivity قبل
+     *  1.66) في الواجهة أو الخلفية أُجّل التبديل كله: لا تفعيل
+     *  للجديد (فلا أيقونتان 1.62) ولا تعطيل للقديم (فلا خروج 1.59
+     *  ولا اختفاء من الخلفية 1.60). بعد إغلاق المهمة تُطبّقه أول
+     *  مزامنة (نبضة الودجت كل دقيقة). */
+    private static void syncLauncher(Context ctx,PackageManager pm,boolean en){
+        ComponentName ar=new ComponentName(ctx,"com.saat.alsalah.MainAr");
+        ComponentName enC=new ComponentName(ctx,"com.saat.alsalah.MainEn");
+        ComponentName want=en?enC:ar, other=en?ar:enC;
+        boolean wantOn=isEnabled(pm,want,!en), otherOn=isEnabled(pm,other,en);
+        if(wantOn&&!otherOn) return;
+        if(hasOwnTask(ctx)) return;
+        setEnabled(pm,want,true,!en);
+        setEnabled(pm,other,false,en);
+    }
+    private static boolean isEnabled(PackageManager pm,ComponentName c,
+            boolean manifestDefault){
+        int state=pm.getComponentEnabledSetting(c);
+        return state==PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            ||(state==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT&&manifestDefault);
+    }
+    /** مهمة للتطبيق نفسه حية في الواجهة أو الخلفية (getAppTasks
+     *  لمهام التطبيق نفسه فقط). عند الشك تُعدّ موجودة فلا تبديل. */
+    private static boolean hasOwnTask(Context ctx){
+        try{
+            ActivityManager am=ctx.getSystemService(ActivityManager.class);
+            if(am==null) return true;
+            for(ActivityManager.AppTask t:am.getAppTasks()){
+                ActivityManager.RecentTaskInfo info=t.getTaskInfo();
+                if(info!=null&&(info.baseIntent!=null||info.baseActivity!=null))
+                    return true;
+            }
+            return false;
+        }catch(Exception e){ return true; }
     }
     private static boolean hasPlacedWidgets(Context ctx,ComponentName provider){
         try{
@@ -85,10 +127,7 @@ public final class AppLocale {
     /** manifestDefault: حالة المكوّن في المانيفست، لأن DEFAULT تعنيها */
     private static void setEnabled(PackageManager pm,ComponentName c,
             boolean enable,boolean manifestDefault){
-        int state=pm.getComponentEnabledSetting(c);
-        boolean effective=state==PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            ||(state==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT&&manifestDefault);
-        if(effective==enable) return;
+        if(isEnabled(pm,c,manifestDefault)==enable) return;
         pm.setComponentEnabledSetting(c,
             enable?PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                   :PackageManager.COMPONENT_ENABLED_STATE_DISABLED,

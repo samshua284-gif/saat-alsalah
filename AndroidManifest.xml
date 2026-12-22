@@ -25,22 +25,38 @@
         <!-- 1.64: configChanges locale|layoutDirection حتى لا تُعاد
              إنشاء الشاشة حين تُزامَن لغة النظام فورًا عند التبديل،
              فيبقى داخل الإعدادات بلا اهتزاز ويتبع الاسم اللغة -->
-        <!-- 1.62: أيقونة واحدة فقط (بلاغ Hilal: تغيير اللغة أنشأ
-             تطبيقًا ثانيًا بالإنجليزية لأن مدخلَي الأيقونة بقيا مفعّلين
-             معًا حمايةً لمهمة الخلفية). المدخل الوحيد MainActivity
-             واسمه @string/app_name يتبع لغة التطبيق عبر مزامنة لغة
-             النظام لكل تطبيق (AppLocale/LocaleManager): «ساعة الصلاه»
-             بالعربية وPrayer Clock بالإنجليزية، بلا مدخل ثانٍ أبدًا -->
+        <!-- 1.66: اسم الأيقونة لا يتبع لغة التطبيق عند سامسونج رغم
+             مزامنة LocaleManager (بلاغ Hilal بعد 1.64/1.65): المشغّل
+             يقرأ الاسم بلغة الهاتف. التصحيح مدخلا أيقونة باسمين
+             ثابتين، يُفعَّل واحد فقط أبدًا: التبديل بينهما مؤجل كله
+             (لا تفعيل للجديد قبل تعطيل القديم) ما دامت مهمة مفتوحة
+             من المدخل القديم في الواجهة أو الخلفية، فيُطبَّق بعد
+             إغلاقها من الخلفية عند أول نبضة ودجت — فلا خروج عند
+             تغيير اللغة (1.59) ولا اختفاء من الخلفية (1.60) ولا
+             أيقونتان معًا (1.62). -->
         <activity android:name=".MainActivity" android:exported="true"
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="locale|layoutDirection">
+            android:configChanges="locale|layoutDirection"/>
+        <activity-alias android:name=".MainAr" android:exported="true"
+            android:enabled="true" android:label="ساعة الصلاه"
+            android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias android:name=".MainEn" android:exported="true"
+            android:enabled="false" android:label="Prayer Clock"
+            android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <receiver android:name=".PrayerWidget" android:exported="true"
             android:label="ساعة الصلاه">
             <intent-filter>

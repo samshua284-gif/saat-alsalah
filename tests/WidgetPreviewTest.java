@@ -57,7 +57,8 @@ public class WidgetPreviewTest {
             &&appLocale.contains("Build.VERSION_CODES.TIRAMISU"));
         ok("component toggling",appLocale.contains("setComponentEnabledSetting")
             &&appLocale.contains("DONT_KILL_APP")
-            &&!appLocale.contains(".MainAr")&&!appLocale.contains(".MainEn")
+            &&appLocale.contains("com.saat.alsalah.MainAr")
+            &&appLocale.contains("com.saat.alsalah.MainEn")
             &&appLocale.contains("PrayerWidgetEn.class"));
         ok("placed widget guard",appLocale.contains("hasPlacedWidgets")
             &&appLocale.contains("getAppWidgetIds"));
@@ -66,15 +67,18 @@ public class WidgetPreviewTest {
                 "java/com/saat/alsalah/"+f+".java"));
             ok(f+" syncs app locale",t.contains("AppLocale.sync("));
         }
-        // 1.62: أيقونة واحدة فقط — مدخل LAUNCHER واحد هو MainActivity
-        // واسمه @string/app_name يتبع لغة التطبيق، لا مدخل ثانٍ أبدًا
-        // (بلاغ Hilal: تغيير اللغة أنشأ تطبيقًا ثانيًا بالإنجليزية)
-        ok("one launcher only",
-            manifest.split("android.intent.category.LAUNCHER").length-1==1
-            &&manifest.split("android.intent.action.MAIN").length-1==1
-            &&!manifest.contains("activity-alias")
-            &&!manifest.contains(".MainAr")&&!manifest.contains(".MainEn"));
-        ok("launcher label follows app language",
+        // 1.66: اسم الأيقونة لا يتبع لغة التطبيق عند سامسونج رغم
+        // LocaleManager (بلاغ Hilal)؛ مدخلا أيقونة باسمين ثابتين،
+        // العربي مفعّل افتراضيًا والإنجليزي معطّل، وMainActivity
+        // نفسه بلا مدخل مشغّل — فأيقونة واحدة ظاهرة أبدًا
+        ok("launcher aliases fixed labels",
+            manifest.split("android.intent.category.LAUNCHER").length-1==2
+            &&manifest.contains("<activity-alias android:name=\".MainAr\"")
+            &&manifest.contains("android:enabled=\"true\" android:label=\"ساعة الصلاه\"")
+            &&manifest.contains("<activity-alias android:name=\".MainEn\"")
+            &&manifest.contains("android:enabled=\"false\" android:label=\"Prayer Clock\"")
+            &&manifest.split("android:targetActivity=\".MainActivity\"").length-1==2);
+        ok("main activity no launcher",
             manifest.contains("<activity android:name=\".MainActivity\"")
             &&manifest.contains("android:label=\"@string/app_name\""));
         ok("widget en provider",manifest.contains(".PrayerWidgetEn")
@@ -126,11 +130,21 @@ public class WidgetPreviewTest {
             if(line.contains("name=\"preview_"))
                 ok("preview no fake digits "+line.trim(),
                     !line.matches(".*[0-9\u0660-\u0669].*"));
-        // 1.62: لا تعطيل لمدخل أيقونة أصلًا فلا خروج ولا اختفاء من
-        // الخلفية، والأيقونة الواحدة لا تتضاعف عند تغيير اللغة
-        ok("no launcher toggling",!appLocale.contains("getAppTasks()")
-            &&!appLocale.contains("hasTaskFrom")
-            &&!appLocale.contains("otherMain"));
+        // 1.66: تبديل مدخل الأيقونة مؤجل كله ما دامت مهمة حية:
+        // لا تفعيل للجديد قبل تعطيل القديم فلا أيقونتان (1.62)،
+        // ولا تعطيل للقديم ومهمته في الواجهة أو الخلفية فلا خروج
+        // (1.59) ولا اختفاء (1.60)؛ يُطبَّق بعد إغلاقها بنبضة الودجت
+        String launcherBody=appLocale.substring(
+            appLocale.indexOf("private static void syncLauncher"));
+        launcherBody=launcherBody.substring(0,
+            launcherBody.indexOf("private static boolean isEnabled"));
+        ok("launcher switch deferred while task alive",
+            launcherBody.contains("if(wantOn&&!otherOn) return;")
+            &&launcherBody.contains("if(hasOwnTask(ctx)) return;")
+            &&launcherBody.indexOf("hasOwnTask(ctx)")
+                <launcherBody.indexOf("setEnabled(pm,want")
+            &&appLocale.contains("am.getAppTasks()")
+            &&appLocale.contains("catch(Exception e){ return true; }"));
         // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها باللغة الجديدة
         // مع قيم النموذج غير المحفوظة، لا يخرج لواجهة التطبيق
         ok("stay in settings on language change",
