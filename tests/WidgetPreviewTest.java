@@ -134,10 +134,8 @@ public class WidgetPreviewTest {
         // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها باللغة الجديدة
         // مع قيم النموذج غير المحفوظة، لا يخرج لواجهة التطبيق
         ok("stay in settings on language change",
-            mainAct.contains("reopenSettings=true;")
-            &&mainAct.contains("out.putBoolean(\"reopenSettings\",reopenSettings)")
-            &&mainAct.contains("pendingLat=latEt.getText().toString()")
-            &&mainAct.indexOf("reopenSettings=true;")<mainAct.indexOf("settingsDialog.dismiss();"));
+            mainAct.contains("relabelSettings.run();")
+            &&mainAct.contains("out.putBoolean(\"reopenSettings\",reopenSettings)"));
         // 1.63: بلا اهتزاز عند تبديل اللغة داخل الإعدادات — فيديو
         // Hilal أظهر اللوحة إطارًا بين إغلاق الإعدادات وإعادة فتحها
         // بسبب recreate. الآن التبديل في المكان نفسه: نصوص اللوحة
@@ -145,13 +143,21 @@ public class WidgetPreviewTest {
         // نفسها بلا حركة نافذة، وموضع التمرير محفوظ.
         String langListener=mainAct.substring(
             mainAct.indexOf("langSp.setOnItemSelectedListener"));
+        // 1.65: الاهتزاز باقٍ بعد 1.63 (بلاغ Hilal) لأن النافذة
+        // كانت تُغلق وتُعاد؛ الآن النصوص تُبدَّل في مكانها والنافذة
+        // لا تُغلق أصلًا عند التبديل، وعرضها ثابت فلا يتغير مقاسها
+        String listenerBody=langListener.substring(0,
+            langListener.indexOf("onNothingSelected"));
         ok("no flicker on language change",
-            !langListener.substring(0,langListener.indexOf("onNothingSelected"))
-                .contains("recreate()")
-            &&mainAct.contains("applyLanguageToBoard();")
-            &&mainAct.contains("showSettings(true);")
-            &&mainAct.contains("setWindowAnimations(0)")
-            &&mainAct.contains("pendingScrollY=settingsScroll.getScrollY()")
+            !listenerBody.contains("recreate()")
+            &&!listenerBody.contains("settingsDialog.dismiss()")
+            &&!listenerBody.contains("showSettings(")
+            &&listenerBody.contains("applyLanguageToBoard();")
+            &&listenerBody.contains("relabelSettings.run();")
+            &&mainAct.contains("settingsDialog.setTitle(Lang.settingsTitle(en))")
+            &&mainAct.contains("gpsNoteTv.setText(Lang.gpsNote(en))")
+            &&mainAct.contains("pos.setText(Lang.save(en))")
+            &&mainAct.contains("getWindow().setLayout(w,")
             &&mainAct.contains("ayahTrTv.setVisibility")
             &&mainAct.contains("prayerNameTvs[i].setText(Lang.prayerName(i,en))"));
         // 1.64: اسم الأيقونة يتبع لغة التطبيق — لغة النظام تُزامَن

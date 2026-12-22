@@ -362,7 +362,8 @@ public class MainActivity extends Activity {
         }
         paintSquares(sq);
         // خيار اللغة: العربية جانب الإنجليزية، يطبق فورًا على التطبيق والودجت
-        form.addView(label(Lang.languageLabel()));
+        TextView langLabelTv=label(Lang.languageLabel());
+        form.addView(langLabelTv);
         Spinner langSp=new Spinner(this);
         langSp.setAdapter(new ArrayAdapter<>(this,
             android.R.layout.simple_spinner_dropdown_item,Lang.languageOptions()));
@@ -374,13 +375,15 @@ public class MainActivity extends Activity {
         gpsBtn.setEnabled(!locating);
         gpsBtn.setOnClickListener(v->startLocate());
         form.addView(gpsBtn);
-        form.addView(text(Lang.gpsNote(en),13,SETTINGS_YELLOW,false));
+        TextView gpsNoteTv=text(Lang.gpsNote(en),13,SETTINGS_YELLOW,false);
+        form.addView(gpsNoteTv);
         CheckBox autoCb=new CheckBox(this);
         autoCb.setText(Lang.autoLoc(en));
         autoCb.setTextSize(16); autoCb.setChecked(prefs.autoLoc);
         autoCb.setOnCheckedChangeListener((v,checked)->setAutoLoc(checked,autoCb));
         form.addView(autoCb);
-        form.addView(text(Lang.autoLocNote(en),13,SETTINGS_YELLOW,false));
+        TextView autoNoteTv=text(Lang.autoLocNote(en),13,SETTINGS_YELLOW,false);
+        form.addView(autoNoteTv);
         // منزلق حجم صوت الأذان: يُضبط ويُثبَّت من التطبيق منفصلًا عن حجم صوت الهاتف
         final TextView volLabel=label(Lang.volumeLabel(prefs.adhanVolume,en));
         form.addView(volLabel);
@@ -398,10 +401,14 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar bar){}
         });
         form.addView(volBar);
-        form.addView(text(Lang.volumeNote(en),13,SETTINGS_YELLOW,false));
-        form.addView(label(Lang.manualCoords(en))); form.addView(latEt); form.addView(lngEt);
-        form.addView(label(Lang.methodLabel(en))); form.addView(methodSp);
-        form.addView(label(Lang.asrLabel(en))); form.addView(asrSp);
+        TextView volNoteTv=text(Lang.volumeNote(en),13,SETTINGS_YELLOW,false);
+        form.addView(volNoteTv);
+        TextView manualLabelTv=label(Lang.manualCoords(en));
+        form.addView(manualLabelTv); form.addView(latEt); form.addView(lngEt);
+        TextView methodLabelTv=label(Lang.methodLabel(en));
+        form.addView(methodLabelTv); form.addView(methodSp);
+        TextView asrLabelTv=label(Lang.asrLabel(en));
+        form.addView(asrLabelTv); form.addView(asrSp);
         // 1.54: نموذج الإعدادات في تمرير، فلا يختفي موضع الإحداثيات
         // خلف الكيبورد الرقمي؛ وعند لمس حقل يُمرَّر إليه فوق الكيبورد.
         ScrollView settingsScroll=new ScrollView(this);
@@ -450,6 +457,53 @@ public class MainActivity extends Activity {
             if(noAnim) settingsDialog.getWindow().setWindowAnimations(0);
         }
         settingsDialog.show();
+        // 1.65: عرض ثابت لنافذة الإعدادات حتى لا يتغير مقاسها
+        // عند تبديل اللغة فيهتز المشهد (بلاغ Hilal: الاهتزاز باقٍ)
+        if(settingsDialog.getWindow()!=null){
+            int w=Math.min(dp(420),(int)(getResources().getDisplayMetrics()
+                .widthPixels*0.92f));
+            settingsDialog.getWindow().setLayout(w,
+                WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+        // 1.65: نصوص الإعدادات تُبدَّل لغتها في مكانها — لا إغلاق
+        // ولا إعادة فتح للنافذة، فلا اهتزاز ولا وميض للوحة خلفها.
+        // كان إغلاقها وإعادة فتحها في الدورة نفسها (1.63) ما يزال
+        // يهتز عند سامسونج كما بلّغ Hilal.
+        final Runnable relabelSettings=()->{
+            int dir=en?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL;
+            form.setLayoutDirection(dir);
+            settingsScroll.setLayoutDirection(dir);
+            if(settingsDialog.getWindow()!=null)
+                settingsDialog.getWindow().getDecorView().setLayoutDirection(dir);
+            settingsDialog.setTitle(Lang.settingsTitle(en));
+            langLabelTv.setText(Lang.languageLabel());
+            gpsBtn.setText(Lang.gpsBtn(locating,en));
+            gpsNoteTv.setText(Lang.gpsNote(en));
+            autoCb.setText(Lang.autoLoc(en));
+            autoNoteTv.setText(Lang.autoLocNote(en));
+            volLabel.setText(Lang.volumeLabel(prefs.adhanVolume,en));
+            volNoteTv.setText(Lang.volumeNote(en));
+            manualLabelTv.setText(Lang.manualCoords(en));
+            latEt.setHint(Lang.latHint(en));
+            lngEt.setHint(Lang.lngHint(en));
+            methodLabelTv.setText(Lang.methodLabel(en));
+            int mSel=methodSp.getSelectedItemPosition();
+            String[] mn2=new String[PrayerCalc.METHODS.length];
+            for(int i=0;i<mn2.length;i++)mn2[i]=Lang.methodName(i,en);
+            methodSp.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item,mn2));
+            methodSp.setSelection(mSel);
+            asrLabelTv.setText(Lang.asrLabel(en));
+            int aSel=asrSp.getSelectedItemPosition();
+            asrSp.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item,
+                Lang.asrOptions(en)));
+            asrSp.setSelection(aSel);
+            Button pos=settingsDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if(pos!=null) pos.setText(Lang.save(en));
+            Button neg=settingsDialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            if(neg!=null) neg.setText(Lang.cancel(en));
+        };
         if(pendingScrollY>0){ final int y=pendingScrollY;
             settingsScroll.post(()->settingsScroll.scrollTo(0,y)); }
         reopenSettings=false; pendingLat=null; pendingLng=null;
@@ -459,25 +513,13 @@ public class MainActivity extends Activity {
                 if(pos==prefs.lang) return;
                 prefs.lang=Lang.clamp(pos); prefs.save();
                 en=Lang.isEn(prefs.lang);
+                // 1.65: البقاء في الإعدادات بلا اهتزاز — النصوص
+                // تُبدَّل في مكانها، والنافذة لا تُغلق ولا تُعاد،
+                // وقيم النموذج وموضع التمرير كما هما بطبيعتهما.
+                applyLanguageToBoard();
+                relabelSettings.run();
                 AppLocale.sync(MainActivity.this,prefs.lang);
                 PrayerWidget.updateAll(MainActivity.this);
-                // 1.61: ابقَ في الإعدادات باللغة الجديدة، مع قيم
-                // النموذج غير المحفوظة كما كتبها المستخدم.
-                // 1.63: بلا recreate — كانت تُغلق الإعدادات وتُظهر
-                // اللوحة إطارًا ثم تعيد فتحها فيهتز المشهد (فيديو
-                // Hilal). الآن تُبدَّل نصوص اللوحة في مكانها وتُستبدل
-                // نافذة الإعدادات في الدورة نفسها بلا حركة، فلا وميض.
-                reopenSettings=true;
-                pendingLat=latEt.getText().toString();
-                pendingLng=lngEt.getText().toString();
-                pendingMethod=methodSp.getSelectedItemPosition();
-                pendingAsr=asrSp.getSelectedItemPosition();
-                pendingScrollY=settingsScroll.getScrollY();
-                applyLanguageToBoard();
-                if(settingsDialog.getWindow()!=null)
-                    settingsDialog.getWindow().setWindowAnimations(0);
-                settingsDialog.dismiss();
-                showSettings(true);
             }
             @Override public void onNothingSelected(AdapterView<?> parent){}
         });

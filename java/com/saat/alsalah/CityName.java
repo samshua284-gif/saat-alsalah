@@ -26,10 +26,44 @@ public final class CityName {
     };
     /** أسماء المدن نفسها بالإنجليزية بنفس ترتيب TOWNS لعرضها في اللغة الإنجليزية */
     public static final String[] TOWNS_EN={"Adam","Nizwa","Manah","Bahla","Al Hamra","Izki","Samail","Bidbid","Muscat","Seeb","Al Amerat","Quriyat","Barka","Nakhal","Rustaq","Al Musannah","Al Suwaiq","Al Khabourah","Saham","Sohar","Shinas","Ibri","Yanqul","Dhank","Al Buraimi","Mahdah","Khasab","Ibra","Al Mudhaibi","Sinaw","Sur","Al Kamil Wal Wafi","Jalan Bani Bu Ali","Masirah","Mahout","Duqm","Haima","Fahud","Qarn Alam","Muqshin","Shaleem","Salalah","Taqah","Mirbat","Sadah","Thumrait"};
+    /** تطبيع الاسم العربي للمطابقة: الهمزات والتشكيل لا يمنعان الترجمة
+     *  (1.65: «ولاية أدم» من الترميز العكسي بقيت عربية في الإنجليزية) */
+    static String norm(String s){
+        if(s==null) return "";
+        return s.trim().replaceAll("[\u064B-\u0652\u0670]","")
+            .replace('أ','ا').replace('إ','ا').replace('آ','ا')
+            .replace('ى','ي').replace('ة','ه');
+    }
     /** الاسم الإنجليزي لمدينة معروفة، أو null إن لم تكن في القائمة */
     public static String englishName(String ar){
+        String n=norm(ar);
         for(int i=0;i<TOWNS.length;i++)
-            if(TOWNS[i][0].equals(ar)) return TOWNS_EN[i];
+            if(norm((String)TOWNS[i][0]).equals(n)) return TOWNS_EN[i];
+        return null;
+    }
+    /** الاسم العربي لمدينة معروفة باسمها الإنجليزي، أو null */
+    public static String arabicName(String en){
+        if(en==null) return null;
+        String n=en.trim();
+        for(int i=0;i<TOWNS_EN.length;i++)
+            if(TOWNS_EN[i].equalsIgnoreCase(n)) return (String)TOWNS[i][0];
+        return null;
+    }
+    /** محافظات عُمان بالإنجليزية لترجمة «محافظة كذا» في اسم الموقع */
+    static final String[][] GOVS={
+        {"الداخلية","Al Dakhiliyah"},{"مسقط","Muscat"},{"ظفار","Dhofar"},
+        {"البريمي","Al Buraimi"},{"شمال الباطنة","North Al Batinah"},
+        {"جنوب الباطنة","South Al Batinah"},{"شمال الشرقية","North Al Sharqiyah"},
+        {"جنوب الشرقية","South Al Sharqiyah"},{"الظاهرة","Al Dhahirah"},
+        {"الوسطى","Al Wusta"},{"مسندم","Musandam"}};
+    public static String governorateEn(String ar){
+        String n=norm(ar);
+        for(String[] g:GOVS) if(norm(g[0]).equals(n)) return g[1];
+        return null;
+    }
+    public static String governorateAr(String en){
+        if(en==null) return null;
+        for(String[] g:GOVS) if(g[1].equalsIgnoreCase(en.trim())) return g[0];
         return null;
     }
     public static String nearest(double lat,double lng){

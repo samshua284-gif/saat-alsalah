@@ -309,21 +309,73 @@ public final class Lang {
             +cal.get(Calendar.DAY_OF_MONTH)+" "
             +(en?MONTHS_EN[mon]:MONTHS_AR[mon])+" "+cal.get(Calendar.YEAR),en); }
     /** اسم المدينة المحفوظ بلغة العرض: المعروف يُترجم، و«قرب كذا» و«موقعي»
-     *  تُترجم صيغتهما، واسم أدق من Geocoder لا نعرف مقابله يبقى كما هو */
+     *  تُترجم صيغتهما، واسم أدق من Geocoder لا نعرف مقابله يبقى كما هو.
+     *  1.65: «ولاية أدم (GPS)» من الترميز العكسي بقيت عربية في الودجت
+     *  الإنجليزي (لقطة Hilal) لأن البادئة منعت مطابقة المدينة؛ صارت
+     *  بادئات ولاية/محافظة/مدينة/قرية/منطقة تُترجم مع اسمها المعروف،
+     *  والعكس عند الرجوع للعربية إن حُفظ الاسم بالإنجليزية. */
     public static String city(String stored,boolean en){
         if(stored==null) return "";
-        if(!en) return digits(stored,false);
         String s=stored.trim();
         boolean gps=s.endsWith("(GPS)");
         String core=gps?s.substring(0,s.length()-5).trim():s;
-        String out;
-        if(core.equals("موقعي")) out="My location";
-        else if(core.startsWith("قرب ")){
-            String near=CityName.englishName(core.substring(4).trim());
-            out="Near "+(near!=null?near:core.substring(4).trim());
-        }else{
-            String tr=CityName.englishName(core);
-            out=tr!=null?tr:core;
+        String[] parts=core.split(en?"،":",");
+        StringBuilder out=new StringBuilder();
+        for(int i=0;i<parts.length;i++){
+            if(i>0) out.append(en?", ":"، ");
+            out.append(en?cityPartEn(parts[i].trim()):cityPartAr(parts[i].trim()));
         }
-        return gps?out+" (GPS)":out; }
+        String r=out.toString();
+        if(gps) r+=" (GPS)";
+        return en?r:digits(r,false);
+    }
+    private static String cityPartEn(String core){
+        if(core.equals("موقعي")) return "My location";
+        String[][] prefixes={{"قرب ","Near "},{"ولاية ","Wilayat "},
+            {"مدينة ",""},{"قرية ",""},{"منطقة ",""}};
+        for(String[] pre:prefixes){
+            if(core.startsWith(pre[0])){
+                String rest=core.substring(pre[0].length()).trim();
+                String tr=CityName.englishName(rest);
+                if(tr!=null) return pre[1]+tr;
+                if(pre[0].equals("قرب ")) return "Near "+rest;
+                return core;
+            }
+        }
+        if(core.startsWith("محافظة ")){
+            String rest=core.substring("محافظة ".length()).trim();
+            String g=CityName.governorateEn(rest);
+            if(g!=null) return g+" Governorate";
+            String tr=CityName.englishName(rest);
+            if(tr!=null) return tr+" Governorate";
+            return core;
+        }
+        if(core.equals("عُمان")||core.equals("عمان")) return "Oman";
+        String tr=CityName.englishName(core);
+        return tr!=null?tr:core;
+    }
+    private static String cityPartAr(String core){
+        if(core.equalsIgnoreCase("My location")) return "موقعي";
+        if(core.equalsIgnoreCase("Oman")) return "عُمان";
+        String[][] prefixes={{"Near ","قرب "},{"Wilayat ","ولاية "},
+            {"Wilayah ","ولاية "}};
+        for(String[] pre:prefixes){
+            if(core.regionMatches(true,0,pre[0],0,pre[0].length())){
+                String rest=core.substring(pre[0].length()).trim();
+                String tr=CityName.arabicName(rest);
+                if(tr!=null) return pre[1]+tr;
+                return core;
+            }
+        }
+        if(core.toLowerCase(java.util.Locale.US).endsWith(" governorate")){
+            String rest=core.substring(0,core.length()-" governorate".length()).trim();
+            String g=CityName.governorateAr(rest);
+            if(g!=null) return "محافظة "+g;
+            String tr=CityName.arabicName(rest);
+            if(tr!=null) return "محافظة "+tr;
+            return core;
+        }
+        String tr=CityName.arabicName(core);
+        return tr!=null?tr:core;
+    }
 }

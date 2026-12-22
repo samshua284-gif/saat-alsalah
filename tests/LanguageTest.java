@@ -164,6 +164,20 @@ public class LanguageTest {
         eqs("manual en",Lang.city("موقعي",true),"My location");
         eqs("unknown kept",Lang.city("قرية مجهولة (GPS)",true),"قرية مجهولة (GPS)");
         eqs("arabic unchanged",Lang.city("أدم (GPS)",false),"أدم (GPS)");
+        // 1.65: «ولاية أدم (GPS)» من الترميز العكسي بقيت عربية في
+        // الودجت الإنجليزي (لقطة Hilal) — البادئة تُترجم مع مدينتها
+        eqs("wilayat adam en",Lang.city("ولاية أدم (GPS)",true),"Wilayat Adam (GPS)");
+        eqs("wilayat adam ar kept",Lang.city("ولاية أدم (GPS)",false),"ولاية أدم (GPS)");
+        eqs("wilayat adam back ar",Lang.city("Wilayat Adam (GPS)",false),"ولاية أدم (GPS)");
+        eqs("adam back ar",Lang.city("Adam (GPS)",false),"أدم (GPS)");
+        eqs("near back ar",Lang.city("Near Nizwa (GPS)",false),"قرب نزوى (GPS)");
+        eqs("gov en",Lang.city("محافظة الداخلية",true),"Al Dakhiliyah Governorate");
+        eqs("gov back ar",Lang.city("Al Dakhiliyah Governorate",false),"محافظة الداخلية");
+        eqs("wilayat gov en",Lang.city("ولاية أدم، محافظة الداخلية (GPS)",true),
+            "Wilayat Adam, Al Dakhiliyah Governorate (GPS)");
+        eqs("wilayat unknown kept",Lang.city("ولاية مجهولة (GPS)",true),
+            "ولاية مجهولة (GPS)");
+        is("wilayat en no arabic",hasArabic(Lang.city("ولاية أدم (GPS)",true)),false);
         is("all towns translated",CityName.TOWNS_EN.length==46
             &&java.util.Arrays.stream(CityName.TOWNS_EN).noneMatch(LanguageTest::hasArabic),true);
 
