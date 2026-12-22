@@ -82,15 +82,21 @@ public class WidgetPreviewTest {
         for(String lang:new String[]{"ar","en"}){
             String layout=Files.readString(src.resolve(
                 "res/layout/widget_medium_"+lang+".xml"));
-            for(String[] id:ids)
+            for(String[] id:ids){
+                if(id[0].equals("wClock")||id[0].equals("wAmPm")) continue;
                 ok("preview "+lang+" "+id[0],layout.contains(
                     "android:text=\"@string/"+id[1]+"_"+lang+"\""));
+            }
+            // 1.60: ساعة المعاينة وقت حقيقي لا رقم نموذج ثابت
+            ok("preview "+lang+" real clock",layout.contains("<TextClock")
+                &&layout.contains("android:format12Hour=")
+                &&layout.contains("android:format24Hour="));
             ok("preview strings "+lang+" fixed",defStrings.contains(
                 "name=\"preview_next_"+lang+"\"")
                 &&!enStrings.contains("preview_next_"+lang));
         }
-        ok("preview ar arabic",defStrings.contains("القادمة: المغرب"));
-        ok("preview en english",defStrings.contains("Next: Maghrib"));
+        ok("preview ar arabic",defStrings.contains("الصلاة القادمة ووقتها"));
+        ok("preview en english",defStrings.contains("Next prayer and its time"));
         // الاسم بلغة التطبيق في الموارد أيضًا
         ok("label ar",defStrings.contains(
             "<string name=\"app_name\">ساعة الصلاه</string>"));
@@ -108,6 +114,17 @@ public class WidgetPreviewTest {
             &&mainAct.contains("protected void onStop()")
             &&mainAct.contains("!isChangingConfigurations()")
             &&mainAct.contains("AppLocale.foregroundStopped(this"));
+        // 1.60: لا أرقام في نصوص المعاينة حتى لا تظهر مواقيت غير
+        // حقيقية في قائمة الإضافة (بلاغ Hilal: التوقيت غير صحيح)
+        for(String line:defStrings.split("\n"))
+            if(line.contains("name=\"preview_"))
+                ok("preview no fake digits "+line.trim(),
+                    !line.matches(".*[0-9\u0660-\u0669].*"));
+        // 1.60: مدخل أيقونة مهمته في الخلفية لا يُعطَّل حتى لا يختفي
+        // التطبيق من الخلفية (بلاغ Hilal)
+        ok("task guard",appLocale.contains("getAppTasks()")
+            &&appLocale.contains("baseIntent")
+            &&appLocale.contains("hasTaskFrom(ctx,otherMain)"));
         // تحديث الودجت يشمل المدخلين
         ok("updateAll both providers",w.contains("PrayerWidgetEn.class"));
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);
