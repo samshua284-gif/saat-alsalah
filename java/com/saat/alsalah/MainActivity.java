@@ -35,7 +35,9 @@ public class MainActivity extends Activity {
     private boolean en=false;
     private final TextView[] timeTvs=new TextView[6];
     private final LinearLayout[] rows=new LinearLayout[6];
-    private Button adhanBtn,sampleBtn,gpsBtn;
+    private Button adhanBtn,sampleBtn,gpsBtn,settingsBtn;
+    private TextView ayahTrTv,appNameTv,footerTv;
+    private final TextView[] prayerNameTvs=new TextView[6],otherNameTvs=new TextView[6];
     private ScrollView scrollView; private LinearLayout boardView;
     private final java.util.List<TextView> inkViews=new ArrayList<>(),
         accentViews=new ArrayList<>(), mutedViews=new ArrayList<>(), ledViews=new ArrayList<>();
@@ -45,7 +47,7 @@ public class MainActivity extends Activity {
     // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها لا يخرج لواجهة التطبيق
     private boolean reopenSettings=false;
     private String pendingLat,pendingLng;
-    private int pendingMethod=-1,pendingAsr=-1;
+    private int pendingMethod=-1,pendingAsr=-1,pendingScrollY=0;
     private final Runnable locTimeout=()->finishLocate(null,true);
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable ticker=new Runnable(){
@@ -90,8 +92,10 @@ public class MainActivity extends Activity {
         ayahRow.addView(ayah,new LinearLayout.LayoutParams(0,-2,1));
         ayahRow.addView(ayahLeft,new LinearLayout.LayoutParams(dp(28),-2));
         board.addView(ayahRow);
-        if(en) board.addView(text(Lang.ayahTranslation(true),13,"#7A4A16",false));
-        board.addView(text(Lang.appName(en),30,"#8A5A2B",true));
+        ayahTrTv=text(Lang.ayahTranslation(true),13,"#7A4A16",false);
+        ayahTrTv.setVisibility(en?View.VISIBLE:View.GONE);
+        board.addView(ayahTrTv);
+        appNameTv=text(Lang.appName(en),30,"#8A5A2B",true); board.addView(appNameTv);
         // اسم المدينة بارز في اللوحة كما في الودجت، لا صغيرًا خافتًا
         cityTv=text("",24,"#8A5A2B",true); board.addView(cityTv);
         hijriTv=led(24); board.addView(hijriTv);
@@ -119,7 +123,7 @@ public class MainActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(6),dp(5),dp(6),dp(5));
-            TextView ar=text(Lang.prayerName(i,en),22,"#4A2E14",true);
+            TextView ar=text(Lang.prayerName(i,en),22,"#4A2E14",true); prayerNameTvs[i]=ar;
             ar.setGravity(Gravity.CENTER);
             // 1.18: اسم الصلاة سطر واحد بتصغير تلقائي فلا يلتف Maghrib
             // على سطرين (Maghri/b) في اللوحة الإنجليزية
@@ -135,7 +139,7 @@ public class MainActivity extends Activity {
             timeTvs[i].setPadding(dp(2),dp(4),dp(2),dp(4));
             timeTvs[i].setAutoSizeTextTypeUniformWithConfiguration(
                 14,24,1,TypedValue.COMPLEX_UNIT_SP);
-            TextView other=text(Lang.prayerNameOther(i,en),16,"#7A4A16",false);
+            TextView other=text(Lang.prayerNameOther(i,en),16,"#7A4A16",false); otherNameTvs[i]=other;
             other.setGravity(Gravity.CENTER);
             other.setSingleLine(true);
             other.setAutoSizeTextTypeUniformWithConfiguration(
@@ -148,7 +152,7 @@ public class MainActivity extends Activity {
         board.addView(spacer(14));
         LinearLayout btns=new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL);
-        Button settings=new Button(this); settings.setText(Lang.settingsBtn(en));
+        Button settings=new Button(this); settingsBtn=settings; settings.setText(Lang.settingsBtn(en));
         settings.setOnClickListener(v->showSettings());
         adhanBtn=new Button(this);
         adhanBtn.setOnClickListener(v->toggleAdhan());
@@ -161,7 +165,7 @@ public class MainActivity extends Activity {
             else AdhanService.start(this,Lang.sampleTitle(en));
         });
         board.addView(sampleBtn,new LinearLayout.LayoutParams(-1,-2));
-        board.addView(text(Lang.footer(en),13,"#7A4A16",false));
+        footerTv=text(Lang.footer(en),13,"#7A4A16",false); board.addView(footerTv);
         registeringThemes=false;
         applyTheme();
         setContentView(scroll);
@@ -297,7 +301,23 @@ public class MainActivity extends Activity {
             return single!=null?single:"";
         };
     }
-    private void showSettings(){
+    /** 1.63: لغة اللوحة خلف الإعدادات تُبدَّل في مكانها بلا إعادة
+     *  إنشاء الشاشة، فلا يظهر إطار وسيط عند تبديل اللغة. */
+    private void applyLanguageToBoard(){
+        getWindow().getDecorView().setLayoutDirection(
+            en?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL);
+        if(ayahTrTv!=null) ayahTrTv.setVisibility(en?View.VISIBLE:View.GONE);
+        if(appNameTv!=null) appNameTv.setText(Lang.appName(en));
+        for(int i=0;i<6;i++){
+            if(prayerNameTvs[i]!=null) prayerNameTvs[i].setText(Lang.prayerName(i,en));
+            if(otherNameTvs[i]!=null) otherNameTvs[i].setText(Lang.prayerNameOther(i,en));
+        }
+        if(settingsBtn!=null) settingsBtn.setText(Lang.settingsBtn(en));
+        if(footerTv!=null) footerTv.setText(Lang.footer(en));
+        refresh();
+    }
+    private void showSettings(){ showSettings(false); }
+    private void showSettings(boolean noAnim){
         LinearLayout form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(18),dp(8),dp(18),dp(8));
@@ -423,12 +443,17 @@ public class MainActivity extends Activity {
                 }
             }).setNegativeButton(Lang.cancel(en),null).create();
         // النافذة تنكمش مع الكيبورد بدل أن يغطيها (1.54)
-        if(settingsDialog.getWindow()!=null)
+        if(settingsDialog.getWindow()!=null){
             settingsDialog.getWindow().setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            // 1.63: تبديل اللغة داخل الإعدادات بلا حركة نافذة، فلا اهتزاز
+            if(noAnim) settingsDialog.getWindow().setWindowAnimations(0);
+        }
         settingsDialog.show();
+        if(pendingScrollY>0){ final int y=pendingScrollY;
+            settingsScroll.post(()->settingsScroll.scrollTo(0,y)); }
         reopenSettings=false; pendingLat=null; pendingLng=null;
-        pendingMethod=-1; pendingAsr=-1;
+        pendingMethod=-1; pendingAsr=-1; pendingScrollY=0;
         langSp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             @Override public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){
                 if(pos==prefs.lang) return;
@@ -437,14 +462,22 @@ public class MainActivity extends Activity {
                 AppLocale.sync(MainActivity.this,prefs.lang);
                 PrayerWidget.updateAll(MainActivity.this);
                 // 1.61: ابقَ في الإعدادات باللغة الجديدة، مع قيم
-                // النموذج غير المحفوظة كما كتبها المستخدم
+                // النموذج غير المحفوظة كما كتبها المستخدم.
+                // 1.63: بلا recreate — كانت تُغلق الإعدادات وتُظهر
+                // اللوحة إطارًا ثم تعيد فتحها فيهتز المشهد (فيديو
+                // Hilal). الآن تُبدَّل نصوص اللوحة في مكانها وتُستبدل
+                // نافذة الإعدادات في الدورة نفسها بلا حركة، فلا وميض.
                 reopenSettings=true;
                 pendingLat=latEt.getText().toString();
                 pendingLng=lngEt.getText().toString();
                 pendingMethod=methodSp.getSelectedItemPosition();
                 pendingAsr=asrSp.getSelectedItemPosition();
+                pendingScrollY=settingsScroll.getScrollY();
+                applyLanguageToBoard();
+                if(settingsDialog.getWindow()!=null)
+                    settingsDialog.getWindow().setWindowAnimations(0);
                 settingsDialog.dismiss();
-                recreate();
+                showSettings(true);
             }
             @Override public void onNothingSelected(AdapterView<?> parent){}
         });

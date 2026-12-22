@@ -135,10 +135,25 @@ public class WidgetPreviewTest {
         // مع قيم النموذج غير المحفوظة، لا يخرج لواجهة التطبيق
         ok("stay in settings on language change",
             mainAct.contains("reopenSettings=true;")
-            &&mainAct.contains("handler.post(this::showSettings)")
             &&mainAct.contains("out.putBoolean(\"reopenSettings\",reopenSettings)")
             &&mainAct.contains("pendingLat=latEt.getText().toString()")
             &&mainAct.indexOf("reopenSettings=true;")<mainAct.indexOf("settingsDialog.dismiss();"));
+        // 1.63: بلا اهتزاز عند تبديل اللغة داخل الإعدادات — فيديو
+        // Hilal أظهر اللوحة إطارًا بين إغلاق الإعدادات وإعادة فتحها
+        // بسبب recreate. الآن التبديل في المكان نفسه: نصوص اللوحة
+        // تُحدَّث بلا إعادة إنشاء، ونافذة الإعدادات تُستبدل في الدورة
+        // نفسها بلا حركة نافذة، وموضع التمرير محفوظ.
+        String langListener=mainAct.substring(
+            mainAct.indexOf("langSp.setOnItemSelectedListener"));
+        ok("no flicker on language change",
+            !langListener.substring(0,langListener.indexOf("onNothingSelected"))
+                .contains("recreate()")
+            &&mainAct.contains("applyLanguageToBoard();")
+            &&mainAct.contains("showSettings(true);")
+            &&mainAct.contains("setWindowAnimations(0)")
+            &&mainAct.contains("pendingScrollY=settingsScroll.getScrollY()")
+            &&mainAct.contains("ayahTrTv.setVisibility")
+            &&mainAct.contains("prayerNameTvs[i].setText(Lang.prayerName(i,en))"));
         // تحديث الودجت يشمل المدخلين
         ok("updateAll both providers",w.contains("PrayerWidgetEn.class"));
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);
