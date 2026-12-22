@@ -9,9 +9,15 @@
         android:layoutDirection="rtl"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:gravity="center_vertical">
-        <TextClock android:includeFontPadding="false" android:id="@+id/wClock" android:format12Hour="h:mm a" android:format24Hour="h:mm a" android:layout_width="wrap_content"
+        <!-- 1.67: كالإنجليزية — TextClock بلغة الهاتف، فالمعاينة
+             العربية ثابتة اللغة بعدّاد عام وعلامة ص/م -->
+        <TextView android:includeFontPadding="false" android:id="@+id/wClock" android:text="@string/preview_clock_ar" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:maxLines="1" android:textColor="#D0B09A"
             android:textSize="34sp" android:textStyle="bold" android:fontFamily="monospace"/>
+        <TextView android:includeFontPadding="false" android:id="@+id/wAmPm" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/preview_ampm_ar"
+            android:layout_marginStart="6dp" android:textColor="#99FFFFFF"
+            android:textSize="21sp" android:textStyle="bold"/>
 </LinearLayout>
     <TextView android:includeFontPadding="false" android:id="@+id/wHijri" android:text="@string/preview_hijri_ar" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:textColor="#E9C766"

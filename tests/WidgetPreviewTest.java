@@ -92,21 +92,24 @@ public class WidgetPreviewTest {
         for(String lang:new String[]{"ar","en"}){
             String layout=Files.readString(src.resolve(
                 "res/layout/widget_medium_"+lang+".xml"));
-            for(String[] id:ids){
-                if(id[0].equals("wClock")||id[0].equals("wAmPm")) continue;
+            for(String[] id:ids)
                 ok("preview "+lang+" "+id[0],layout.contains(
                     "android:text=\"@string/"+id[1]+"_"+lang+"\""));
-            }
-            // 1.60: ساعة المعاينة وقت حقيقي لا رقم نموذج ثابت
-            ok("preview "+lang+" real clock",layout.contains("<TextClock")
-                &&layout.contains("android:format12Hour=")
-                &&layout.contains("android:format24Hour="));
+            // 1.67: لا TextClock في المعاينة — يأخذ أرقام لغة
+            // الهاتف وعلامتها فظهر العدّاد الإنجليزي بأرقام عربية
+            // و«م» في لقطة Hilal؛ العدّاد عام ثابت اللغة وعلامته
+            // AM/PM بالإنجليزية وص/م بالعربية
+            ok("preview "+lang+" no textclock",!layout.contains("<TextClock"));
             ok("preview strings "+lang+" fixed",defStrings.contains(
                 "name=\"preview_next_"+lang+"\"")
                 &&!enStrings.contains("preview_next_"+lang));
         }
         ok("preview ar arabic",defStrings.contains("الصلاة القادمة ووقتها"));
         ok("preview en english",defStrings.contains("Next prayer and its time"));
+        ok("preview en marker english",defStrings.contains(
+            "name=\"preview_ampm_en\">AM/PM<"));
+        ok("preview ar marker arabic",defStrings.contains(
+            "name=\"preview_ampm_ar\">ص/م<"));
         // الاسم بلغة التطبيق في الموارد أيضًا
         ok("label ar",defStrings.contains(
             "<string name=\"app_name\">ساعة الصلاه</string>"));
@@ -130,21 +133,21 @@ public class WidgetPreviewTest {
             if(line.contains("name=\"preview_"))
                 ok("preview no fake digits "+line.trim(),
                     !line.matches(".*[0-9\u0660-\u0669].*"));
-        // 1.66: تبديل مدخل الأيقونة مؤجل كله ما دامت مهمة حية:
-        // لا تفعيل للجديد قبل تعطيل القديم فلا أيقونتان (1.62)،
-        // ولا تعطيل للقديم ومهمته في الواجهة أو الخلفية فلا خروج
-        // (1.59) ولا اختفاء (1.60)؛ يُطبَّق بعد إغلاقها بنبضة الودجت
+        // 1.67: تأجيل تبديل مدخل الأيقونة ما دامت مهمة حية
+        // (1.66) جعل الاسم لا يتغير عند Hilal فبقي عربيًا
+        // والتطبيق إنجليزي؛ التبديل عند مغادرة الواجهة مباشرة
+        // (المزامنة مؤجلة في الواجهة وحدها فلا خروج 1.59)،
+        // ويُفعَّل الجديد قبل تعطيل القديم فلا أيقونتان (1.62)
         String launcherBody=appLocale.substring(
             appLocale.indexOf("private static void syncLauncher"));
         launcherBody=launcherBody.substring(0,
             launcherBody.indexOf("private static boolean isEnabled"));
-        ok("launcher switch deferred while task alive",
+        ok("launcher switch on leaving foreground",
             launcherBody.contains("if(wantOn&&!otherOn) return;")
-            &&launcherBody.contains("if(hasOwnTask(ctx)) return;")
-            &&launcherBody.indexOf("hasOwnTask(ctx)")
-                <launcherBody.indexOf("setEnabled(pm,want")
-            &&appLocale.contains("am.getAppTasks()")
-            &&appLocale.contains("catch(Exception e){ return true; }"));
+            &&!launcherBody.contains("hasOwnTask")
+            &&launcherBody.indexOf("setEnabled(pm,want")
+                <launcherBody.indexOf("setEnabled(pm,other")
+            &&appLocale.contains("if(foreground) return;"));
         // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها باللغة الجديدة
         // مع قيم النموذج غير المحفوظة، لا يخرج لواجهة التطبيق
         ok("stay in settings on language change",
