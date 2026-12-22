@@ -51,6 +51,8 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         prefs=new Prefs(this);
+        // 1.59: الواجهة بدأت، فمزامنة المداخل مؤجلة حتى مغادرتها
+        AppLocale.foregroundStarted();
         AppLocale.sync(this,prefs.lang);
         en=Lang.isEn(prefs.lang);
         getWindow().getDecorView().setLayoutDirection(
@@ -164,6 +166,13 @@ public class MainActivity extends Activity {
             refineCityName(prefs.lat,prefs.lng,
                 prefs.city!=null&&prefs.city.endsWith("(GPS)"));
     }
+    @Override protected void onStart(){ super.onStart();
+        AppLocale.foregroundStarted(); }
+    @Override protected void onStop(){ super.onStop();
+        // 1.59: مغادرة حقيقية لا إعادة إنشاء لتغيير اللغة: الآن تُطبَّق
+        // مزامنة الاسم والمعاينة المؤجلة، فلا يخرج التطبيق عند التغيير
+        if(!isChangingConfigurations())
+            AppLocale.foregroundStopped(this,new Prefs(this).lang); }
     @Override protected void onResume(){ super.onResume(); prefs=new Prefs(this); handler.post(ticker); }
     @Override protected void onPause(){ super.onPause(); handler.removeCallbacks(ticker);
         if(locating) finishLocate(null,false); }

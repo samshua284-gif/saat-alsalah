@@ -17,10 +17,24 @@ import android.os.LocaleList;
  *  بلغة التطبيق على كل هاتف. مزامنة LocaleManager تبقى معها.
  *  ودجت موضوع على الشاشة من المدخل الآخر لا يُعطَّل مدخله حتى لا
  *  يحذفه النظام؛ يرسم بلغة التطبيق دائمًا، ويُعطَّل مدخله عند أول
- *  مزامنة بعد إزالته. */
+ *  مزامنة بعد إزالته.
+ *  1.59: بلاغ Hilal «عند تغيير اللغه التطبيق يخرج» — تعطيل مدخل
+ *  الأيقونة الذي فُتح منه التطبيق وهو في الواجهة يُغلق مهمته عند
+ *  سامسونج رغم DONT_KILL_APP، ونبضة الدقيقة (AlarmReceiver) كانت
+ *  ستفعله أيضًا. فالمزامنة أثناء الواجهة تُؤجَّل كلها (المداخل ولغة
+ *  النظام) وتُطبَّق عند مغادرة التطبيق (onStop بلا تغيير إعدادات)،
+ *  فيبقى مفتوحًا عند تغيير اللغة ويتبع الاسم والمعاينة بعد الخروج. */
 public final class AppLocale {
     private AppLocale(){}
+    /** التطبيق في الواجهة الآن: لا تعطيل لمدخله حتى يغادرها (1.59) */
+    private static volatile boolean foreground=false;
+    public static void foregroundStarted(){ foreground=true; }
+    public static void foregroundStopped(Context ctx,int lang){
+        foreground=false;
+        sync(ctx,lang);
+    }
     public static void sync(Context ctx,int lang){
+        if(foreground) return; // تُطبَّق عند مغادرة الواجهة
         boolean en=Lang.isEn(lang);
         syncSystemLocale(ctx,en);
         syncComponents(ctx,en);

@@ -96,6 +96,18 @@ public class WidgetPreviewTest {
             "<string name=\"app_name\">ساعة الصلاه</string>"));
         ok("label en",enStrings.contains(
             "<string name=\"app_name\">Prayer Clock</string>"));
+        // 1.59: تغيير اللغة لا يُخرج التطبيق: المزامنة مؤجلة ما دام
+        // في الواجهة وتُطبَّق عند مغادرتها، لا عند إعادة إنشائه
+        ok("sync deferred in foreground",
+            appLocale.contains("private static volatile boolean foreground")
+            &&appLocale.contains("if(foreground) return;")
+            &&appLocale.contains("foregroundStopped"));
+        String mainAct=Files.readString(src.resolve(
+            "java/com/saat/alsalah/MainActivity.java"));
+        ok("foreground lifecycle",mainAct.contains("AppLocale.foregroundStarted()")
+            &&mainAct.contains("protected void onStop()")
+            &&mainAct.contains("!isChangingConfigurations()")
+            &&mainAct.contains("AppLocale.foregroundStopped(this"));
         // تحديث الودجت يشمل المدخلين
         ok("updateAll both providers",w.contains("PrayerWidgetEn.class"));
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);
