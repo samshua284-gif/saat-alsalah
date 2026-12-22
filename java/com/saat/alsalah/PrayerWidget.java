@@ -20,7 +20,19 @@ public class PrayerWidget extends AppWidgetProvider {
         new java.util.HashMap<>();
     private static volatile String lastBuiltSignature="";
     private static void send(AppWidgetManager mgr,int id,RemoteViews rv){
-        mgr.updateAppWidget(id,rv);
+        send(mgr,id,rv,false);
+    }
+    // 1.70: الاهتزاز باقٍ بعد 1.69 — التحديث الكامل يعيد نفخ
+    // تخطيط الودجت فيومض/ينعكس عند سامسونج. تحديث المحتوى
+    // (لغة/دقيقة) جزئي على العرض القائم بلا إعادة نفخ، والكامل
+    // وحده لطلب النظام (onUpdate/تغيير الحجم) أو أول إرسال في
+    // العملية إن فقد المضيف عرضه.
+    private static void send(AppWidgetManager mgr,int id,RemoteViews rv,
+            boolean partial){
+        boolean known;
+        synchronized(lastSent){ known=lastSent.containsKey(id); }
+        if(partial&&known) mgr.partiallyUpdateAppWidget(id,rv);
+        else mgr.updateAppWidget(id,rv);
         synchronized(lastSent){ lastSent.put(id,lastBuiltSignature); }
     }
     @Override public void onUpdate(Context ctx,AppWidgetManager mgr,int[] ids){
@@ -47,7 +59,7 @@ public class PrayerWidget extends AppWidgetProvider {
                 synchronized(lastSent){
                     if(lastBuiltSignature.equals(lastSent.get(id))) continue;
                 }
-                send(mgr,id,rv);
+                send(mgr,id,rv,true);
             }
         }
     }

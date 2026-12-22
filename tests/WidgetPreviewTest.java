@@ -119,7 +119,6 @@ public class WidgetPreviewTest {
         // في الواجهة وتُطبَّق عند مغادرتها، لا عند إعادة إنشائه
         ok("sync deferred in foreground",
             appLocale.contains("private static volatile boolean foreground")
-            &&appLocale.contains("if(foreground) return;")
             &&appLocale.contains("foregroundStopped"));
         String mainAct=Files.readString(src.resolve(
             "java/com/saat/alsalah/MainActivity.java"));
@@ -147,7 +146,7 @@ public class WidgetPreviewTest {
             &&!launcherBody.contains("hasOwnTask")
             &&launcherBody.indexOf("setEnabled(pm,want")
                 <launcherBody.indexOf("setEnabled(pm,other")
-            &&appLocale.contains("if(foreground) return;"));
+            &&appLocale.contains("screenInteractive(ctx)"));
         // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها باللغة الجديدة
         // مع قيم النموذج غير المحفوظة، لا يخرج لواجهة التطبيق
         ok("stay in settings on language change",
@@ -182,9 +181,9 @@ public class WidgetPreviewTest {
         // وconfigChanges يمنع إعادة الإنشاء والاهتزاز (بلاغ Hilal:
         // بقيت Prayer Clock بعد التبديل إلى العربية)
         String syncBody=appLocale.substring(appLocale.indexOf("public static void sync("));
-        ok("system locale sync not deferred",
-            syncBody.indexOf("syncSystemLocale(ctx,en);")
-                <syncBody.indexOf("if(foreground) return;"));
+        ok("system locale sync screen off",
+            syncBody.indexOf("if(screenInteractive(ctx)) return;")
+                <syncBody.indexOf("syncSystemLocale(ctx,en);"));
         ok("configChanges locale",manifest.contains(
             "android:configChanges=\"locale|layoutDirection\""));
         String arStrings=Files.readString(src.resolve("res/values-ar/strings.xml"));
@@ -197,11 +196,25 @@ public class WidgetPreviewTest {
         // يُبدَّلان فورًا ولو في الواجهة فيستقر قبل الخروج، والمؤجل
         // وحده مدخل الأيقونة، وتحديث بمحتوى مطابق لآخر مرسل لا
         // يُعاد إرساله فلا رسم متكرر يومض
-        ok("widget providers sync in foreground",
-            syncBody.indexOf("syncWidgetProviders(ctx,en);")
-                <syncBody.indexOf("if(foreground) return;")
-            &&syncBody.indexOf("if(foreground) return;")
-                <syncBody.indexOf("syncLauncher(ctx,"));
+        // 1.70: الاهتزاز باقٍ بعد 1.69 — تبديل مدخل الأيقونة عند
+        // مغادرة الواجهة يقع على الرئيسية فيعيد المشغّل ربط
+        // الودجت. كل تبديل مكوّنات ولغة نظام مؤجل حتى إطفاء
+        // الشاشة (نبضة الدقيقة تطبّقه والشاشة مطفأة)، ومحتوى
+        // الودجت تحديث جزئي بلا إعادة نفخ التخطيط
+        ok("component sync only screen off",
+            syncBody.indexOf("if(screenInteractive(ctx)) return;")
+                <syncBody.indexOf("syncSystemLocale(ctx,en);")
+            &&syncBody.indexOf("if(screenInteractive(ctx)) return;")
+                <syncBody.indexOf("syncWidgetProviders(ctx,en);")
+            &&syncBody.indexOf("if(screenInteractive(ctx)) return;")
+                <syncBody.indexOf("syncLauncher(ctx,")
+            &&appLocale.contains("pm.isInteractive()")
+            &&!appLocale.substring(appLocale.indexOf("foregroundStopped"),
+                appLocale.indexOf("public static void sync("))
+                .contains("sync(ctx,lang)"));
+        ok("widget content partial update",
+            w.contains("partiallyUpdateAppWidget(id,rv)")
+            &&w.contains("send(mgr,id,rv,true)"));
         ok("widget update dedupe",
             w.contains("lastBuiltSignature")
             &&w.contains("lastSent.get(id)")

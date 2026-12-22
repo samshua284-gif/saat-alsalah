@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.LocaleList;
+import android.os.PowerManager;
 
 /** لغة التطبيق المختارة في إعداداته تحكم الاسم تحت الأيقونة ومعاينة
  *  نافذة إضافة الودجت، لا لغة الهاتف.
@@ -54,21 +55,29 @@ public final class AppLocale {
     private static volatile boolean foreground=false;
     public static void foregroundStarted(){ foreground=true; }
     public static void foregroundStopped(Context ctx,int lang){
+        // 1.70: لا تبديل عند مغادرة الواجهة — يقع على الرئيسية
+        // أمام عينيه فيومض الودجت؛ يُطبَّق والشاشة مطفأة
         foreground=false;
-        sync(ctx,lang);
     }
     public static void sync(Context ctx,int lang){
+        // 1.70: كل تبديل مكوّنات (مدخلا الأيقونة والودجت) ولغة
+        // نظام مؤجل حتى إطفاء الشاشة، فلا بثّ تغيّر حزمة يعيد
+        // ربط الودجت أمام عينيه. نبضة الدقيقة (AlarmReceiver)
+        // توقظ المعالج والشاشة مطفأة فتصل هنا وتُطبّقه، وعند
+        // فتح الشاشة يكون الاسم والمعاينة بلغة التطبيق.
+        if(screenInteractive(ctx)) return;
         boolean en=Lang.isEn(lang);
-        // 1.64: لغة النظام فورًا ولو في الواجهة حتى يتبع اسم الأيقونة
-        // لغة التطبيق
         syncSystemLocale(ctx,en);
-        // 1.69: مدخلا الودجت فورًا ولو في الواجهة حتى يستقر الودجت
-        // بلغة التطبيق قبل الخروج فلا يومض على الرئيسية؛ المؤجل
-        // وحده مدخل الأيقونة (تعطيله في الواجهة يُخرج التطبيق 1.59)
         syncWidgetProviders(ctx,en);
-        if(foreground) return; // تبديل مدخل الأيقونة عند مغادرة الواجهة
         try{ syncLauncher(ctx,ctx.getPackageManager(),en); }
         catch(Exception ignored){}
+    }
+    private static boolean screenInteractive(Context ctx){
+        try{
+            PowerManager pm=(PowerManager)ctx.getSystemService(
+                Context.POWER_SERVICE);
+            return pm==null||pm.isInteractive();
+        }catch(Exception e){ return true; }
     }
     private static void syncSystemLocale(Context ctx,boolean en){
         if(Build.VERSION.SDK_INT<Build.VERSION_CODES.TIRAMISU) return;
