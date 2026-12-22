@@ -26,9 +26,10 @@ public class ReverseNameTest {
         eq("village",ReverseName.parse(
             "{\"address\":{\"village\":\"قرية\",\"county\":\"محافظة\","
             +"\"country\":\"الأردن\"}}",false),"قرية، الأردن");
+        // 1.71: محافظة وحدها بلا مكان قريب لا تُعرض كأنها المكان
         eq("county only",ReverseName.parse(
             "{\"address\":{\"county\":\"محافظة\",\"country\":\"الأردن\"}}",false),
-            "محافظة، الأردن");
+            "الأردن");
         // عُمان: الدولة تُحذف فلا يتغير اسم مدنها
         eq("oman no country",ReverseName.parse(
             "{\"name\":\"أدم\",\"address\":{\"town\":\"أدم\","
@@ -36,7 +37,7 @@ public class ReverseNameTest {
         eq("oman en",ReverseName.compose("Adam","Oman",true),"Adam");
         // هروب يونيكود في الرد
         eq("unicode escape",ReverseName.parse(
-            "{\"name\":\"\\u0627\\u0644\\u0631\\u064a\\u0627\\u0636\","
+            "{\"addresstype\":\"city\",\"name\":\"\\u0627\\u0644\\u0631\\u064a\\u0627\\u0636\","
             +"\"address\":{\"country\":\"\\u0627\\u0644\\u0633\\u0639\\u0648\\u062f\\u064a\\u0629\"}}",
             false),"الرياض، السعودية");
         // فشل صريح أو فراغ: لا اسم مخترع
@@ -106,6 +107,41 @@ public class ReverseNameTest {
             "workspace/prayer-clock/java/com/saat/alsalah/PrayerWidget.java")),"UTF-8");
         ok("panel and widget displayCity",main.contains("prefs.displayCity(en)")
             &&widget.contains("p.displayCity(en)"));
+        // 1.71: بلاغ Hilal — إحداثية صحراوية ظهر اسمها محافظة
+        // واسعة تحمل اسم مدينة بعيدة عنها؛ الأقرب أو المنطقة بصدق
+        String desert="{\"name\":\"محافظة بعيدة\",\"addresstype\":\"county\","
+            +"\"address\":{\"county\":\"محافظة بعيدة\","
+            +"\"state\":\"المنطقة الشرقية\",\"country\":\"السعودية\"}}";
+        eq("desert county not place",ReverseName.parse(desert,false),
+            "المنطقة الشرقية، السعودية");
+        String desertEn="{\"name\":\"Far Governorate\",\"addresstype\":\"county\","
+            +"\"address\":{\"county\":\"Far Governorate\","
+            +"\"state\":\"Eastern Province\",\"country\":\"Saudi Arabia\"}}";
+        eq("desert county not place en",ReverseName.parse(desertEn,true),
+            "Eastern Province, Saudi Arabia");
+        eq("near hamlet wins over county",ReverseName.parse(
+            "{\"name\":\"محافظة بعيدة\",\"addresstype\":\"county\","
+            +"\"address\":{\"hamlet\":\"هجرة قريبة\","
+            +"\"county\":\"محافظة بعيدة\",\"state\":\"المنطقة الشرقية\","
+            +"\"country\":\"السعودية\"}}",false),"هجرة قريبة، السعودية");
+        eq("locality name kept",ReverseName.parse(
+            "{\"name\":\"بلدة\",\"addresstype\":\"town\","
+            +"\"address\":{\"county\":\"محافظة\",\"country\":\"الأردن\"}}",false),
+            "بلدة، الأردن");
+        ok("url zoom18",ReverseName.url(24.7136,46.6753,false)
+            .contains("zoom=18"));
+        ok("county stored needs refine",
+            ReverseName.needsRefine("محافظة بعيدة، السعودية",""));
+        ok("county en stored needs refine",
+            ReverseName.needsRefine("المنطقة الشرقية، السعودية",
+                "Far Governorate, Saudi Arabia"));
+        ok("near stored no refine",
+            !ReverseName.needsRefine("هجرة قريبة، السعودية",
+                "Near Hamlet, Saudi Arabia"));
+        ok("open heals county name",
+            main.contains("ReverseName.needsRefine(prefs.city,prefs.cityEn)"));
+        ok("geocoder skips county",main.contains(
+            "ReverseName.isCountyOnly(place)"));
         String manifest=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/AndroidManifest.xml")),"UTF-8");

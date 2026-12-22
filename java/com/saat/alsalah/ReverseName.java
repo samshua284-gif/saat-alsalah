@@ -43,9 +43,25 @@ public final class ReverseName {
     }
 
     public static String url(double lat,double lng,boolean en){
+        // 1.71: zoom=10 كان يرجع بالمحافظة الواسعة وحدها في الصحراء
+        // فظهرت مدينة بعيدة كأنها المكان؛ أدق مستوى متاح يرجع بأقرب
+        // مكان مسمى في العنوان إن وُجد
         return "https://nominatim.openstreetmap.org/reverse?format=jsonv2"
-            +"&zoom=10&addressdetails=1&accept-language="+(en?"en":"ar")
+            +"&zoom=18&addressdetails=1&accept-language="+(en?"en":"ar")
             +"&lat="+lat+"&lon="+lng;
+    }
+
+    /** 1.71: اسم محفوظ هو محافظة/مقاطعة واسعة وحدها (لا مدينة قريبة):
+     *  يُعاد جلبه عند الفتح فيُستبدل بأقرب مكان أو بالمنطقة الأوسع
+     *  بصدق، لا بمدينة بعيدة تحمل اسم المحافظة */
+    public static boolean isCountyOnly(String stored){
+        if(stored==null) return false;
+        String s=stored.trim();
+        return s.startsWith("محافظة ")||s.contains(" Governorate")
+            ||s.contains(" County");
+    }
+    public static boolean needsRefine(String stored,String cityEn){
+        return isCountyOnly(stored)||isCountyOnly(cityEn);
     }
 
     /** «المدينة، الدولة» (الدولة تُحذف لعُمان فلا يتغير اسم مدنها)،
@@ -64,13 +80,34 @@ public final class ReverseName {
     public static String parse(String json,boolean en){
         if(json==null||json.trim().isEmpty()) return null;
         if(json.contains("\"error\"")) return null;
-        String place=value(json,"name");
+        // 1.71: أقرب مكان مسمى في العنوان أولًا؛ حقل name وحده كان
+        // اسم المحافظة الواسعة في الصحراء فبدت مدينتها البعيدة هي
+        // المكان. إن لا مكان قريب فالمنطقة/الولاية الأوسع بصدق،
+        // لا المحافظة التي تحمل اسم مدينة بعيدة
+        String place=null;
+        String[] keys={"city","town","village","municipality","hamlet",
+            "suburb","neighbourhood","quarter","city_district","district"};
+        for(String k:keys){
+            place=value(json,k);
+            if(place!=null&&!place.trim().isEmpty()) break;
+            place=null;
+        }
+        if(place==null){
+            String type=value(json,"addresstype");
+            if(type==null) type=value(json,"type");
+            boolean locality=type!=null&&(
+                type.equals("city")||type.equals("town")
+                ||type.equals("village")||type.equals("hamlet")
+                ||type.equals("municipality")||type.equals("suburb")
+                ||type.equals("neighbourhood")||type.equals("quarter"));
+            if(locality) place=value(json,"name");
+        }
         if(place==null||place.trim().isEmpty()){
-            String[] keys={"city","town","village","municipality","hamlet",
-                "county","state_district","state","region"};
-            for(String k:keys){
+            String[] wide={"state","region","state_district"};
+            for(String k:wide){
                 place=value(json,k);
                 if(place!=null&&!place.trim().isEmpty()) break;
+                place=null;
             }
         }
         return compose(place,value(json,"country"),en);

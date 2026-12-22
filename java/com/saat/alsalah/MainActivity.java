@@ -179,7 +179,8 @@ public class MainActivity extends Activity {
         // دون إعادة إدخال، وإن فشلت بقي الاسم العام بلا اختراع
         if((ReverseName.isGeneric(prefs.city)
                 &&ReverseName.isGeneric(CityName.manualName(prefs.lat,prefs.lng)))
-                ||ReverseName.needsName(prefs.city,prefs.cityEn,en))
+                ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
+                ||ReverseName.needsRefine(prefs.city,prefs.cityEn))
             refineCityName(prefs.lat,prefs.lng,
                 prefs.city!=null&&prefs.city.endsWith("(GPS)"));
     }
@@ -744,8 +745,11 @@ public class MainActivity extends Activity {
             if(list!=null&&!list.isEmpty()){
                 Address a=list.get(0);
                 String place=a.getLocality();
-                if(place==null||place.trim().isEmpty())
+                if(place==null||place.trim().isEmpty()){
                     place=a.getSubAdminArea();
+                    // 1.71: محافظة واسعة وحدها ليست المكان القريب
+                    if(ReverseName.isCountyOnly(place)) place=null;
+                }
                 if(place==null||place.trim().isEmpty())
                     place=a.getAdminArea();
                 return ReverseName.compose(place,a.getCountryName(),enNow);
@@ -761,7 +765,7 @@ public class MainActivity extends Activity {
                 ReverseName.url(lat,lng,enNow)).openConnection();
             c.setConnectTimeout(8000); c.setReadTimeout(8000);
             c.setRequestProperty("User-Agent",
-                "SaatAlsalah/1.68 (free offline prayer clock)");
+                "SaatAlsalah/1.71 (free offline prayer clock)");
             if(c.getResponseCode()!=200) return null;
             StringBuilder sb=new StringBuilder();
             try(BufferedReader r=new BufferedReader(new InputStreamReader(
