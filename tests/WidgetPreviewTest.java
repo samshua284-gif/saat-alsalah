@@ -57,7 +57,7 @@ public class WidgetPreviewTest {
             &&appLocale.contains("Build.VERSION_CODES.TIRAMISU"));
         ok("component toggling",appLocale.contains("setComponentEnabledSetting")
             &&appLocale.contains("DONT_KILL_APP")
-            &&appLocale.contains(".MainAr")&&appLocale.contains(".MainEn")
+            &&!appLocale.contains(".MainAr")&&!appLocale.contains(".MainEn")
             &&appLocale.contains("PrayerWidgetEn.class"));
         ok("placed widget guard",appLocale.contains("hasPlacedWidgets")
             &&appLocale.contains("getAppWidgetIds"));
@@ -66,11 +66,17 @@ public class WidgetPreviewTest {
                 "java/com/saat/alsalah/"+f+".java"));
             ok(f+" syncs app locale",t.contains("AppLocale.sync("));
         }
-        // مدخلا الأيقونة والودجت بالاسمين، العربي مفعّل افتراضيًا
-        ok("alias ar label",manifest.contains(".MainAr")
-            &&manifest.contains("android:label=\"ساعة الصلاه\""));
-        ok("alias en label",manifest.contains(".MainEn")
-            &&manifest.contains("android:label=\"Prayer Clock\""));
+        // 1.62: أيقونة واحدة فقط — مدخل LAUNCHER واحد هو MainActivity
+        // واسمه @string/app_name يتبع لغة التطبيق، لا مدخل ثانٍ أبدًا
+        // (بلاغ Hilal: تغيير اللغة أنشأ تطبيقًا ثانيًا بالإنجليزية)
+        ok("one launcher only",
+            manifest.split("android.intent.category.LAUNCHER").length-1==1
+            &&manifest.split("android.intent.action.MAIN").length-1==1
+            &&!manifest.contains("activity-alias")
+            &&!manifest.contains(".MainAr")&&!manifest.contains(".MainEn"));
+        ok("launcher label follows app language",
+            manifest.contains("<activity android:name=\".MainActivity\"")
+            &&manifest.contains("android:label=\"@string/app_name\""));
         ok("widget en provider",manifest.contains(".PrayerWidgetEn")
             &&manifest.contains("@xml/widget_info_en"));
         String infoEn=Files.readString(src.resolve("res/xml/widget_info_en.xml"));
@@ -120,11 +126,11 @@ public class WidgetPreviewTest {
             if(line.contains("name=\"preview_"))
                 ok("preview no fake digits "+line.trim(),
                     !line.matches(".*[0-9\u0660-\u0669].*"));
-        // 1.60: مدخل أيقونة مهمته في الخلفية لا يُعطَّل حتى لا يختفي
-        // التطبيق من الخلفية (بلاغ Hilal)
-        ok("task guard",appLocale.contains("getAppTasks()")
-            &&appLocale.contains("baseIntent")
-            &&appLocale.contains("hasTaskFrom(ctx,otherMain)"));
+        // 1.62: لا تعطيل لمدخل أيقونة أصلًا فلا خروج ولا اختفاء من
+        // الخلفية، والأيقونة الواحدة لا تتضاعف عند تغيير اللغة
+        ok("no launcher toggling",!appLocale.contains("getAppTasks()")
+            &&!appLocale.contains("hasTaskFrom")
+            &&!appLocale.contains("otherMain"));
         // 1.61: تغيير اللغة داخل الإعدادات يبقى فيها باللغة الجديدة
         // مع قيم النموذج غير المحفوظة، لا يخرج لواجهة التطبيق
         ok("stay in settings on language change",

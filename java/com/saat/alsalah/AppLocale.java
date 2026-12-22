@@ -1,5 +1,4 @@
 package com.saat.alsalah;
-import android.app.ActivityManager;
 import android.app.LocaleManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -29,7 +28,12 @@ import android.os.LocaleList;
  *  الأيقونة عند المغادرة حذف مهمته من الخلفية (المهمة مفتوحة من ذلك
  *  المدخل). فلا يُعطَّل مدخل أيقونة ما دامت مهمة مفتوحة منه في
  *  الخلفية؛ يُفعَّل مدخل اللغة الجديدة ويبقى القديم حتى تُغلق المهمة
- *  من الخلفية، فتعطّله أول مزامنة بعدها (نبضة الودجت كل دقيقة). */
+ *  من الخلفية، فتعطّله أول مزامنة بعدها (نبضة الودجت كل دقيقة).
+ *  1.62: بلاغ Hilal «عند تغيير اللغة يتم إنشاء تطبيق ثاني» — بقاء
+ *  المدخلين مفعّلين معًا ظهر أيقونتين. فحُذف مدخلا الأيقونة أصلًا:
+ *  أيقونة واحدة MainActivity اسمها @string/app_name يتبع لغة التطبيق
+ *  عبر LocaleManager وحده، ولا تعطيل لمدخل أيقونة فلا خروج ولا
+ *  اختفاء من الخلفية. مدخلا الودجت باقيان لمعاينة ثابتة اللغة. */
 public final class AppLocale {
     private AppLocale(){}
     /** التطبيق في الواجهة الآن: لا تعطيل لمدخله حتى يغادرها (1.59) */
@@ -61,34 +65,14 @@ public final class AppLocale {
         try{
             PackageManager pm=ctx.getPackageManager();
             String pkg=ctx.getPackageName();
-            ComponentName mainAr=new ComponentName(pkg,pkg+".MainAr");
-            ComponentName mainEn=new ComponentName(pkg,pkg+".MainEn");
             ComponentName widgetAr=new ComponentName(ctx,PrayerWidget.class);
             ComponentName widgetEn=new ComponentName(ctx,PrayerWidgetEn.class);
             // التفعيل قبل التعطيل حتى لا يبقى الهاتف لحظة بلا مدخل
-            setEnabled(pm,en?mainEn:mainAr,true,!en);
             setEnabled(pm,en?widgetEn:widgetAr,true,!en);
-            ComponentName otherMain=en?mainAr:mainEn;
-            if(!hasTaskFrom(ctx,otherMain))
-                setEnabled(pm,otherMain,false,en);
             ComponentName otherWidget=en?widgetAr:widgetEn;
             if(!hasPlacedWidgets(ctx,otherWidget))
                 setEnabled(pm,otherWidget,false,en);
         }catch(Exception ignored){}
-    }
-    /** مهمة في الخلفية مفتوحة من هذا المدخل: تعطيله يحذفها (1.60) */
-    private static boolean hasTaskFrom(Context ctx,ComponentName alias){
-        try{
-            ActivityManager am=ctx.getSystemService(ActivityManager.class);
-            if(am==null) return true;
-            for(ActivityManager.AppTask t:am.getAppTasks()){
-                ActivityManager.RecentTaskInfo info=t.getTaskInfo();
-                if(info!=null&&info.baseIntent!=null
-                        &&alias.equals(info.baseIntent.getComponent()))
-                    return true;
-            }
-            return false;
-        }catch(Exception e){ return true; }
     }
     private static boolean hasPlacedWidgets(Context ctx,ComponentName provider){
         try{
