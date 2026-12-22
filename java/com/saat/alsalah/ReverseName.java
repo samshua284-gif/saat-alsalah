@@ -165,10 +165,11 @@ public final class ReverseName {
         return urls.length==0?null:urls[0];
     }
     /** 1.74: روابط بحث الأقرب: الخادم الأول ومرآته، والأماكن
+     *  1.75: مرآة ثالثة ومهلة بحث أقصر، وتتسابق كلها بالتوازي
      *  عقدًا وطرقًا وعلاقات بمراكزها — بلدة مرسومة حدودًا لا
      *  عقدة كانت تفوت البحث فيبقى المكان بلا اسم */
     public static String[] nearestUrls(double lat,double lng){
-        String q="[out:json][timeout:15];(nwr[\"place\"~"
+        String q="[out:json][timeout:8];(nwr[\"place\"~"
             +"\"^(city|town|village|hamlet|suburb|neighbourhood"
             +"|quarter|isolated_dwelling)$\"](around:60000,"
             +lat+","+lng+"););out center tags;";
@@ -176,7 +177,8 @@ public final class ReverseName {
             String data=java.net.URLEncoder.encode(q,"UTF-8");
             return new String[]{
                 "https://overpass-api.de/api/interpreter?data="+data,
-                "https://overpass.kumi.systems/api/interpreter?data="+data};
+                "https://overpass.kumi.systems/api/interpreter?data="+data,
+                "https://overpass.private.coffee/api/interpreter?data="+data};
         }catch(Exception e){ return new String[0]; }
     }
     /** أقرب اسم من رد Overpass بلغة التطبيق، أو null إن لا مكان

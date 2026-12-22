@@ -181,7 +181,7 @@ public class MainActivity extends Activity {
         if((ReverseName.isGeneric(prefs.city)
                 &&ReverseName.isGeneric(CityName.manualName(prefs.lat,prefs.lng)))
                 ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
-                ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
+                ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<75)
             refineCityName(prefs.lat,prefs.lng,
                 prefs.city!=null&&prefs.city.endsWith("(GPS)"));
     }
@@ -205,7 +205,7 @@ public class MainActivity extends Activity {
         // للتطبيق لا عند إنشائه وحده، فعودة من الخلفية بعد فشل
         // جلب سابق تشفيه دون إعادة إدخال الإحداثيات
         if(ReverseName.isGeneric(prefs.city)
-                ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
+                ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<75)
             refineCityName(prefs.lat,prefs.lng,
                 prefs.city!=null&&prefs.city.endsWith("(GPS)")); }
     @Override protected void onPause(){ super.onPause(); handler.removeCallbacks(ticker);
@@ -455,7 +455,7 @@ public class MainActivity extends Activity {
                     // والودجت دون اتصال بعدها، وبلا اختراع إن فشل
                     if(changed||ReverseName.isGeneric(prefs.city)
                             ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
-                            ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
+                            ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<75)
                         refineCityName(la,ln,false);
                 }catch(Exception e){
                     Toast.makeText(this,Lang.checkCoords(en),Toast.LENGTH_SHORT).show();
@@ -537,7 +537,7 @@ public class MainActivity extends Activity {
                 // والودجت بها، لا يبقى بلغة إدخاله
                 if(ReverseName.isGeneric(prefs.city)
                         ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
-                        ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
+                        ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<75)
                     refineCityName(prefs.lat,prefs.lng,
                         prefs.city!=null&&prefs.city.endsWith("(GPS)"));
             }
@@ -720,59 +720,93 @@ public class MainActivity extends Activity {
             final boolean gpsSuffix){
         if(refiningName) return;
         refiningName=true;
+        final boolean enNow=Lang.isEn(prefs.lang);
         new Thread(()->{
           try{
-            // 1.74: بلاغ Hilal — مكان لم يظهر اسمه وبقي «موقعي»؛
-            // بحث الأقرب كان يسبق كل شيء فيحجب الاسم حتى ينتهي أو
-            // يفشل. صار بحث الأقرب بالتوازي، واسم الترميز العكسي
-            // يظهر فور وصوله في اللوحة والودجت، ثم يحل الأقرب
-            // المسمى محله عند وصوله، باللغتين ويُحفظ دون اتصال.
+            // 1.75: بلاغ Hilal — الاسم يظهر بنجاح لكن بعد نحو
+            // ٣٠ ثانية. كان الجلب متسلسلًا: عربي ثم انتظار ثم
+            // إنجليزي، ومرآتا بحث الأقرب تباعًا بمهلة ١٥ ثانية
+            // لكلٍّ، فلا يظهر شيء حتى ينتهي الكل. صار الكل
+            // بالتوازي: لغة العرض أولًا وتظهر فور وصولها،
+            // وGeocoder الهاتف وبحث الأقرب معها، واللغة الأخرى
+            // بعدها بثانية احترامًا لخادم الترميز، ومرايا بحث
+            // الأقرب تتسابق فأول رد صالح يكفي، بمهلات أقصر.
             for(int attempt=0;attempt<2;attempt++){
-                final String[] nearestHolder=new String[1];
-                Thread nearestThread=new Thread(
-                    ()->nearestHolder[0]=fetchNearestJson(lat,lng));
-                nearestThread.start();
-                String jsonAr=fetchJson(ReverseName.url(lat,lng,false));
-                String nameAr=ReverseName.parse(jsonAr,false);
-                if(nameAr==null) nameAr=fetchGeocoderName(lat,lng,false);
-                try{ Thread.sleep(1100); }catch(Exception e){}
-                String jsonEn=fetchJson(ReverseName.url(lat,lng,true));
-                String nameEn=ReverseName.parse(jsonEn,true);
-                if(nameEn==null) nameEn=fetchGeocoderName(lat,lng,true);
-                if(ReverseName.isCountyOnly(nameAr)) nameAr=null;
-                if(ReverseName.isCountyOnly(nameEn)) nameEn=null;
-                boolean shown=savePlaceName(lat,lng,gpsSuffix,
-                    nameAr,nameEn,false);
-                try{ nearestThread.join(); }catch(Exception e){}
-                String nearestJson=nearestHolder[0];
-                String nearAr=ReverseName.parseNearest(
-                    nearestJson,lat,lng,false);
-                String nearEn=ReverseName.parseNearest(
-                    nearestJson,lat,lng,true);
-                if(nearAr!=null||nearEn!=null){
-                    String fullAr=nearAr==null?null:ReverseName.compose(
-                        nearAr,ReverseName.country(jsonAr),false);
-                    String fullEn=nearEn==null?null:ReverseName.compose(
-                        nearEn,ReverseName.country(jsonEn),true);
-                    if(savePlaceName(lat,lng,gpsSuffix,
-                            fullAr!=null?fullAr:nameAr,
-                            fullEn!=null?fullEn:nameEn,true)) return;
+                final String[] jsonCur={null},jsonOther={null};
+                final String[] nameCur={null},nameOther={null};
+                final String[] geoCur={null},nearestJson={null};
+                final java.util.concurrent.CountDownLatch first=
+                    new java.util.concurrent.CountDownLatch(1);
+                Thread nearestThread=new Thread(()->{
+                    nearestJson[0]=fetchNearestJson(lat,lng);
+                    if(ReverseName.parseNearest(
+                            nearestJson[0],lat,lng,enNow)!=null)
+                        first.countDown();
+                });
+                nearestThread.setDaemon(true); nearestThread.start();
+                Thread geoThread=new Thread(()->{
+                    geoCur[0]=fetchGeocoderName(lat,lng,enNow);
+                    if(geoCur[0]!=null) first.countDown();
+                });
+                geoThread.setDaemon(true); geoThread.start();
+                Thread otherThread=new Thread(()->{
+                    try{ Thread.sleep(1100); }catch(Exception e){}
+                    jsonOther[0]=fetchJson(
+                        ReverseName.url(lat,lng,!enNow),5000,8000);
+                    nameOther[0]=ReverseName.parse(jsonOther[0],!enNow);
+                    if(nameOther[0]==null)
+                        nameOther[0]=fetchGeocoderName(lat,lng,!enNow);
+                });
+                otherThread.setDaemon(true); otherThread.start();
+                jsonCur[0]=fetchJson(ReverseName.url(lat,lng,enNow),5000,8000);
+                nameCur[0]=ReverseName.parse(jsonCur[0],enNow);
+                if(nameCur[0]!=null) first.countDown();
+                // أول اسم بلغة العرض يظهر في اللوحة والودجت فورًا،
+                // لا انتظار لبقية المصادر ولا للغة الأخرى
+                try{ first.await(9,java.util.concurrent.TimeUnit.SECONDS); }
+                catch(Exception e){}
+                boolean shown=saveSnapshot(lat,lng,gpsSuffix,enNow,
+                    jsonCur[0],jsonOther[0],nameCur[0],nameOther[0],
+                    geoCur[0],nearestJson[0],false);
+                long deadline=System.currentTimeMillis()+10000;
+                for(Thread t:new Thread[]{nearestThread,otherThread,geoThread}){
+                    long wait=deadline-System.currentTimeMillis();
+                    if(wait<=0) break;
+                    try{ t.join(wait); }catch(Exception e){}
                 }
-                // بحث الأقرب اكتمل ولو بلا مكان داخل النطاق، والاسم
-                // المعروض منطقة أوسع بصدق: لا إعادة جلب عند كل عودة.
+                // الحفظ الأخير بأفضل ما وصل: أقرب مسمى إن وُجد،
+                // وإلا اسم الترميز، باللغتين. بحث الأقرب اكتمل ولو
+                // بلا مكان داخل النطاق فلا إعادة جلب عند كل عودة؛
                 // إن فشل البحث نفسه بقي nameVer قديمًا فيُعاد عند
                 // العودة أو الفتح أو الحفظ أو تبديل اللغة.
-                if(shown){
-                    if(nearestJson!=null)
-                        savePlaceName(lat,lng,gpsSuffix,nameAr,nameEn,true);
-                    return;
-                }
+                if(saveSnapshot(lat,lng,gpsSuffix,enNow,
+                        jsonCur[0],jsonOther[0],nameCur[0],nameOther[0],
+                        geoCur[0],nearestJson[0],
+                        nearestJson[0]!=null)) return;
+                if(shown) return;
                 if(attempt==0){
-                    try{ Thread.sleep(4000); }catch(Exception e){}
+                    try{ Thread.sleep(2000); }catch(Exception e){}
                 }
             }
           }finally{ refiningName=false; }
         }).start();
+    }
+    /** أفضل اسم وصل حتى الآن باللغتين وحفظه وعرضه فورًا:
+     *  أقرب مسمى أولًا، ثم اسم الترميز العكسي، ثم Geocoder */
+    private boolean saveSnapshot(double lat,double lng,boolean gpsSuffix,
+            boolean enNow,String jsonCur,String jsonOther,
+            String nameCur,String nameOther,String geoCur,
+            String nearestJson,boolean searched){
+        String cur=nameCur!=null?nameCur:geoCur;
+        String other=nameOther;
+        String nearCur=ReverseName.parseNearest(nearestJson,lat,lng,enNow);
+        String nearOther=ReverseName.parseNearest(nearestJson,lat,lng,!enNow);
+        if(nearCur!=null) cur=ReverseName.compose(
+            nearCur,ReverseName.country(jsonCur),enNow);
+        if(nearOther!=null) other=ReverseName.compose(
+            nearOther,ReverseName.country(jsonOther),!enNow);
+        return savePlaceName(lat,lng,gpsSuffix,
+            enNow?other:cur,enNow?cur:other,searched);
     }
     /** حفظ اسم مكان وصل، إن بقيت الإحداثيات كما هي، وتحديث
      *  اللوحة والودجت فورًا؛ false إن لا اسم أو تغير المكان */
@@ -787,11 +821,18 @@ public class MainActivity extends Activity {
             ?nameAr.trim():nameEn.trim())+suffix;
         final String cityEn=nameEn!=null&&!nameEn.trim().isEmpty()
             ?nameEn.trim()+suffix:"";
+        final boolean arGiven=nameAr!=null&&!nameAr.trim().isEmpty();
         handler.post(()->{
             Prefs cur=new Prefs(this);
             if((float)cur.lat==(float)lat&&(float)cur.lng==(float)lng){
-                cur.city=city; cur.cityEn=cityEn;
-                if(searched) cur.nameVer=74;
+                // 1.75: عرض لغة واحدة فورًا لا يمسح اسم اللغة
+                // الأخرى المحفوظ للمكان نفسه قبل وصوله
+                cur.city=!arGiven&&ReverseName.hasArabic(cur.city)
+                    &&!ReverseName.isGeneric(cur.city)
+                    &&!ReverseName.isCountyOnly(cur.city)?cur.city:city;
+                cur.cityEn=cityEn.isEmpty()&&!cur.cityEn.isEmpty()
+                    ?cur.cityEn:cityEn;
+                if(searched) cur.nameVer=75;
                 cur.save(); prefs=cur;
                 PrayerWidget.updateAll(this); refresh();
             }
@@ -825,14 +866,14 @@ public class MainActivity extends Activity {
         return null;
     }
     /** جلب JSON من رابط؛ null عند أي فشل */
-    private String fetchJson(String url){
+    private String fetchJson(String url,int connectMs,int readMs){
         if(url==null) return null;
         HttpURLConnection c=null;
         try{
             c=(HttpURLConnection)new URL(url).openConnection();
-            c.setConnectTimeout(8000); c.setReadTimeout(15000);
+            c.setConnectTimeout(connectMs); c.setReadTimeout(readMs);
             c.setRequestProperty("User-Agent",
-                "SaatAlsalah/1.74 (free offline prayer clock)");
+                "SaatAlsalah/1.75 (free offline prayer clock)");
             if(c.getResponseCode()!=200) return null;
             StringBuilder sb=new StringBuilder();
             try(BufferedReader r=new BufferedReader(new InputStreamReader(
@@ -847,13 +888,28 @@ public class MainActivity extends Activity {
     /** 1.73: أقرب مكان مسمى حول الإحداثية (Overpass)؛ الرد واحد
      *  باللغتين فيُجلب مرة ويُقرأ اسم كل لغة منه.
      *  1.74: مرآة احتياطية إن فشل الخادم الأول أو ازدحم، فلا
-     *  يبقى المكان بلا اسم لعطل خادم واحد */
+     *  يبقى المكان بلا اسم لعطل خادم واحد.
+     *  1.75: المرايا تتسابق بالتوازي بمهلات أقصر، فلا انتظار
+     *  متسلسلًا يبلغ ثلاثين ثانية */
     private String fetchNearestJson(double lat,double lng){
-        for(String url:ReverseName.nearestUrls(lat,lng)){
-            String json=fetchJson(url);
-            if(json!=null&&json.contains("\"elements\"")) return json;
+        // 1.75: المرايا تتسابق بالتوازي وأول رد صالح يكفي،
+        // بدل انتظار كل مرآة حتى مهلتها تباعًا
+        final java.util.concurrent.atomic.AtomicReference<String> win=
+            new java.util.concurrent.atomic.AtomicReference<>();
+        final java.util.concurrent.CountDownLatch done=
+            new java.util.concurrent.CountDownLatch(1);
+        for(final String url:ReverseName.nearestUrls(lat,lng)){
+            Thread t=new Thread(()->{
+                String json=fetchJson(url,5000,9000);
+                if(json!=null&&json.contains("\"elements\"")
+                        &&win.compareAndSet(null,json))
+                    done.countDown();
+            });
+            t.setDaemon(true); t.start();
         }
-        return null;
+        try{ done.await(10,java.util.concurrent.TimeUnit.SECONDS); }
+        catch(Exception e){}
+        return win.get();
     }
     /** السمة المختارة في لوحة التطبيق كلها */
     private void applyTheme(){

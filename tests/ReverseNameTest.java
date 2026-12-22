@@ -64,7 +64,7 @@ public class ReverseNameTest {
         ok("manual triggers reverse",main.contains("refineCityName(la,ln,false)"));
         ok("open heals generic",main.contains("ReverseName.isGeneric(prefs.city)"));
         ok("name saved widget panel",main.contains(
-                "cur.city=city; cur.cityEn=cityEn;")
+                "?cur.cityEn:cityEn;")
             &&main.contains("PrayerWidget.updateAll(this); refresh();"));
         // 1.68: إحداثية بلد آخر نجحت وبقي اسم مكانها عربيًا في
         // اللوحة والودجت الإنجليزيين (لقطتا Hilal) لأنه حُفظ بلغة
@@ -91,8 +91,8 @@ public class ReverseNameTest {
         ok("display english no arabic",
             !ReverseName.hasArabic(ReverseName.display(
                 "الشحانية، قطر","Al Shahaniya, Qatar",true)));
-        ok("fetch both languages",main.contains("ReverseName.url(lat,lng,false)")
-            &&main.contains("ReverseName.url(lat,lng,true)"));
+        ok("fetch both languages",main.contains("ReverseName.url(lat,lng,enNow)")
+            &&main.contains("ReverseName.url(lat,lng,!enNow)"));
         ok("heal on open and language switch",
             main.split(java.util.regex.Pattern.quote(
                 "ReverseName.needsName(prefs.city,prefs.cityEn,en)")).length-1>=3);
@@ -217,8 +217,8 @@ public class ReverseNameTest {
         ok("nearest url around",ReverseName.nearestUrl(20.5,44.88)
             .contains("overpass-api.de"));
         ok("old stored name refetched once",
-            main.contains("prefs.nameVer<74")
-            &&main.contains("cur.nameVer=74"));
+            main.contains("prefs.nameVer<75")
+            &&main.contains("cur.nameVer=75"));
         ok("geocoder wide admin dropped",
             !main.contains("a.getSubAdminArea()"));
         // 1.74: بلاغ Hilal — مكان لم يظهر اسمه وبقي «موقعي»؛
@@ -234,7 +234,7 @@ public class ReverseNameTest {
         eq("nearest center en",ReverseName.parseNearest(center,20.50,44.88,true),
             "Border Town");
         ok("nearest urls mirrors nwr center",
-            ReverseName.nearestUrls(20.5,44.88).length==2
+            ReverseName.nearestUrls(20.5,44.88).length==3
             &&ReverseName.nearestUrls(20.5,44.88)[1]
                 .contains("overpass.kumi.systems")
             &&java.net.URLDecoder.decode(
@@ -245,9 +245,9 @@ public class ReverseNameTest {
                 .contains("out center tags"));
         ok("nearest parallel name shown first",
             main.contains("nearestThread.start()")
-            &&main.contains("boolean shown=savePlaceName")
-            &&main.indexOf("boolean shown=savePlaceName")
-                <main.indexOf("nearestThread.join()"));
+            &&main.contains("boolean shown=saveSnapshot")
+            &&main.indexOf("boolean shown=saveSnapshot")
+                <main.indexOf("t.join(wait)"));
         ok("generic refetched on resume and language",
             main.split(java.util.regex.Pattern.quote(
                 "ReverseName.isGeneric(prefs.city)")).length-1>=3);
@@ -255,6 +255,26 @@ public class ReverseNameTest {
             prefs.contains("nameVer=0;"));
         ok("mirror fallback wired",
             main.contains("ReverseName.nearestUrls(lat,lng)"));
+        // 1.75: بلاغ Hilal — الاسم يظهر بنجاح لكن بعد نحو
+        // ٣٠ ثانية؛ الجلب كان متسلسلًا والمرايا تباعًا. صار
+        // الكل بالتوازي ولغة العرض تظهر فور وصولها
+        ok("display language fetched first and shown on arrival",
+            main.contains("ReverseName.url(lat,lng,enNow)")
+            &&main.contains("first.await(9")
+            &&main.indexOf("first.await(9")
+                <main.indexOf("t.join(wait)"));
+        ok("mirrors race in parallel",
+            main.contains("win.compareAndSet(null,json)")
+            &&main.contains("done.await(10"));
+        ok("short timeouts no thirty second wait",
+            main.contains("fetchJson(url,5000,9000)")
+            &&!main.contains("Thread.sleep(4000)")
+            &&!main.contains("setReadTimeout(15000)")
+            &&java.net.URLDecoder.decode(
+                ReverseName.nearestUrl(20.5,44.88),"UTF-8")
+                .contains("[timeout:8]"));
+        ok("partial save keeps other language",
+            main.contains("cityEn.isEmpty()&&!cur.cityEn.isEmpty()"));
         String manifest=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/AndroidManifest.xml")),"UTF-8");

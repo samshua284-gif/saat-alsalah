@@ -18,7 +18,7 @@ public class CityInAppTest {
         is("refresh reloads prefs",r>=0&&main.substring(r,r+400).contains("prefs=new Prefs(this);"),true);
         // تحديد الموقع يحدّث الاسم واللوحة والودجت
         is("gps sets city",main.contains("prefs.city=CityName.nearest("),true);
-        is("geocoder refines city",main.contains("cur.city=city; cur.cityEn=cityEn;"),true);
+        is("geocoder refines city",main.contains("?cur.cityEn:cityEn;"),true);
         // الودجت يعرض الاسم مع الهجري كما كان
         String widget=Files.readString(Path.of(base+"/java/com/saat/alsalah/PrayerWidget.java"));
         is("widget city",widget.contains("Prefs.hijri(cal,en)+\" · \"+p.displayCity(en)"),true);

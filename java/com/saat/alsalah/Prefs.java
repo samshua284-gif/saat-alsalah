@@ -14,7 +14,7 @@ public final class Prefs {
     public boolean adhan=false, autoLoc=false;
     public int adhanVolume=AdhanVolume.DEFAULT;
     public int lang=Lang.AR;
-    /** 1.74: نسخة تسمية المكان؛ الأقدم يُعاد جلبه بأقرب مكان
+    /** 1.75: نسخة تسمية المكان؛ الأقدم يُعاد جلبه بأقرب مكان
      *  مسمى، ولا تُرفع إلا بعد اكتمال بحث الأقرب فعلًا */
     public int nameVer=0;
     private final SharedPreferences sp;
