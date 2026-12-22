@@ -8,25 +8,47 @@ import android.widget.RemoteViews;
 import java.util.Calendar;
 
 public class PrayerWidget extends AppWidgetProvider {
+    // 1.69: بلاغ Hilal «اهتزاز او انعكاس في الودجت» عند تغيير
+    // اللغة — تحديثات متتالية بمحتوى واحد (تبديل اللغة، ثم
+    // مغادرة الواجهة، ثم نبضة الدقيقة، ثم اسم المكان) كانت
+    // تعيد رسم الودجت أمام عينيه فيومض. بصمة المحتوى المرسل
+    // أخيرًا لكل ودجت: updateAll لا يرسل محتوى مطابقًا لما
+    // أُرسل، فالتبديل رسم واحد بلغة التطبيق ولا وميض بعده.
+    // تحديث النظام نفسه (onUpdate/تغيير الحجم) يُرسل دائمًا
+    // لأن المضيف قد يكون فقد العرض، ويُسجّل بصمته.
+    private static final java.util.Map<Integer,String> lastSent=
+        new java.util.HashMap<>();
+    private static volatile String lastBuiltSignature="";
+    private static void send(AppWidgetManager mgr,int id,RemoteViews rv){
+        mgr.updateAppWidget(id,rv);
+        synchronized(lastSent){ lastSent.put(id,lastBuiltSignature); }
+    }
     @Override public void onUpdate(Context ctx,AppWidgetManager mgr,int[] ids){
-        for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
+        for(int id:ids) send(mgr,id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
         AlarmReceiver.scheduleTick(ctx);
     }
     @Override public void onAppWidgetOptionsChanged(Context ctx,AppWidgetManager mgr,
             int id,android.os.Bundle options){
-        mgr.updateAppWidget(id,buildViews(ctx,options));
+        send(mgr,id,buildViews(ctx,options));
         // 1.33: تغيير حجم الودجت يعيد تأكيد سلسلة النبضة الدقيقة
         AlarmReceiver.scheduleTick(ctx);
     }
     @Override public void onEnabled(Context ctx){
         AlarmReceiver.scheduleTick(ctx); AlarmReceiver.scheduleAdhan(ctx);
     }
-    public static void updateAll(Context ctx){
+    public static synchronized void updateAll(Context ctx){
         AppLocale.sync(ctx,new Prefs(ctx).lang);
         AppWidgetManager mgr=AppWidgetManager.getInstance(ctx);
         for(Class<?> provider:new Class<?>[]{PrayerWidget.class,PrayerWidgetEn.class}){
             int[] ids=mgr.getAppWidgetIds(new ComponentName(ctx,provider));
-            for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));
+            for(int id:ids){
+                RemoteViews rv=buildViews(ctx,mgr.getAppWidgetOptions(id));
+                // 1.69: محتوى مطابق لآخر مرسل لا يُعاد إرساله
+                synchronized(lastSent){
+                    if(lastBuiltSignature.equals(lastSent.get(id))) continue;
+                }
+                send(mgr,id,rv);
+            }
         }
     }
     static RemoteViews buildViews(Context ctx,android.os.Bundle options){
@@ -138,6 +160,17 @@ public class PrayerWidget extends AppWidgetProvider {
         Intent open=new Intent(ctx,MainActivity.class);
         rv.setOnClickPendingIntent(R.id.wRoot,PendingIntent.getActivity(ctx,0,open,
             PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
+        // 1.69: بصمة كل ما يظهر في الودجت، لمقارنتها بآخر مرسل
+        lastBuiltSignature=layout+"|"+size+"|"+en+"|"+p.theme+"|"+w+"x"+h
+            +"|"+fontScale+"|"+clockColor+"|"
+            +Lang.clockText(cal.get(Calendar.HOUR_OF_DAY),
+                cal.get(Calendar.MINUTE),en)+"|"
+            +Lang.amPm(cal.get(Calendar.HOUR_OF_DAY),en)+"|"
+            +Prefs.hijri(cal,en)+" · "+p.displayCity(en)+"|"
+            +Lang.widgetNext(Lang.prayerName(idx,en),
+                Lang.fmtTime(hourOf(next[1]),en),en)+"|"
+            +((next[1]-now)/60000)+"|" // المتبقي بدقة الدقيقة: ثوانيه وحدها لا تعيد الرسم
+            +Lang.timesLine(t,en);
         return rv;
     }
     static int bgFor(int theme){

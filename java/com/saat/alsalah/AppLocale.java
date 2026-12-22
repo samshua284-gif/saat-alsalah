@@ -39,7 +39,15 @@ import android.os.LocaleList;
  *  التبديل عند مغادرة الواجهة مباشرة (المزامنة مؤجلة في الواجهة
  *  وحدها فلا خروج عند تغيير اللغة داخل الإعدادات)، ويُفعَّل
  *  الجديد قبل تعطيل القديم فلا أيقونتان ولا لحظة بلا أيقونة.
- *  مدخلا الودجت باقيان للمعاينة. */
+ *  مدخلا الودجت باقيان للمعاينة.
+ *  1.69: بلاغ Hilal «عند تغيير اللغه في التطبيق يبد كأنه اهتزاز
+ *  او انعكاس في الودجت» (فيديو: تبديل داخل الإعدادات ثم خروج
+ *  للرئيسية) — تبديل مدخلَي الودجت كان مؤجلًا مع مدخل الأيقونة
+ *  حتى مغادرة الواجهة، فيقع أمام عينيه على الشاشة الرئيسية
+ *  ويعيد المشغّل ربط الودجت فيومض. صار مدخلا الودجت يُبدَّلان
+ *  فورًا ولو في الواجهة (لا خروج منهما، الخروج كان من تعطيل
+ *  مدخل الأيقونة المفتوح منه 1.59)، فيستقر الودجت بلغة التطبيق
+ *  قبل الخروج، والمؤجل وحده مدخل الأيقونة حتى مغادرة الواجهة. */
 public final class AppLocale {
     private AppLocale(){}
     /** التطبيق في الواجهة الآن: لا تعطيل لمدخله حتى يغادرها (1.59) */
@@ -52,10 +60,15 @@ public final class AppLocale {
     public static void sync(Context ctx,int lang){
         boolean en=Lang.isEn(lang);
         // 1.64: لغة النظام فورًا ولو في الواجهة حتى يتبع اسم الأيقونة
-        // لغة التطبيق؛ التأجيل لمدخلَي الودجت وحده (1.59)
+        // لغة التطبيق
         syncSystemLocale(ctx,en);
-        if(foreground) return; // تبديل المداخل عند مغادرة الواجهة
-        syncComponents(ctx,en);
+        // 1.69: مدخلا الودجت فورًا ولو في الواجهة حتى يستقر الودجت
+        // بلغة التطبيق قبل الخروج فلا يومض على الرئيسية؛ المؤجل
+        // وحده مدخل الأيقونة (تعطيله في الواجهة يُخرج التطبيق 1.59)
+        syncWidgetProviders(ctx,en);
+        if(foreground) return; // تبديل مدخل الأيقونة عند مغادرة الواجهة
+        try{ syncLauncher(ctx,ctx.getPackageManager(),en); }
+        catch(Exception ignored){}
     }
     private static void syncSystemLocale(Context ctx,boolean en){
         if(Build.VERSION.SDK_INT<Build.VERSION_CODES.TIRAMISU) return;
@@ -69,10 +82,9 @@ public final class AppLocale {
             mgr.setApplicationLocales(LocaleList.forLanguageTags(tag));
         }catch(Exception ignored){}
     }
-    private static void syncComponents(Context ctx,boolean en){
+    private static void syncWidgetProviders(Context ctx,boolean en){
         try{
             PackageManager pm=ctx.getPackageManager();
-            syncLauncher(ctx,pm,en);
             ComponentName widgetAr=new ComponentName(ctx,PrayerWidget.class);
             ComponentName widgetEn=new ComponentName(ctx,PrayerWidgetEn.class);
             // التفعيل قبل التعطيل حتى لا يبقى الهاتف لحظة بلا مدخل

@@ -192,6 +192,21 @@ public class WidgetPreviewTest {
             "<string name=\"app_name\">ساعة الصلاه</string>"));
         // تحديث الودجت يشمل المدخلين
         ok("updateAll both providers",w.contains("PrayerWidgetEn.class"));
+        // 1.69: اهتزاز/انعكاس الودجت عند تغيير اللغة (فيديو Hilal:
+        // تبديل داخل الإعدادات ثم خروج للرئيسية) — مدخلا الودجت
+        // يُبدَّلان فورًا ولو في الواجهة فيستقر قبل الخروج، والمؤجل
+        // وحده مدخل الأيقونة، وتحديث بمحتوى مطابق لآخر مرسل لا
+        // يُعاد إرساله فلا رسم متكرر يومض
+        ok("widget providers sync in foreground",
+            syncBody.indexOf("syncWidgetProviders(ctx,en);")
+                <syncBody.indexOf("if(foreground) return;")
+            &&syncBody.indexOf("if(foreground) return;")
+                <syncBody.indexOf("syncLauncher(ctx,"));
+        ok("widget update dedupe",
+            w.contains("lastBuiltSignature")
+            &&w.contains("lastSent.get(id)")
+            &&w.contains("public static synchronized void updateAll")
+            &&w.contains("(next[1]-now)/60000"));
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);
         if(fail>0) System.exit(1);
     }
