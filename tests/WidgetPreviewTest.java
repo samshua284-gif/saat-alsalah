@@ -154,6 +154,19 @@ public class WidgetPreviewTest {
             &&mainAct.contains("pendingScrollY=settingsScroll.getScrollY()")
             &&mainAct.contains("ayahTrTv.setVisibility")
             &&mainAct.contains("prayerNameTvs[i].setText(Lang.prayerName(i,en))"));
+        // 1.64: اسم الأيقونة يتبع لغة التطبيق — لغة النظام تُزامَن
+        // فورًا لا مؤجلة مع المداخل، والاسم العربي صريح في values-ar،
+        // وconfigChanges يمنع إعادة الإنشاء والاهتزاز (بلاغ Hilal:
+        // بقيت Prayer Clock بعد التبديل إلى العربية)
+        String syncBody=appLocale.substring(appLocale.indexOf("public static void sync("));
+        ok("system locale sync not deferred",
+            syncBody.indexOf("syncSystemLocale(ctx,en);")
+                <syncBody.indexOf("if(foreground) return;"));
+        ok("configChanges locale",manifest.contains(
+            "android:configChanges=\"locale|layoutDirection\""));
+        String arStrings=Files.readString(src.resolve("res/values-ar/strings.xml"));
+        ok("label ar explicit",arStrings.contains(
+            "<string name=\"app_name\">ساعة الصلاه</string>"));
         // تحديث الودجت يشمل المدخلين
         ok("updateAll both providers",w.contains("PrayerWidgetEn.class"));
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);

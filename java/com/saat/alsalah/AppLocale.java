@@ -44,9 +44,11 @@ public final class AppLocale {
         sync(ctx,lang);
     }
     public static void sync(Context ctx,int lang){
-        if(foreground) return; // تُطبَّق عند مغادرة الواجهة
         boolean en=Lang.isEn(lang);
+        // 1.64: لغة النظام فورًا ولو في الواجهة حتى يتبع اسم الأيقونة
+        // لغة التطبيق؛ التأجيل لمدخلَي الودجت وحده (1.59)
         syncSystemLocale(ctx,en);
+        if(foreground) return; // تبديل المداخل عند مغادرة الواجهة
         syncComponents(ctx,en);
     }
     private static void syncSystemLocale(Context ctx,boolean en){
