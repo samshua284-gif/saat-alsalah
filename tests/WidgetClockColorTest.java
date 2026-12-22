@@ -68,7 +68,7 @@ public class WidgetClockColorTest {
         is("widget marker not rotating",widget.contains(
             "rv.setTextColor(R.id.wAmPm,clockColor);"),false);
         String main=Files.readString(Path.of(base+"/java/com/saat/alsalah/MainActivity.java"));
-        is("city no pin",main.contains("cityTv.setText(Lang.city(prefs.city,en));"),true);
+        is("city no pin",main.contains("cityTv.setText(prefs.displayCity(en));"),true);
         is("city pin gone",main.contains("cityTv.setText(\"📍"),false);
         // التخطيطات الثلاثة: الساعة أولًا في صف RTL فيقع الحرف يسار التوقيت،
         // والساعة ١٢ ساعة دائمًا حتى يصح الحرف، ولونها الابتدائي لون الصورة الأوسط

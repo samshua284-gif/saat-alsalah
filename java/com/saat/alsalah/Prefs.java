@@ -6,6 +6,10 @@ import java.util.TimeZone;
 
 public final class Prefs {
     public String city="أدم"; public double lat=22.3833, lng=57.5333;
+    /** 1.68: اسم المكان بالإنجليزية جانب العربي المحفوظ في city،
+     *  فيظهر كلٌّ في لغته في اللوحة والودجت ولو كان بلدًا آخر */
+    public String cityEn="";
+    private float loadedLat, loadedLng;
     public int method=0, asrFactor=1, theme=Themes.DESERT;
     public boolean adhan=false, autoLoc=false;
     public int adhanVolume=AdhanVolume.DEFAULT;
@@ -13,7 +17,8 @@ public final class Prefs {
     private final SharedPreferences sp;
     public Prefs(Context c){
         sp=c.getSharedPreferences("saat",Context.MODE_PRIVATE);
-        city=sp.getString("city",city); lat=sp.getFloat("lat",(float)lat);
+        city=sp.getString("city",city); cityEn=sp.getString("cityEn","");
+        lat=sp.getFloat("lat",(float)lat);
         lng=sp.getFloat("lng",(float)lng); method=sp.getInt("method",0);
         asrFactor=sp.getInt("asr",1); adhan=sp.getBoolean("adhan",false);
         autoLoc=sp.getBoolean("autoLoc",false);
@@ -22,10 +27,21 @@ public final class Prefs {
         lang=Lang.clamp(sp.getInt("lang",Lang.AR));
         // اسم عام محفوظ مع إحداثيات قرب مدينة معروفة: يظهر اسمها فورًا
         // في اللوحة والودجت دون انتظار إعادة تحديد الموقع
-        city=CityName.heal(city,lat,lng);
+        String healed=CityName.heal(city,lat,lng);
+        if(!healed.equals(city)) cityEn="";
+        city=healed;
+        loadedLat=(float)lat; loadedLng=(float)lng;
+    }
+    /** اسم المكان بلغة العرض في اللوحة والودجت */
+    public String displayCity(boolean en){
+        return ReverseName.display(city,cityEn,en);
     }
     public void save(){
-        sp.edit().putString("city",city).putFloat("lat",(float)lat).putFloat("lng",(float)lng)
+        // إحداثيات جديدة: الاسم الإنجليزي القديم لمكان آخر فيُمسح
+        // حتى يجلب الترميز العكسي اسم المكان الجديد باللغتين
+        if((float)lat!=loadedLat||(float)lng!=loadedLng) cityEn="";
+        loadedLat=(float)lat; loadedLng=(float)lng;
+        sp.edit().putString("city",city).putString("cityEn",cityEn).putFloat("lat",(float)lat).putFloat("lng",(float)lng)
           .putInt("method",method).putInt("asr",asrFactor).putBoolean("adhan",adhan)
           .putBoolean("autoLoc",autoLoc).putInt("theme",Themes.clamp(theme))
           .putInt("adhanVolume",AdhanVolume.clamp(adhanVolume))

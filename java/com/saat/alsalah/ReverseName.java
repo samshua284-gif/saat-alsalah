@@ -7,6 +7,34 @@ package com.saat.alsalah;
 public final class ReverseName {
     private ReverseName(){}
 
+    /** 1.68: اسم مكان بلد آخر حُفظ بلغة واحدة (العربية عند إدخاله
+     *  والتطبيق عربي) بقي عربيًا في اللوحة والودجت الإنجليزيين لأن
+     *  ترجمة العرض تعرف مدن عُمان وحدها. صار الاسم يُجلب ويُحفظ
+     *  باللغتين، والمحفوظ القديم يُشفى بجلب لغة العرض الناقصة. */
+    public static boolean hasArabic(String s){
+        if(s==null) return false;
+        for(char c:s.toCharArray())
+            if(c>='\u0600'&&c<='\u06FF') return true;
+        return false;
+    }
+    /** لغة العرض ناقصة الاسم: إنجليزية بلا اسم إنجليزي محفوظ والاسم
+     *  العربي لا تترجمه قائمة المدن، أو عربية والاسم المحفوظ إنجليزي
+     *  مجهول. المعروف من مدن عُمان يُترجم عند العرض فلا جلب له. */
+    public static boolean needsName(String stored,String cityEn,boolean en){
+        if(isGeneric(stored)) return false;
+        if(en) return (cityEn==null||cityEn.trim().isEmpty())
+            &&hasArabic(Lang.city(stored,true));
+        // فاصلة الوصل العربية وحدها لا تعني أن الاسم عربي
+        return !hasArabic(Lang.city(stored,false).replace("،",""));
+    }
+    /** اسم العرض: الإنجليزي المحفوظ في الإنجليزية، وإلا ترجمة
+     *  المحفوظ عند العرض كما كانت */
+    public static String display(String stored,String cityEn,boolean en){
+        if(en&&cityEn!=null&&!cityEn.trim().isEmpty())
+            return Lang.city(cityEn,true);
+        return Lang.city(stored,en);
+    }
+
     /** الاسم العام الذي لا يسمّي مكانًا بعينه */
     public static boolean isGeneric(String stored){
         return stored==null||stored.trim().isEmpty()

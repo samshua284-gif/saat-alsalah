@@ -62,8 +62,50 @@ public class ReverseNameTest {
             "workspace/prayer-clock/java/com/saat/alsalah/MainActivity.java")),"UTF-8");
         ok("manual triggers reverse",main.contains("refineCityName(la,ln,false)"));
         ok("open heals generic",main.contains("ReverseName.isGeneric(prefs.city)"));
-        ok("name saved widget panel",main.contains("cur.city=city; cur.save()")
+        ok("name saved widget panel",main.contains(
+                "cur.city=city; cur.cityEn=cityEn; cur.save()")
             &&main.contains("PrayerWidget.updateAll(this); refresh();"));
+        // 1.68: إحداثية بلد آخر نجحت وبقي اسم مكانها عربيًا في
+        // اللوحة والودجت الإنجليزيين (لقطتا Hilal) لأنه حُفظ بلغة
+        // إدخاله؛ الاسم صار باللغتين والمحفوظ القديم يُشفى
+        ok("other country needs english",
+            ReverseName.needsName("الشحانية، قطر","",true));
+        ok("other country english saved no fetch",
+            !ReverseName.needsName("الشحانية، قطر","Al Shahaniya, Qatar",true));
+        ok("known town no english fetch",
+            !ReverseName.needsName("ولاية أدم (GPS)","",true));
+        ok("generic no needsName",!ReverseName.needsName("موقعي","",true));
+        ok("english stored needs arabic",
+            ReverseName.needsName("Al Shahaniya, Qatar","Al Shahaniya, Qatar",false));
+        ok("known english no arabic fetch",
+            !ReverseName.needsName("Adam (GPS)","Adam (GPS)",false));
+        eq("display english stored name",
+            ReverseName.display("الشحانية، قطر","Al Shahaniya, Qatar",true),
+            "Al Shahaniya, Qatar");
+        eq("display arabic stored name",
+            ReverseName.display("الشحانية، قطر","Al Shahaniya, Qatar",false),
+            "الشحانية، قطر");
+        eq("display english known town fallback",
+            ReverseName.display("أدم (GPS)","",true),"Adam (GPS)");
+        ok("display english no arabic",
+            !ReverseName.hasArabic(ReverseName.display(
+                "الشحانية، قطر","Al Shahaniya, Qatar",true)));
+        ok("fetch both languages",main.contains("fetchReverseName(lat,lng,false)")
+            &&main.contains("fetchReverseName(lat,lng,true)"));
+        ok("heal on open and language switch",
+            main.split(java.util.regex.Pattern.quote(
+                "ReverseName.needsName(prefs.city,prefs.cityEn,en)")).length-1>=3);
+        String prefs=new String(Files.readAllBytes(Paths.get(
+            System.getenv("HOME"),
+            "workspace/prayer-clock/java/com/saat/alsalah/Prefs.java")),"UTF-8");
+        ok("cityEn saved and cleared on new coords",
+            prefs.contains("\"cityEn\"")
+            &&prefs.contains("if((float)lat!=loadedLat||(float)lng!=loadedLng) cityEn=\"\";"));
+        String widget=new String(Files.readAllBytes(Paths.get(
+            System.getenv("HOME"),
+            "workspace/prayer-clock/java/com/saat/alsalah/PrayerWidget.java")),"UTF-8");
+        ok("panel and widget displayCity",main.contains("prefs.displayCity(en)")
+            &&widget.contains("p.displayCity(en)"));
         String manifest=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/AndroidManifest.xml")),"UTF-8");

@@ -127,7 +127,7 @@ public class PrayerWidget extends AppWidgetProvider {
         rv.setTextColor(R.id.wNext,th.wNext);
         rv.setTextColor(R.id.wCountdown,th.wCountdown);
         rv.setTextColor(R.id.wTimes,th.wTimes);
-        rv.setTextViewText(R.id.wHijri,Prefs.hijri(cal,en)+" · "+Lang.city(p.city,en));
+        rv.setTextViewText(R.id.wHijri,Prefs.hijri(cal,en)+" · "+p.displayCity(en));
         rv.setTextViewText(R.id.wNext,Lang.widgetNext(
             Lang.prayerName(idx,en),Lang.fmtTime(hourOf(next[1]),en),en));
         rv.setTextViewText(R.id.wCountdown,
