@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         prefs=new Prefs(this);
+        AppLocale.sync(this,prefs.lang);
         en=Lang.isEn(prefs.lang);
         getWindow().getDecorView().setLayoutDirection(
             en?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL);
@@ -401,6 +402,7 @@ public class MainActivity extends Activity {
             @Override public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){
                 if(pos==prefs.lang) return;
                 prefs.lang=Lang.clamp(pos); prefs.save();
+                AppLocale.sync(MainActivity.this,prefs.lang);
                 PrayerWidget.updateAll(MainActivity.this);
                 settingsDialog.dismiss();
                 recreate();

@@ -22,6 +22,7 @@ public class PrayerWidget extends AppWidgetProvider {
         AlarmReceiver.scheduleTick(ctx); AlarmReceiver.scheduleAdhan(ctx);
     }
     public static void updateAll(Context ctx){
+        AppLocale.sync(ctx,new Prefs(ctx).lang);
         AppWidgetManager mgr=AppWidgetManager.getInstance(ctx);
         int[] ids=mgr.getAppWidgetIds(new ComponentName(ctx,PrayerWidget.class));
         for(int id:ids) mgr.updateAppWidget(id,buildViews(ctx,mgr.getAppWidgetOptions(id)));

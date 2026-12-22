@@ -40,6 +40,30 @@ public class WidgetPreviewTest {
         for(String[] id:ids)
             ok("runtime overwrites "+id[0],
                 w.contains("setTextViewText(R.id."+id[0]));
+        // 1.57: المعاينة بلغة التطبيق لا لغة الهاتف: مزامنة لغة التطبيق
+        // مع نظام أندرويد 13+ (LocaleManager) + locales_config،
+        // والاسم تحت الأيقونة «ساعة الصلاه» باللغتين
+        String manifest=Files.readString(src.resolve("AndroidManifest.xml"));
+        ok("localeConfig declared",manifest.contains(
+            "android:localeConfig=\"@xml/locales_config\""));
+        String locales=Files.readString(src.resolve("res/xml/locales_config.xml"));
+        ok("locales ar+en",locales.contains("android:name=\"ar\"")
+            &&locales.contains("android:name=\"en\""));
+        String appLocale=Files.readString(src.resolve(
+            "java/com/saat/alsalah/AppLocale.java"));
+        ok("locale manager sync",appLocale.contains("LocaleManager")
+            &&appLocale.contains("setApplicationLocales")
+            &&appLocale.contains("Build.VERSION_CODES.TIRAMISU"));
+        for(String f:new String[]{"MainActivity","PrayerWidget","BootReceiver"}){
+            String s=Files.readString(src.resolve(
+                "java/com/saat/alsalah/"+f+".java"));
+            ok(f+" syncs app locale",s.contains("AppLocale.sync("));
+        }
+        for(String v:new String[]{"res/values/strings.xml","res/values-en/strings.xml"}){
+            String s=Files.readString(src.resolve(v));
+            ok(v+" label saat alsalah",s.contains(
+                "<string name=\"app_name\">ساعة الصلاه</string>"));
+        }
         System.out.println("WidgetPreviewTest PASS="+pass+" FAIL="+fail);
         if(fail>0) System.exit(1);
     }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Prayer Clock</string>
+    <!-- 1.57: launcher label stays ساعة الصلاه in both languages, as Hilal wrote it -->
+    <string name="app_name">ساعة الصلاه</string>
     <string name="widget_desc">Time, next prayer, time remaining and today\'s prayer times</string>
     <string name="preview_clock">17:00</string>
     <string name="preview_ampm">PM</string>

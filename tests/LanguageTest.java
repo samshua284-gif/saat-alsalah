@@ -171,7 +171,7 @@ public class LanguageTest {
         String[] enTexts={
             Lang.appName(true),Lang.settingsBtn(true),Lang.adhanBtn(true,true),
             Lang.adhanBtn(false,true),Lang.sampleBtn(true,true),Lang.sampleBtn(false,true),
-            Lang.sampleTitle(true),Lang.footer(true),
+            Lang.sampleTitle(true),
             Lang.nextPrayer("Dhuhr","12:10",true),
             Lang.remainingLabel("6 h 43 min",true),
             Lang.widgetNext("Dhuhr","12:10",true),
@@ -200,7 +200,7 @@ public class LanguageTest {
         for(int i=0;i<6;i++)
             is("method "+i+" en no arabic",hasArabic(Lang.methodName(i,true)),false);
         // والعربية باقية كما كانت في العربية
-        is("arabic kept",Lang.appName(false).equals("ساعة الصلاة")
+        is("arabic kept",Lang.appName(false).equals("ساعة الصلاه")
             &&Lang.settingsBtn(false).contains("الإعدادات"),true);
 
         // لا نص عربي مكتوب مباشرة في الشاشات والودجت والإشعارات إلا الآية
@@ -291,7 +291,8 @@ public class LanguageTest {
         // «الأدوات»، والإنجليزية مقابلها Widgets
         is("footer mini apps ar",Lang.footer(false).contains("«التطبيقات المصغرة»")
             &&!Lang.footer(false).contains("الأدوات"),true);
-        is("footer widgets en",Lang.footer(true).contains("“Widgets”"),true);
+        is("footer widgets en",Lang.footer(true).contains("“Widgets”")
+            &&Lang.footer(true).contains("ساعة الصلاه"),true);
         // 1.32: ملاءمة الودجت تحسب حجم خط نظام الهاتف
         is("widget fontscale fit",widget.contains("fontScale")
             &&widget.contains("Math.round(w/fontScale)"),true);
@@ -382,7 +383,9 @@ public class LanguageTest {
             &&WidgetSize.clockSp(WidgetSize.MEDIUM,true)<WidgetSize.clockSp(WidgetSize.MEDIUM,false)
             &&WidgetSize.clockSp(WidgetSize.SMALL,true)<WidgetSize.clockSp(WidgetSize.SMALL,false),true);
         String enStrings=Files.readString(Path.of(base+"/res/values-en/strings.xml"));
-        is("english app name",enStrings.contains("Prayer Clock"),true);
+        is("launcher label both languages",enStrings.contains(">ساعة الصلاه<")
+            &&Files.readString(Path.of(base+"/res/values/strings.xml"))
+                .contains(">ساعة الصلاه<"),true);
         // 1.28: سطر تواقيت الودجت وحدات لا تنفصل باللغتين:
         // لا مسافة عادية داخل وحدة الصلاة، والكسر بين الوحدات فقط،
         // فلا ينزل حرف «م» بجانب العصر سطرًا وحده (لقطة Hilal)

@@ -26,7 +26,7 @@ public final class Lang {
         return en?"“Indeed, prayer has been decreed upon the believers "
             +"at specified times.” (Qur'an 4:103)":"";
     }
-    public static String appName(boolean en){ return en?"Prayer Clock":"ساعة الصلاة"; }
+    public static String appName(boolean en){ return en?"Prayer Clock":"ساعة الصلاه"; }
     public static String settingsBtn(boolean en){
         return en?"⚙ Settings & Location":"⚙ الإعدادات والموقع"; }
     public static String adhanBtn(boolean on,boolean en){
@@ -40,9 +40,9 @@ public final class Lang {
     public static String footer(boolean en){
         return en?"Prayer times are calculated astronomically on your phone, "
             +"offline. Add the widget from the home screen: long-press an empty "
-            +"space, then “Widgets”, then “Prayer Clock”."
+            +"space, then “Widgets”, then “ساعة الصلاه”."
             :"المواقيت محسوبة فلكيًا داخل هاتفك دون اتصال. "
-            +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «التطبيقات المصغرة» ثم «ساعة الصلاة»."; }
+            +"أضف الودجت من الشاشة الرئيسية: اضغط مطولًا على فراغ فيها ثم «التطبيقات المصغرة» ثم «ساعة الصلاه»."; }
     public static String nextPrayer(String name,String time,boolean en){
         return en?"Next prayer: "+name+"  "+time
                  :"الصلاة القادمة: "+name+"  "+digits(time,false); }
