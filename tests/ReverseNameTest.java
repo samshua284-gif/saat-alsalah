@@ -91,8 +91,8 @@ public class ReverseNameTest {
         ok("display english no arabic",
             !ReverseName.hasArabic(ReverseName.display(
                 "الشحانية، قطر","Al Shahaniya, Qatar",true)));
-        ok("fetch both languages",main.contains("fetchPlaceName(lat,lng,false,nearestJson)")
-            &&main.contains("fetchPlaceName(lat,lng,true,nearestJson)"));
+        ok("fetch both languages",main.contains("ReverseName.url(lat,lng,false)")
+            &&main.contains("ReverseName.url(lat,lng,true)"));
         ok("heal on open and language switch",
             main.split(java.util.regex.Pattern.quote(
                 "ReverseName.needsName(prefs.city,prefs.cityEn,en)")).length-1>=3);
@@ -101,7 +101,7 @@ public class ReverseNameTest {
             "workspace/prayer-clock/java/com/saat/alsalah/Prefs.java")),"UTF-8");
         ok("cityEn saved and cleared on new coords",
             prefs.contains("\"cityEn\"")
-            &&prefs.contains("if((float)lat!=loadedLat||(float)lng!=loadedLng) cityEn=\"\";"));
+            &&prefs.contains("cityEn=\"\"; nameVer=0;"));
         String widget=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/java/com/saat/alsalah/PrayerWidget.java")),"UTF-8");
@@ -217,10 +217,44 @@ public class ReverseNameTest {
         ok("nearest url around",ReverseName.nearestUrl(20.5,44.88)
             .contains("overpass-api.de"));
         ok("old stored name refetched once",
-            main.contains("prefs.nameVer<73")
-            &&main.contains("cur.nameVer=73"));
+            main.contains("prefs.nameVer<74")
+            &&main.contains("cur.nameVer=74"));
         ok("geocoder wide admin dropped",
             !main.contains("a.getSubAdminArea()"));
+        // 1.74: بلاغ Hilal — مكان لم يظهر اسمه وبقي «موقعي»؛
+        // الاسم الفوري لا يحجبه بحث الأقرب، والبلدة الحدودية
+        // تُوجد بمركزها، والعام يُعاد جلبه عند العودة واللغة
+        String center="{\"elements\":[{\"type\":\"relation\","
+            +"\"center\":{\"lat\":20.51,\"lon\":44.89},\"tags\":"
+            +"{\"place\":\"town\",\"name\":\"بلدة حدودية\","
+            +"\"name:ar\":\"بلدة حدودية\","
+            +"\"name:en\":\"Border Town\"}}]}";
+        eq("nearest center ar",ReverseName.parseNearest(center,20.50,44.88,false),
+            "بلدة حدودية");
+        eq("nearest center en",ReverseName.parseNearest(center,20.50,44.88,true),
+            "Border Town");
+        ok("nearest urls mirrors nwr center",
+            ReverseName.nearestUrls(20.5,44.88).length==2
+            &&ReverseName.nearestUrls(20.5,44.88)[1]
+                .contains("overpass.kumi.systems")
+            &&java.net.URLDecoder.decode(
+                ReverseName.nearestUrl(20.5,44.88),"UTF-8")
+                .contains("nwr")
+            &&java.net.URLDecoder.decode(
+                ReverseName.nearestUrl(20.5,44.88),"UTF-8")
+                .contains("out center tags"));
+        ok("nearest parallel name shown first",
+            main.contains("nearestThread.start()")
+            &&main.contains("boolean shown=savePlaceName")
+            &&main.indexOf("boolean shown=savePlaceName")
+                <main.indexOf("nearestThread.join()"));
+        ok("generic refetched on resume and language",
+            main.split(java.util.regex.Pattern.quote(
+                "ReverseName.isGeneric(prefs.city)")).length-1>=3);
+        ok("new coords reset name version",
+            prefs.contains("nameVer=0;"));
+        ok("mirror fallback wired",
+            main.contains("ReverseName.nearestUrls(lat,lng)"));
         String manifest=new String(Files.readAllBytes(Paths.get(
             System.getenv("HOME"),
             "workspace/prayer-clock/AndroidManifest.xml")),"UTF-8");

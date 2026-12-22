@@ -14,8 +14,8 @@ public final class Prefs {
     public boolean adhan=false, autoLoc=false;
     public int adhanVolume=AdhanVolume.DEFAULT;
     public int lang=Lang.AR;
-    /** 1.73: نسخة تسمية المكان؛ الأقدم يُعاد جلبه مرة بأقرب مكان
-     *  مسمى لأن المحفوظ قد يكون حدًا إداريًا واسعًا باسم بعيد */
+    /** 1.74: نسخة تسمية المكان؛ الأقدم يُعاد جلبه بأقرب مكان
+     *  مسمى، ولا تُرفع إلا بعد اكتمال بحث الأقرب فعلًا */
     public int nameVer=0;
     private final SharedPreferences sp;
     public Prefs(Context c){
@@ -43,7 +43,7 @@ public final class Prefs {
     public void save(){
         // إحداثيات جديدة: الاسم الإنجليزي القديم لمكان آخر فيُمسح
         // حتى يجلب الترميز العكسي اسم المكان الجديد باللغتين
-        if((float)lat!=loadedLat||(float)lng!=loadedLng) cityEn="";
+        if((float)lat!=loadedLat||(float)lng!=loadedLng){ cityEn=""; nameVer=0; }
         loadedLat=(float)lat; loadedLng=(float)lng;
         sp.edit().putString("city",city).putString("cityEn",cityEn).putFloat("lat",(float)lat).putFloat("lng",(float)lng)
           .putInt("method",method).putInt("asr",asrFactor).putBoolean("adhan",adhan)

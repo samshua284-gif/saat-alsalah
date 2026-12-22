@@ -181,7 +181,7 @@ public class MainActivity extends Activity {
         if((ReverseName.isGeneric(prefs.city)
                 &&ReverseName.isGeneric(CityName.manualName(prefs.lat,prefs.lng)))
                 ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
-                ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<73)
+                ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
             refineCityName(prefs.lat,prefs.lng,
                 prefs.city!=null&&prefs.city.endsWith("(GPS)"));
     }
@@ -204,7 +204,8 @@ public class MainActivity extends Activity {
         // 1.72: اسم محافظة واسعة محفوظ يُعاد جلبه عند كل عودة
         // للتطبيق لا عند إنشائه وحده، فعودة من الخلفية بعد فشل
         // جلب سابق تشفيه دون إعادة إدخال الإحداثيات
-        if(ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<73)
+        if(ReverseName.isGeneric(prefs.city)
+                ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
             refineCityName(prefs.lat,prefs.lng,
                 prefs.city!=null&&prefs.city.endsWith("(GPS)")); }
     @Override protected void onPause(){ super.onPause(); handler.removeCallbacks(ticker);
@@ -454,7 +455,7 @@ public class MainActivity extends Activity {
                     // والودجت دون اتصال بعدها، وبلا اختراع إن فشل
                     if(changed||ReverseName.isGeneric(prefs.city)
                             ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
-                            ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<73)
+                            ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
                         refineCityName(la,ln,false);
                 }catch(Exception e){
                     Toast.makeText(this,Lang.checkCoords(en),Toast.LENGTH_SHORT).show();
@@ -534,8 +535,9 @@ public class MainActivity extends Activity {
                 // 1.68: اسم مكان بلد آخر محفوظ بلغة واحدة: تبديل
                 // اللغة يجلب اسم اللغة الجديدة فيظهر في اللوحة
                 // والودجت بها، لا يبقى بلغة إدخاله
-                if(ReverseName.needsName(prefs.city,prefs.cityEn,en)
-                        ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<73)
+                if(ReverseName.isGeneric(prefs.city)
+                        ||ReverseName.needsName(prefs.city,prefs.cityEn,en)
+                        ||ReverseName.needsRefine(prefs.city,prefs.cityEn)||prefs.nameVer<74)
                     refineCityName(prefs.lat,prefs.lng,
                         prefs.city!=null&&prefs.city.endsWith("(GPS)"));
             }
@@ -720,53 +722,81 @@ public class MainActivity extends Activity {
         refiningName=true;
         new Thread(()->{
           try{
-            // 1.68: الاسم باللغتين معًا ويُحفظان، فتبديل اللغة بعدها
-            // يعرض اسم لغته دون اتصال ولو كان المكان بلدًا آخر؛
-            // كان يُجلب بلغة التطبيق وحدها فيبقى بها عند التبديل.
-            // فاصل بين طلبي Nominatim احترامًا لحدّ الطلب في الثانية.
-            String nearestJson=fetchNearestJson(lat,lng);
-            String nameAr=fetchPlaceName(lat,lng,false,nearestJson);
-            if(nameAr==null) nameAr=fetchGeocoderName(lat,lng,false);
-            try{ Thread.sleep(1100); }catch(Exception e){}
-            String nameEn=fetchPlaceName(lat,lng,true,nearestJson);
-            if(nameEn==null) nameEn=fetchGeocoderName(lat,lng,true);
-            // 1.72: جلب فاشل كله (بلا اتصال لحظتها) يُعاد مرة بعد
-            // مهلة، فلا يبقى الاسم القديم حتى فتح تالٍ؛ والعرض
-            // أثناءها لا يُظهر المحافظة البعيدة أصلًا
-            if((nameAr==null||nameAr.trim().isEmpty())
-                    &&(nameEn==null||nameEn.trim().isEmpty())){
-                try{ Thread.sleep(4000); }catch(Exception e){}
-                if(nearestJson==null) nearestJson=fetchNearestJson(lat,lng);
-                nameAr=fetchPlaceName(lat,lng,false,nearestJson);
+            // 1.74: بلاغ Hilal — مكان لم يظهر اسمه وبقي «موقعي»؛
+            // بحث الأقرب كان يسبق كل شيء فيحجب الاسم حتى ينتهي أو
+            // يفشل. صار بحث الأقرب بالتوازي، واسم الترميز العكسي
+            // يظهر فور وصوله في اللوحة والودجت، ثم يحل الأقرب
+            // المسمى محله عند وصوله، باللغتين ويُحفظ دون اتصال.
+            for(int attempt=0;attempt<2;attempt++){
+                final String[] nearestHolder=new String[1];
+                Thread nearestThread=new Thread(
+                    ()->nearestHolder[0]=fetchNearestJson(lat,lng));
+                nearestThread.start();
+                String jsonAr=fetchJson(ReverseName.url(lat,lng,false));
+                String nameAr=ReverseName.parse(jsonAr,false);
                 if(nameAr==null) nameAr=fetchGeocoderName(lat,lng,false);
                 try{ Thread.sleep(1100); }catch(Exception e){}
-                nameEn=fetchPlaceName(lat,lng,true,nearestJson);
+                String jsonEn=fetchJson(ReverseName.url(lat,lng,true));
+                String nameEn=ReverseName.parse(jsonEn,true);
                 if(nameEn==null) nameEn=fetchGeocoderName(lat,lng,true);
-            }
-            // اسم محافظة واسعة وحدها لا يُحفظ مكانًا مهما كان مصدره
-            if(ReverseName.isCountyOnly(nameAr)) nameAr=null;
-            if(ReverseName.isCountyOnly(nameEn)) nameEn=null;
-            if((nameAr==null||nameAr.trim().isEmpty())
-                    &&(nameEn==null||nameEn.trim().isEmpty())) return;
-            final String suffix=gpsSuffix?" (GPS)":"";
-            final String city=(nameAr!=null&&!nameAr.trim().isEmpty()
-                ?nameAr.trim():nameEn.trim())+suffix;
-            final String cityEn=nameEn!=null&&!nameEn.trim().isEmpty()
-                ?nameEn.trim()+suffix:"";
-            final boolean nearestOk=nearestJson!=null;
-            handler.post(()->{
-                Prefs cur=new Prefs(this);
-                // المحفوظ float والمقاس double: المقارنة الدقيقة كانت
-                // تمنع اسم Geocoder الأدق من الوصول أبدًا
-                if((float)cur.lat==(float)lat&&(float)cur.lng==(float)lng){
-                    cur.city=city; cur.cityEn=cityEn;
-                    if(nearestOk) cur.nameVer=73;
-                    cur.save(); prefs=cur;
-                    PrayerWidget.updateAll(this); refresh();
+                if(ReverseName.isCountyOnly(nameAr)) nameAr=null;
+                if(ReverseName.isCountyOnly(nameEn)) nameEn=null;
+                boolean shown=savePlaceName(lat,lng,gpsSuffix,
+                    nameAr,nameEn,false);
+                try{ nearestThread.join(); }catch(Exception e){}
+                String nearestJson=nearestHolder[0];
+                String nearAr=ReverseName.parseNearest(
+                    nearestJson,lat,lng,false);
+                String nearEn=ReverseName.parseNearest(
+                    nearestJson,lat,lng,true);
+                if(nearAr!=null||nearEn!=null){
+                    String fullAr=nearAr==null?null:ReverseName.compose(
+                        nearAr,ReverseName.country(jsonAr),false);
+                    String fullEn=nearEn==null?null:ReverseName.compose(
+                        nearEn,ReverseName.country(jsonEn),true);
+                    if(savePlaceName(lat,lng,gpsSuffix,
+                            fullAr!=null?fullAr:nameAr,
+                            fullEn!=null?fullEn:nameEn,true)) return;
                 }
-            });
+                // بحث الأقرب اكتمل ولو بلا مكان داخل النطاق، والاسم
+                // المعروض منطقة أوسع بصدق: لا إعادة جلب عند كل عودة.
+                // إن فشل البحث نفسه بقي nameVer قديمًا فيُعاد عند
+                // العودة أو الفتح أو الحفظ أو تبديل اللغة.
+                if(shown){
+                    if(nearestJson!=null)
+                        savePlaceName(lat,lng,gpsSuffix,nameAr,nameEn,true);
+                    return;
+                }
+                if(attempt==0){
+                    try{ Thread.sleep(4000); }catch(Exception e){}
+                }
+            }
           }finally{ refiningName=false; }
         }).start();
+    }
+    /** حفظ اسم مكان وصل، إن بقيت الإحداثيات كما هي، وتحديث
+     *  اللوحة والودجت فورًا؛ false إن لا اسم أو تغير المكان */
+    private boolean savePlaceName(double lat,double lng,boolean gpsSuffix,
+            String nameAr,String nameEn,boolean searched){
+        if(ReverseName.isCountyOnly(nameAr)) nameAr=null;
+        if(ReverseName.isCountyOnly(nameEn)) nameEn=null;
+        if((nameAr==null||nameAr.trim().isEmpty())
+                &&(nameEn==null||nameEn.trim().isEmpty())) return false;
+        final String suffix=gpsSuffix?" (GPS)":"";
+        final String city=(nameAr!=null&&!nameAr.trim().isEmpty()
+            ?nameAr.trim():nameEn.trim())+suffix;
+        final String cityEn=nameEn!=null&&!nameEn.trim().isEmpty()
+            ?nameEn.trim()+suffix:"";
+        handler.post(()->{
+            Prefs cur=new Prefs(this);
+            if((float)cur.lat==(float)lat&&(float)cur.lng==(float)lng){
+                cur.city=city; cur.cityEn=cityEn;
+                if(searched) cur.nameVer=74;
+                cur.save(); prefs=cur;
+                PrayerWidget.updateAll(this); refresh();
+            }
+        });
+        return true;
     }
     /** اسم الموقع من Geocoder الهاتف بلغة بعينها؛ null عند أي فشل */
     private String fetchGeocoderName(double lat,double lng,boolean enNow){
@@ -802,7 +832,7 @@ public class MainActivity extends Activity {
             c=(HttpURLConnection)new URL(url).openConnection();
             c.setConnectTimeout(8000); c.setReadTimeout(15000);
             c.setRequestProperty("User-Agent",
-                "SaatAlsalah/1.73 (free offline prayer clock)");
+                "SaatAlsalah/1.74 (free offline prayer clock)");
             if(c.getResponseCode()!=200) return null;
             StringBuilder sb=new StringBuilder();
             try(BufferedReader r=new BufferedReader(new InputStreamReader(
@@ -815,20 +845,15 @@ public class MainActivity extends Activity {
         finally{ if(c!=null) c.disconnect(); }
     }
     /** 1.73: أقرب مكان مسمى حول الإحداثية (Overpass)؛ الرد واحد
-     *  باللغتين فيُجلب مرة ويُقرأ اسم كل لغة منه */
+     *  باللغتين فيُجلب مرة ويُقرأ اسم كل لغة منه.
+     *  1.74: مرآة احتياطية إن فشل الخادم الأول أو ازدحم، فلا
+     *  يبقى المكان بلا اسم لعطل خادم واحد */
     private String fetchNearestJson(double lat,double lng){
-        return fetchJson(ReverseName.nearestUrl(lat,lng));
-    }
-    /** اسم المكان بلغة: أقرب مكان مسمى أولًا مع بلده من الترميز
-     *  العكسي، وإلا اسم الترميز العكسي نفسه (مستوطنة أو منطقة) */
-    private String fetchPlaceName(double lat,double lng,boolean enNow,
-            String nearestJson){
-        String json=fetchJson(ReverseName.url(lat,lng,enNow));
-        String nearest=ReverseName.parseNearest(nearestJson,lat,lng,enNow);
-        if(nearest!=null)
-            return ReverseName.compose(nearest,
-                ReverseName.country(json),enNow);
-        return ReverseName.parse(json,enNow);
+        for(String url:ReverseName.nearestUrls(lat,lng)){
+            String json=fetchJson(url);
+            if(json!=null&&json.contains("\"elements\"")) return json;
+        }
+        return null;
     }
     /** السمة المختارة في لوحة التطبيق كلها */
     private void applyTheme(){
